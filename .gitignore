@@ -33,3 +33,16 @@ google-services.json
 
 # Android Profiling
 *.hprof
+# Archivos privados y credenciales
+.env
+.env.*
+!.env.example
+
+# Claves y certificados privados
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Configuraciones sensibles
+secrets.properties
