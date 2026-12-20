@@ -17,6 +17,27 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    # PostgreSQL real para las pruebas que usan base de datos.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: explorepuno_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CI: "true"
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME_TEST: explorepuno_test
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4
