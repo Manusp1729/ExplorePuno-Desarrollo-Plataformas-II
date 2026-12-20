@@ -1,0 +1,71 @@
+package co.bitfuse.roamready.feature.saved
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import co.bitfuse.roamready.core.designsystem.theme.RoamReadyTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class SavedScreenTest {
+    @get:Rule val composeRule = createComposeRule()
+
+    @Test
+    fun emptyStateIsDisplayed() {
+        composeRule.setContent {
+            RoamReadyTheme(dynamicColor = false) {
+                SavedScreen(
+                    uiState = SavedUiState(isLoading = false),
+                    onRemove = {},
+                    onDismissError = {},
+                    onOpenCity = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("No saved places yet").assertIsDisplayed()
+    }
+
+    @Test
+    fun savedPlaceWorksOfflineAndCanBeRemoved() {
+        var removedId: String? = null
+        composeRule.setContent {
+            RoamReadyTheme(dynamicColor = false) {
+                SavedScreen(
+                    uiState = state(),
+                    onRemove = { removedId = it },
+                    onDismissError = {},
+                    onOpenCity = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("You're offline — showing downloaded guides").assertIsDisplayed()
+        composeRule.onNodeWithText("Belém Tower").assertIsDisplayed()
+        composeRule.onNodeWithText("Remove").performClick()
+        assertEquals("belem-tower", removedId)
+    }
+
+    private fun state() = SavedUiState(
+        isLoading = false,
+        isOnline = false,
+        groups = listOf(
+            SavedCityGroupUiModel(
+                cityId = "lisbon",
+                cityName = "Lisbon",
+                places = listOf(
+                    SavedPlaceUiModel(
+                        id = "belem-tower",
+                        name = "Belém Tower",
+                        description = "Riverside landmark",
+                        categoryText = "Landmark",
+                        imageUrl = "",
+                        ratingText = "4.6",
+                    ),
+                ),
+            ),
+        ),
+    )
+}

@@ -1,0 +1,79 @@
+package co.bitfuse.roamready.feature.settings
+
+import app.cash.turbine.test
+import co.bitfuse.roamready.core.testing.FakeSettingsRepository
+import co.bitfuse.roamready.core.testing.FakeSyncRepository
+import co.bitfuse.roamready.core.testing.MainDispatcherRule
+import co.bitfuse.roamready.domain.usecase.settings.ObserveSettingsUseCase
+import co.bitfuse.roamready.domain.usecase.settings.ResetDemoDataUseCase
+import co.bitfuse.roamready.domain.usecase.settings.UpdateAutoSyncUseCase
+import co.bitfuse.roamready.domain.usecase.settings.UpdateCacheExpirationUseCase
+import co.bitfuse.roamready.domain.usecase.settings.UpdateDynamicColorUseCase
+import co.bitfuse.roamready.domain.usecase.settings.UpdateThemeUseCase
+import co.bitfuse.roamready.domain.usecase.sync.ClearCacheUseCase
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SettingsViewModelTest {
+    @get:Rule val mainDispatcherRule = MainDispatcherRule()
+
+    @Test
+    fun `settings mutations update observable state`() = runTest {
+        val settings = FakeSettingsRepository()
+        val viewModel = createViewModel(settings)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
+
+        viewModel.setDarkMode(true)
+        viewModel.setDynamicColor(false)
+        viewModel.setAutoSync(false)
+        viewModel.setCacheExpiration(CacheExpirationOption.SEVEN_DAYS.millis)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.darkModeEnabled)
+        assertFalse(viewModel.uiState.value.dynamicColorEnabled)
+        assertFalse(viewModel.uiState.value.autoSyncEnabled)
+        assertEquals(CacheExpirationOption.SEVEN_DAYS.millis, viewModel.uiState.value.cacheExpirationMillis)
+    }
+
+    @Test
+    fun `clear cache and reset emit confirmation effects`() = runTest {
+        val settings = FakeSettingsRepository()
+        val sync = FakeSyncRepository()
+        val viewModel = createViewModel(settings, sync)
+
+        viewModel.effects.test {
+            viewModel.clearDownloadedCache()
+            assertEquals(SettingsEffect.ShowSnackbar("Downloaded cache cleared"), awaitItem())
+            viewModel.requestReset()
+            viewModel.confirmReset()
+            assertEquals(SettingsEffect.ShowSnackbar("Demo data restored"), awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        assertEquals(1, sync.clearCalls)
+        assertEquals(1, settings.resetCalls)
+    }
+
+    private fun createViewModel(
+        settings: FakeSettingsRepository,
+        sync: FakeSyncRepository = FakeSyncRepository(),
+    ) = SettingsViewModel(
+        observeSettings = ObserveSettingsUseCase(settings),
+        updateTheme = UpdateThemeUseCase(settings),
+        updateDynamicColor = UpdateDynamicColorUseCase(settings),
+        updateAutoSync = UpdateAutoSyncUseCase(settings),
+        updateCacheExpiration = UpdateCacheExpirationUseCase(settings),
+        clearCache = ClearCacheUseCase(sync),
+        resetDemoData = ResetDemoDataUseCase(settings),
+    )
+}
