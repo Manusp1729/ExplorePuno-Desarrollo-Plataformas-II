@@ -1,16 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Reglas de copia de seguridad para Android 12 o posterior.
+  La sesión cifrada no se respalda ni se transfiere: su clave vive en el Android Keystore
+  de este equipo (RNF-04).
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- Default backup behavior is intentional until user-data policy is finalized. -->
+        <exclude domain="sharedpref" path="explorepuno_sesion.xml" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="sharedpref" path="explorepuno_sesion.xml" />
     </device-transfer>
-    -->
 </data-extraction-rules>
