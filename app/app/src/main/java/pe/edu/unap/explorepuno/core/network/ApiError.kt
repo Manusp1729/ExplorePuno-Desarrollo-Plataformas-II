@@ -1,7 +1,10 @@
 package pe.edu.unap.explorepuno.core.network
 
 import com.google.gson.Gson
+import com.google.gson.JsonParseException
 import com.google.gson.annotations.SerializedName
+import com.google.gson.stream.MalformedJsonException
+import java.io.EOFException
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
@@ -47,8 +50,11 @@ private val gson = Gson()
 fun Throwable.toApiException(): ApiException = when (this) {
     is ApiException -> this
     is HttpException -> parseHttpError(this)
+    // Gson avisa del JSON mal formado con MalformedJsonException o EOFException, que son IOException:
+    // se revisan antes para no confundir una respuesta inválida con falta de red.
+    is MalformedJsonException, is EOFException, is JsonParseException -> ApiException.InvalidResponse()
     is IOException -> ApiException.Network()
-    // JSON mal formado (JsonParseException) o cualquier otra sorpresa: nunca se cierra la app.
+    // Cualquier otra sorpresa: nunca se cierra la app.
     else -> ApiException.InvalidResponse()
 }
 
