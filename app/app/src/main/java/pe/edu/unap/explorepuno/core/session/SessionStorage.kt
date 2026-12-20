@@ -31,7 +31,7 @@ interface SessionStorage {
  */
 @Singleton
 class EncryptedSessionStorage @Inject constructor(
-    @param:ApplicationContext context: Context,
+    @ApplicationContext context: Context,
     private val cipher: TokenCipher,
 ) : SessionStorage {
     private val preferences = context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
