@@ -13,7 +13,6 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
-import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -49,7 +48,7 @@ class AuthRepositoryImplTest {
     }
 
     @After
-    fun tearDown() = server.shutdown()
+    fun tearDown() = server.close()
 
     private fun json(code: Int, body: String) =
         MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(body)
@@ -113,21 +112,22 @@ class AuthRepositoryImplTest {
 
     @Test
     fun `sin servidor o con respuesta invalida no se cae (CA-09)`() = runBlocking {
-        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
-        assertTrue(repository.login("turista@explorepuno.pe", "x").exceptionOrNull() is ApiException.Network)
-
         server.enqueue(json(200, "esto no es json"))
         assertTrue(repository.login("turista@explorepuno.pe", "x").exceptionOrNull() is ApiException.InvalidResponse)
 
         server.enqueue(json(200, """{"token":null,"usuario":null}"""))
         assertTrue(repository.login("turista@explorepuno.pe", "x").exceptionOrNull() is ApiException.InvalidResponse)
+
+        // Backend apagado.
+        server.shutdown()
+        assertTrue(repository.login("turista@explorepuno.pe", "x").exceptionOrNull() is ApiException.Network)
         assertEquals(SessionState.Guest, sessionManager.session.value)
     }
 
     @Test
     fun `logout borra la sesion aunque el servidor no responda`() = runBlocking {
         sessionManager.start("jwt-123", null, User(2, "T", "t@e.pe", Role.USUARIO, false))
-        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
+        server.shutdown()
         repository.logout()
         assertEquals(SessionState.Guest, sessionManager.session.value)
         assertNull(storage.stored)
