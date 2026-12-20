@@ -5,3 +5,5 @@ Cada integrante anota aquí sus aportes al terminar una tarea (rutina R.5 del es
 | Fecha | Integrante | Tarea | Qué se hizo | Commit o PR |
 |---|---|---|---|---|
 | 2026-12-20 | Gabriel (I1) | 1.1 | Repositorio con RoamReady-Android en app/, backend mínimo con `/api/v1/salud` y carpetas de docs | |
+| 2026-12-20 | Gabriel (I1) | 1.5, 1.8, 1.10, 1.11, 1.14 | Backend: migración 001, sesión JWT con bcrypt, roles, auditoría, formato de error, Swagger en /docs, cuentas demo, rutas de usuarios y administración, 26 pruebas | PR #2 |
+| 2026-12-20 | Gabriel (I1) | 1.6, 1.7, 1.10, 1.12 | App: paquete propio, Retrofit + OkHttp, red real, Room como caché, token cifrado con Keystore, Login, Registro, Perfil, barra de 5 pestañas y UiState (RF-15) | PR #2 |
