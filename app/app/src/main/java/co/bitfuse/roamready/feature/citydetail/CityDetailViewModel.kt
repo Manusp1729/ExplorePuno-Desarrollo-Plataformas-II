@@ -1,0 +1,70 @@
+package co.bitfuse.roamready.feature.citydetail
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import co.bitfuse.roamready.core.common.time.RelativeTimeFormatter
+import co.bitfuse.roamready.domain.usecase.city.ObserveCityDetailUseCase
+import co.bitfuse.roamready.domain.usecase.city.RefreshCityUseCase
+import co.bitfuse.roamready.domain.usecase.place.ObservePopularPlacesUseCase
+import co.bitfuse.roamready.domain.usecase.sync.ObserveSyncStateUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+@HiltViewModel
+class CityDetailViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    observeCityDetail: ObserveCityDetailUseCase,
+    observePopularPlaces: ObservePopularPlacesUseCase,
+    observeSyncState: ObserveSyncStateUseCase,
+    private val refreshCity: RefreshCityUseCase,
+    private val timeFormatter: RelativeTimeFormatter,
+) : ViewModel() {
+    private val cityId: String = checkNotNull(savedStateHandle["cityId"])
+    private val isRefreshing = MutableStateFlow(false)
+    private val refreshError = MutableStateFlow<String?>(null)
+
+    val uiState: StateFlow<CityDetailUiState> = combine(
+        observeCityDetail(cityId),
+        observePopularPlaces(cityId),
+        observeSyncState(),
+        isRefreshing,
+        refreshError,
+    ) { city, places, syncState, refreshing, error ->
+        CityDetailUiState(
+            isLoading = false,
+            isRefreshing = refreshing,
+            city = city?.toDetailUiModel(timeFormatter.format(city.lastUpdated)),
+            popularPlaces = places.map { it.toPreviewUiModel() },
+            isOnline = syncState.isOnline,
+            lastSyncText = syncState.lastSuccessfulSync?.let(timeFormatter::format),
+            errorMessage = error ?: if (city == null) "This city guide is not cached yet." else null,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = CityDetailUiState(),
+    )
+
+    fun refresh() {
+        if (isRefreshing.value) return
+        viewModelScope.launch {
+            isRefreshing.value = true
+            refreshError.value = null
+            refreshCity(cityId).onFailure {
+                refreshError.value = it.message ?: "Unable to refresh this city."
+            }
+            isRefreshing.value = false
+        }
+    }
+
+    fun dismissError() {
+        refreshError.value = null
+    }
+}
