@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -10,7 +12,7 @@ plugins {
 //   explorepuno.apiUrl=http://192.168.1.50:3000/api/v1/
 // con la IP de la PC en la misma red Wi-Fi.
 val apiUrl: String = run {
-    val local = java.util.Properties()
+    val local = Properties()
     val archivo = rootProject.file("local.properties")
     if (archivo.exists()) archivo.inputStream().use { local.load(it) }
     local.getProperty("explorepuno.apiUrl")
