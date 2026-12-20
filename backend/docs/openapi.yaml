@@ -1,0 +1,30 @@
+openapi: 3.0.3
+info:
+  title: ExplorePuno API
+  version: 0.1.0
+  description: >
+    API REST de ExplorePuno. Cada integrante escribe aquí sus rutas antes de
+    programarlas (contrato primero).
+servers:
+  - url: http://localhost:3000/api/v1
+paths:
+  /salud:
+    get:
+      summary: Estado de la API y de la conexión a PostgreSQL
+      tags: [Sistema]
+      responses:
+        '200':
+          description: La API corre y la base de datos responde
+          content:
+            application/json:
+              example:
+                estado: ok
+                baseDeDatos: conectada
+        '503':
+          description: La API corre pero no llega a PostgreSQL
+          content:
+            application/json:
+              example:
+                estado: error
+                baseDeDatos: sin conexión
+                detalle: connect ECONNREFUSED 127.0.0.1:5432

@@ -46,3 +46,7 @@ google-services.json
 
 # Configuraciones sensibles
 secrets.properties
+
+# Node.js
+node_modules/
+npm-debug.log*

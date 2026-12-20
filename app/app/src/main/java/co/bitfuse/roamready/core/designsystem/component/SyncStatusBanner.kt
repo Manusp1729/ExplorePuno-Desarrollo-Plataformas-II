@@ -1,0 +1,53 @@
+package co.bitfuse.roamready.core.designsystem.component
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import co.bitfuse.roamready.domain.model.CacheStatus
+
+@Composable
+fun SyncStatusBanner(
+    cacheStatus: CacheStatus,
+    lastSyncText: String?,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val message = when (cacheStatus) {
+        CacheStatus.FRESH -> "Guides are ready offline"
+        CacheStatus.STALE -> "Your cached guides may be out of date"
+        CacheStatus.EXPIRED -> "These guides need a refresh"
+        CacheStatus.EMPTY -> "Download guides for offline use"
+    }
+    Card(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(message, style = MaterialTheme.typography.titleSmall)
+                if (lastSyncText != null) {
+                    Text(
+                        text = "Last sync: $lastSyncText",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Button(onClick = onRefresh, enabled = !isRefreshing) {
+                Text(if (isRefreshing) "Syncing" else "Refresh")
+            }
+        }
+    }
+}
