@@ -5,8 +5,21 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// URL del backend. Por defecto apunta a la PC desde el emulador (10.0.2.2 es el localhost de la PC).
+// Para un celular real, agrega en app/local.properties (no se sube al repositorio):
+//   explorepuno.apiUrl=http://192.168.1.50:3000/api/v1/
+// con la IP de la PC en la misma red Wi-Fi.
+val apiUrl: String = run {
+    val local = java.util.Properties()
+    val archivo = rootProject.file("local.properties")
+    if (archivo.exists()) archivo.inputStream().use { local.load(it) }
+    local.getProperty("explorepuno.apiUrl")
+        ?: providers.gradleProperty("explorepuno.apiUrl").orNull
+        ?: "http://10.0.2.2:3000/api/v1/"
+}
+
 android {
-    namespace = "co.bitfuse.roamready"
+    namespace = "pe.edu.unap.explorepuno"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -14,13 +27,14 @@ android {
     }
 
     defaultConfig {
-        applicationId = "co.bitfuse.roamready"
-        minSdk = 24
+        applicationId = "pe.edu.unap.explorepuno"
+        minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "API_BASE_URL", "\"${apiUrl.trimEnd('/')}/\"")
     }
 
     buildTypes {
@@ -36,6 +50,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -61,11 +76,16 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.coil.compose)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
     ksp(libs.hilt.compiler)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

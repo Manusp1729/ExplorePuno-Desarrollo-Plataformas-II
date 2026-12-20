@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  El backend de la demo corre en la PC del equipo por HTTP (http://10.0.2.2:3000 en el emulador
+  o http://IP-de-la-PC:3000 en un celular). Android bloquea HTTP sin cifrar por defecto, así que
+  aquí se permite. Si el backend se publica con HTTPS, cambiar cleartextTrafficPermitted a false.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
