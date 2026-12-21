@@ -1,30 +1,440 @@
 openapi: 3.0.3
 info:
   title: ExplorePuno API
-  version: 0.1.0
-  description: >
-    API REST de ExplorePuno. Cada integrante escribe aquí sus rutas antes de
-    programarlas (contrato primero).
+  version: 0.2.0
+  description: |
+    API REST de ExplorePuno. Cada integrante escribe aquí sus rutas antes de programarlas (contrato primero).
+
+    **Sesión.** `POST /auth/login` devuelve un `token`. En Swagger, pulsa **Authorize** y pégalo
+    (sin la palabra Bearer). Cuentas demo, todas con la clave `ExplorePuno2026`:
+    `admin@explorepuno.pe` (ADMIN), `turista@explorepuno.pe` y `turista2@explorepuno.pe` (USUARIO),
+    `responsable@explorepuno.pe` (RESPONSABLE).
+
+    **Errores.** Todas las rutas responden los errores con el mismo formato (`Error`).
+    401 = sin sesión o sesión vencida; 403 = el rol no alcanza; 404 = no existe o es de otro usuario.
+
+    **Paginación.** Las listas paginadas reciben `pagina` y `tamano` (20 por defecto) y responden
+    `{ datos, pagina, tamano, total }`.
 servers:
+  - url: /api/v1
+    description: Este mismo servidor
   - url: http://localhost:3000/api/v1
+    description: Servidor local
+tags:
+  - name: Sistema
+  - name: Sesión y perfil
+    description: Módulo 1 · I1
+  - name: Categorías
+    description: Módulo 8 · I1
+  - name: Administración de usuarios y categorías
+    description: Módulo 8 · I1 · solo ADMIN, con auditoría
+
 paths:
   /salud:
     get:
       summary: Estado de la API y de la conexión a PostgreSQL
       tags: [Sistema]
+      security: []
       responses:
         '200':
           description: La API corre y la base de datos responde
           content:
             application/json:
-              example:
-                estado: ok
-                baseDeDatos: conectada
+              example: { estado: ok, baseDeDatos: conectada }
         '503':
           description: La API corre pero no llega a PostgreSQL
           content:
             application/json:
-              example:
-                estado: error
-                baseDeDatos: sin conexión
-                detalle: connect ECONNREFUSED 127.0.0.1:5432
+              example: { estado: error, baseDeDatos: sin conexión, detalle: connect ECONNREFUSED 127.0.0.1:5432 }
+
+  /auth/registro:
+    post:
+      summary: Crear una cuenta (rol USUARIO) e iniciar sesión
+      tags: [Sesión y perfil]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, correo, clave]
+              properties:
+                nombre: { type: string, minLength: 2, maxLength: 100 }
+                correo: { type: string, format: email }
+                clave: { type: string, minLength: 8, maxLength: 72, description: 'Al menos una letra y un número' }
+            example: { nombre: Lucía Mamani, correo: lucia@correo.pe, clave: Titicaca2026 }
+      responses:
+        '201':
+          description: Cuenta creada; ya trae el token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '409':
+          description: Ya existe una cuenta con ese correo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { codigo: CORREO_REGISTRADO, mensaje: Ya existe una cuenta con ese correo } }
+
+  /auth/login:
+    post:
+      summary: Iniciar sesión
+      tags: [Sesión y perfil]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [correo, clave]
+              properties:
+                correo: { type: string, format: email }
+                clave: { type: string }
+            example: { correo: turista@explorepuno.pe, clave: ExplorePuno2026 }
+      responses:
+        '200':
+          description: Sesión iniciada. Si `usuario.debeCambiarClave` es true, la app pide cambiar la clave.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401':
+          description: Correo o contraseña incorrectos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { codigo: NO_AUTENTICADO, mensaje: Correo o contraseña incorrectos } }
+        '403':
+          description: La cuenta está desactivada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /auth/logout:
+    post:
+      summary: Cerrar sesión (el token deja de valer)
+      tags: [Sesión y perfil]
+      responses:
+        '204': { description: Sesión cerrada }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /auth/perfil:
+    get:
+      summary: Ver mi perfil
+      tags: [Sesión y perfil]
+      responses:
+        '200':
+          description: Perfil del usuario en sesión
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usuario' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    patch:
+      summary: Editar mi nombre
+      tags: [Sesión y perfil]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre]
+              properties:
+                nombre: { type: string, minLength: 2, maxLength: 100 }
+            example: { nombre: Lucía Mamani Quispe }
+      responses:
+        '200':
+          description: Perfil actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usuario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /auth/clave:
+    patch:
+      summary: Cambiar mi contraseña
+      description: Si la clave actual no es correcta responde 400 (no 401), con el detalle en `claveActual`.
+      tags: [Sesión y perfil]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [claveActual, claveNueva]
+              properties:
+                claveActual: { type: string }
+                claveNueva: { type: string, minLength: 8, maxLength: 72 }
+            example: { claveActual: ExplorePuno2026, claveNueva: Uros2026segura }
+      responses:
+        '200':
+          description: Contraseña actualizada
+          content:
+            application/json:
+              example: { mensaje: Contraseña actualizada }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /categorias:
+    get:
+      summary: Listar las categorías activas
+      tags: [Categorías]
+      security: []
+      parameters:
+        - in: query
+          name: tipo
+          schema: { type: string, enum: [ATRACTIVO, NEGOCIO] }
+      responses:
+        '200':
+          description: Categorías activas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos:
+                    type: array
+                    items: { $ref: '#/components/schemas/Categoria' }
+        '400': { $ref: '#/components/responses/Validacion' }
+
+  /admin/usuarios:
+    get:
+      summary: Listar usuarios (ADMIN)
+      tags: [Administración de usuarios y categorías]
+      parameters:
+        - { in: query, name: q, schema: { type: string }, description: Busca en nombre y correo }
+        - { in: query, name: rol, schema: { type: string, enum: [USUARIO, RESPONSABLE, ADMIN] } }
+        - { $ref: '#/components/parameters/Pagina' }
+        - { $ref: '#/components/parameters/Tamano' }
+      responses:
+        '200':
+          description: Página de usuarios
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { type: array, items: { $ref: '#/components/schemas/Usuario' } }
+                  pagina: { type: integer }
+                  tamano: { type: integer }
+                  total: { type: integer }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /admin/usuarios/{id}:
+    patch:
+      summary: Cambiar el rol o activar/desactivar una cuenta (ADMIN, auditado)
+      description: Un administrador no puede quitarse su propio rol ni desactivarse (409).
+      tags: [Administración de usuarios y categorías]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rol: { type: string, enum: [USUARIO, RESPONSABLE, ADMIN] }
+                activo: { type: boolean }
+            example: { rol: RESPONSABLE }
+      responses:
+        '200':
+          description: Usuario actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usuario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: Operación no permitida sobre la propia cuenta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /admin/usuarios/{id}/clave-temporal:
+    post:
+      summary: Generar una clave temporal (ADMIN, auditado)
+      description: |
+        Recuperación de cuenta. La clave se muestra una sola vez. Las sesiones anteriores de esa
+        persona se cierran y, al entrar, la app le pide cambiar la clave.
+      tags: [Administración de usuarios y categorías]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200':
+          description: Clave temporal generada
+          content:
+            application/json:
+              example: { claveTemporal: k7QmPz3hRt, mensaje: Entrega esta clave a la persona. Deberá cambiarla al iniciar sesión. }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /admin/categorias:
+    post:
+      summary: Crear una categoría (ADMIN, auditado)
+      tags: [Administración de usuarios y categorías]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, tipo]
+              properties:
+                nombre: { type: string, minLength: 2, maxLength: 60 }
+                tipo: { type: string, enum: [ATRACTIVO, NEGOCIO] }
+                descripcion: { type: string, maxLength: 300, nullable: true }
+            example: { nombre: Festividades, tipo: ATRACTIVO, descripcion: Fiestas como la Candelaria }
+      responses:
+        '201':
+          description: Categoría creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Categoria' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409':
+          description: Ya existe una categoría con ese nombre
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /admin/categorias/{id}:
+    patch:
+      summary: Editar, activar o desactivar una categoría (ADMIN, auditado)
+      tags: [Administración de usuarios y categorías]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string, minLength: 2, maxLength: 60 }
+                descripcion: { type: string, maxLength: 300, nullable: true }
+                activa: { type: boolean }
+            example: { activa: false }
+      responses:
+        '200':
+          description: Categoría actualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Categoria' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: Ya existe una categoría con ese nombre
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Pagina:
+      in: query
+      name: pagina
+      schema: { type: integer, minimum: 1, default: 1 }
+    Tamano:
+      in: query
+      name: tamano
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [codigo, mensaje]
+          properties:
+            codigo: { type: string, example: VALIDACION }
+            mensaje: { type: string, example: Hay datos inválidos en la solicitud }
+            detalles:
+              type: array
+              items:
+                type: object
+                properties:
+                  campo: { type: string, example: correo }
+                  mensaje: { type: string, example: El correo no tiene un formato válido }
+    Usuario:
+      type: object
+      properties:
+        id: { type: integer, example: 2 }
+        nombre: { type: string, example: Turista Demo }
+        correo: { type: string, example: turista@explorepuno.pe }
+        rol: { type: string, enum: [USUARIO, RESPONSABLE, ADMIN] }
+        activo: { type: boolean }
+        debeCambiarClave: { type: boolean }
+        creadoEn: { type: string, format: date-time }
+    Sesion:
+      type: object
+      properties:
+        token: { type: string, description: 'JWT; se envía como Authorization: Bearer <token>' }
+        expiraEn: { type: string, format: date-time }
+        usuario: { $ref: '#/components/schemas/Usuario' }
+    Categoria:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        nombre: { type: string, example: Naturaleza y lago }
+        slug: { type: string, example: naturaleza-y-lago }
+        tipo: { type: string, enum: [ATRACTIVO, NEGOCIO] }
+        descripcion: { type: string, nullable: true }
+        activa: { type: boolean }
+
+  responses:
+    Validacion:
+      description: Datos inválidos; `detalles` dice qué campo falló
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              codigo: VALIDACION
+              mensaje: Hay datos inválidos en la solicitud
+              detalles: [{ campo: clave, mensaje: La contraseña debe tener al menos 8 caracteres }]
+    NoAutenticado:
+      description: Sin token, token inválido, vencido o cerrado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { codigo: NO_AUTENTICADO, mensaje: Debes iniciar sesión } }
+    Prohibido:
+      description: El rol no tiene permiso
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { codigo: PROHIBIDO, mensaje: No tienes permiso para esta acción } }
+    NoEncontrado:
+      description: No existe (o pertenece a otro usuario)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { codigo: NO_ENCONTRADO, mensaje: Recurso no encontrado } }
