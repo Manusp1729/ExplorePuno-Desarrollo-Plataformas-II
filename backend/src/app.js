@@ -1,13 +1,51 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const express = require('express');
-const crearRutaSalud = require('./routes/salud');
+const YAML = require('yaml');
+const swaggerUi = require('swagger-ui-express');
+
+const env = require('./config/env');
+const crearSesion = require('./middleware/sesion');
+const registrarActividad = require('./middleware/actividad');
 const { rutaNoEncontrada, manejarErrores } = require('./middleware/errores');
+const crearRutaSalud = require('./routes/salud');
+const crearRutaAuth = require('./routes/auth');
+const { crearRutaCategorias } = require('./routes/categorias');
+const crearRutaAdminUsuarios = require('./routes/admin-usuarios');
 
-// Las dependencias se inyectan para poder probar la app sin una base de datos real.
-function crearApp({ verificarBd }) {
+const RUTA_OPENAPI = path.join(__dirname, '..', 'docs', 'openapi.yaml');
+
+// Las dependencias se inyectan para poder probar la app con una base de pruebas o sin base.
+//   db: pool de pg (o un cliente compatible con query y connect)
+//   verificarBd: función que confirma la conexión (la usa /salud)
+// Para agregar un módulo: crear src/routes/<modulo>.js que exporte crearRuta<Modulo>({ db, sesion })
+// y montarlo abajo con app.use('/api/v1/<ruta>', ...).
+function crearApp({ db, verificarBd, jwt = env.jwt, bcryptRondas = env.bcryptRondas, registrar = !env.esPrueba } = {}) {
   const app = express();
-  app.use(express.json());
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '100kb' }));
+  if (registrar) app.use(registrarActividad());
 
-  app.use('/api/v1/salud', crearRutaSalud({ verificarBd }));
+  const sesion = crearSesion({ db, secreto: jwt.secreto });
+  const dependencias = { db, sesion, jwt, bcryptRondas };
+
+  // Swagger UI en /docs: también sirve de panel de administración (Authorize con el token).
+  const openapi = YAML.parse(fs.readFileSync(RUTA_OPENAPI, 'utf8'));
+  app.get('/docs/openapi.json', (req, res) => res.json(openapi));
+  app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi, {
+    customSiteTitle: 'ExplorePuno API',
+    swaggerOptions: { persistAuthorization: true },
+  }));
+
+  const api = express.Router();
+  api.use('/salud', crearRutaSalud({ verificarBd: verificarBd || (() => db.query('SELECT 1')) }));
+  api.use('/auth', crearRutaAuth(dependencias));
+  api.use('/categorias', crearRutaCategorias(dependencias));
+  api.use('/admin', crearRutaAdminUsuarios(dependencias));
+  // [I2] api.use('/lugares', ...), api.use('/negocios', ...), api.use('/admin', crearRutaAdminCatalogo(dependencias))
+  // [I3] api.use('/itinerarios', ...)
+  // [I4] api.use('/lugares', ...resenas), api.use('/favoritos', ...), api.use('/recomendaciones', ...)
+  app.use('/api/v1', api);
 
   app.use(rutaNoEncontrada);
   app.use(manejarErrores);
