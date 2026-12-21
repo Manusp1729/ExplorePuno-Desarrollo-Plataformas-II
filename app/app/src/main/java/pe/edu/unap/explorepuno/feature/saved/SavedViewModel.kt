@@ -61,7 +61,7 @@ class SavedViewModel @Inject constructor(
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (throwable: Throwable) {
-                errorMessage.value = throwable.message ?: "Unable to remove saved place."
+                errorMessage.value = throwable.message ?: "No se pudo quitar el lugar guardado."
             }
         }
     }

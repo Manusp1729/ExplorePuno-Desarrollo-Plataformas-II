@@ -53,7 +53,7 @@ class ItineraryRepositoryImpl @Inject constructor(
 
     override suspend fun addPlace(itineraryId: String, placeId: String) = withContext(ioDispatcher) {
         val savedPlace = requireNotNull(savedPlaceDao.getSavedPlace(placeId)) {
-            "Only saved places can be added to an itinerary: $placeId"
+            "Solo puedes agregar lugares guardados a un itinerario: $placeId"
         }
         val position = (itineraryDao.maxPosition(itineraryId) ?: -1) + 1
         itineraryDao.upsertItineraryPlace(

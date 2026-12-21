@@ -44,7 +44,7 @@ class CityDetailViewModel @Inject constructor(
             popularPlaces = places.map { it.toPreviewUiModel() },
             isOnline = syncState.isOnline,
             lastSyncText = syncState.lastSuccessfulSync?.let(timeFormatter::format),
-            errorMessage = error ?: if (city == null) "This city guide is not cached yet." else null,
+            errorMessage = error ?: if (city == null) "La guía de esta ciudad todavía no está descargada." else null,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -58,7 +58,7 @@ class CityDetailViewModel @Inject constructor(
             isRefreshing.value = true
             refreshError.value = null
             refreshCity(cityId).onFailure {
-                refreshError.value = it.message ?: "Unable to refresh this city."
+                refreshError.value = it.message ?: "No se pudo actualizar esta ciudad."
             }
             isRefreshing.value = false
         }

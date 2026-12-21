@@ -93,7 +93,7 @@ class SyncRepositoryImpl @Inject constructor(
 
     override suspend fun syncAll(): Result<Unit> = withContext(ioDispatcher) {
         if (!isSyncing.compareAndSet(expect = false, update = true)) {
-            return@withContext Result.failure(IllegalStateException("Sync already in progress"))
+            return@withContext Result.failure(IllegalStateException("Ya hay una sincronización en curso"))
         }
         try {
             if (!networkMonitor.isOnline.first()) throw OfflineException()
@@ -114,7 +114,7 @@ class SyncRepositoryImpl @Inject constructor(
                     timestamp = clock.currentTimeMillis(),
                     operation = "SYNC_ALL",
                     isSuccess = true,
-                    message = "Cached ${cities.size} cities and ${places.size} places",
+                    message = "Se descargaron ${cities.size} ciudades y ${places.size} lugares",
                 ),
             )
             Result.success(Unit)
@@ -127,7 +127,7 @@ class SyncRepositoryImpl @Inject constructor(
                     timestamp = clock.currentTimeMillis(),
                     operation = "SYNC_ALL",
                     isSuccess = false,
-                    message = throwable.message ?: "Unknown sync failure",
+                    message = throwable.message ?: "Error desconocido al sincronizar",
                 ),
             )
             Result.failure(throwable)
@@ -146,7 +146,7 @@ class SyncRepositoryImpl @Inject constructor(
                 timestamp = clock.currentTimeMillis(),
                 operation = "CLEAR_CACHE",
                 isSuccess = true,
-                message = "Cleared city and place cache; retained local user data",
+                message = "Se borró la caché de ciudades y lugares; tus datos locales se conservan",
             ),
         )
     }

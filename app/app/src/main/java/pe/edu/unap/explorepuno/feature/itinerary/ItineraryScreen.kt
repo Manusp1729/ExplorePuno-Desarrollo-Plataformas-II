@@ -61,7 +61,7 @@ fun ItineraryScreen(
     Column(modifier = modifier.fillMaxSize()) {
         if (!uiState.isOnline) OfflineBanner()
         if (uiState.isLoading) {
-            LoadingState(message = "Loading offline itinerary…")
+            LoadingState(message = "Cargando itinerarios…")
             return@Column
         }
         LazyColumn(
@@ -83,8 +83,8 @@ fun ItineraryScreen(
             if (uiState.itineraries.isEmpty()) {
                 item {
                     EmptyState(
-                        title = "No trips planned yet",
-                        message = "Create a trip, then add places you've saved for offline use.",
+                        title = "Todavía no planeaste viajes",
+                        message = "Crea un viaje y luego agrega los lugares que guardaste.",
                     )
                 }
             } else {
@@ -115,21 +115,21 @@ private fun CreateItineraryCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Plan a new trip", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("Planea un viaje nuevo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = uiState.tripTitle,
                 onValueChange = onTitleChanged,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Trip title") },
+                label = { Text("Título del viaje") },
                 singleLine = true,
             )
             if (uiState.cityOptions.isEmpty()) {
                 Text(
-                    "Save at least one place before creating an itinerary.",
+                    "Guarda al menos un lugar antes de crear un itinerario.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                Text("Choose a city", style = MaterialTheme.typography.labelLarge)
+                Text("Elige una ciudad", style = MaterialTheme.typography.labelLarge)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(uiState.cityOptions, key = ItineraryCityOptionUiModel::cityId) { option ->
                         FilterChip(
@@ -144,7 +144,7 @@ private fun CreateItineraryCard(
                 onClick = onCreate,
                 enabled = uiState.tripTitle.isNotBlank() && uiState.selectedCityId != null,
             ) {
-                Text("Create itinerary")
+                Text("Crear itinerario")
             }
         }
     }
@@ -164,11 +164,11 @@ private fun ItineraryCard(
         ) {
             Text(itinerary.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(
-                "${itinerary.cityName} · ${itinerary.visitedCount}/${itinerary.places.size} visited",
+                "${itinerary.cityName} · ${itinerary.visitedCount}/${itinerary.places.size} visitados",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (itinerary.places.isEmpty()) {
-                Text("Add a saved place below to start planning.")
+                Text("Agrega abajo un lugar guardado para empezar a planear.")
             }
             itinerary.places.forEach { place ->
                 Row(
@@ -183,22 +183,22 @@ private fun ItineraryCard(
                         Text(place.name, fontWeight = FontWeight.SemiBold)
                         Text(place.categoryText, style = MaterialTheme.typography.bodySmall)
                     }
-                    TextButton(onClick = { onRemovePlace(place.id) }) { Text("Remove") }
+                    TextButton(onClick = { onRemovePlace(place.id) }) { Text("Quitar") }
                 }
             }
             if (itinerary.availablePlaces.isNotEmpty()) {
-                Text("Add saved places", style = MaterialTheme.typography.titleSmall)
+                Text("Agrega lugares guardados", style = MaterialTheme.typography.titleSmall)
                 itinerary.availablePlaces.forEach { place ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(place.name, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { onAddPlace(place.id) }) { Text("Add") }
+                        TextButton(onClick = { onAddPlace(place.id) }) { Text("Agregar") }
                     }
                 }
             } else if (itinerary.places.isNotEmpty()) {
-                Text("All saved places for this city are in your trip.", style = MaterialTheme.typography.bodySmall)
+                Text("Todos tus lugares guardados de esta ciudad ya están en el viaje.", style = MaterialTheme.typography.bodySmall)
             }
         }
     }

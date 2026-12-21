@@ -47,6 +47,6 @@ fun City.toDetailUiModel(lastUpdatedText: String) = CityDetailUiModel(
 fun Place.toPreviewUiModel() = PlacePreviewUiModel(
     id = id,
     name = name,
-    category = category.name.lowercase().replaceFirstChar(Char::uppercase),
+    category = category.label,
     rating = String.format(Locale.US, "%.1f", rating),
 )

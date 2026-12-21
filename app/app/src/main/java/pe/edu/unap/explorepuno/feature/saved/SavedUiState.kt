@@ -29,7 +29,7 @@ fun Place.toSavedUiModel() = SavedPlaceUiModel(
     id = id,
     name = name,
     description = description,
-    categoryText = category.name.lowercase().replaceFirstChar(Char::uppercase),
+    categoryText = category.label,
     imageUrl = imageUrl,
     ratingText = String.format(Locale.US, "%.1f", rating),
 )

@@ -57,7 +57,7 @@ fun CityDetailScreen(
         when {
             uiState.isLoading -> LoadingState(modifier = Modifier.fillMaxSize())
             uiState.city == null -> ErrorState(
-                message = uiState.errorMessage ?: "City guide unavailable.",
+                message = uiState.errorMessage ?: "La guía de esta ciudad no está disponible.",
                 onRetry = onRefresh,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -92,7 +92,7 @@ private fun CityDetailContent(
             ) {
                 AsyncImage(
                     model = city.imageUrl,
-                    contentDescription = "${city.name} city view",
+                    contentDescription = "Vista de ${city.name}",
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                 )
@@ -112,19 +112,19 @@ private fun CityDetailContent(
                 }
                 Text(city.description, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    "Cached ${city.lastUpdatedText} · Last sync ${uiState.lastSyncText ?: "never"}",
+                    "Descargada: ${city.lastUpdatedText} · Última sincronización: ${uiState.lastSyncText ?: "nunca"}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Button(onClick = onRefresh, enabled = !uiState.isRefreshing) {
-                    Text(if (uiState.isRefreshing) "Refreshing…" else "Refresh guide")
+                    Text(if (uiState.isRefreshing) "Actualizando…" else "Actualizar guía")
                 }
                 if (uiState.errorMessage != null) {
                     InlineError(message = uiState.errorMessage, onDismiss = onDismissError)
                 }
             }
         }
-        item { SectionTitle("Travel tips") }
+        item { SectionTitle("Consejos de viaje") }
         items(city.travelTips) { tip ->
             Text(
                 text = "• $tip",
@@ -132,11 +132,11 @@ private fun CityDetailContent(
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
-        item { SectionTitle("Popular places") }
+        item { SectionTitle("Lugares populares") }
         if (uiState.popularPlaces.isEmpty()) {
             item {
                 Text(
-                    "No cached places yet.",
+                    "Todavía no hay lugares descargados.",
                     modifier = Modifier.padding(horizontal = 20.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -163,7 +163,7 @@ private fun CityDetailContent(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
             ) {
-                Text("View all places")
+                Text("Ver todos los lugares")
             }
         }
         item { Box(Modifier.height(20.dp)) }

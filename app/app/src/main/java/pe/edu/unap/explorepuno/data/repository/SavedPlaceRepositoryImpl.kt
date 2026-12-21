@@ -25,7 +25,7 @@ class SavedPlaceRepositoryImpl @Inject constructor(
 
     override suspend fun savePlace(placeId: String) = withContext(ioDispatcher) {
         val place = requireNotNull(placeDao.getPlace(placeId)) {
-            "Place must be cached before it can be saved: $placeId"
+            "El lugar debe estar descargado antes de guardarlo: $placeId"
         }
         savedPlaceDao.upsert(place.toSavedEntity(clock.currentTimeMillis()))
     }

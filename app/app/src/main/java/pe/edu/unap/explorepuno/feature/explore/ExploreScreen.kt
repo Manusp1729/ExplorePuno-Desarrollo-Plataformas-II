@@ -58,7 +58,7 @@ fun ExploreScreen(
             RoamReadyTextField(
                 value = uiState.query,
                 onValueChange = onSearchQueryChanged,
-                label = "Search cities or countries",
+                label = "Busca ciudades o países",
             )
             SyncStatusBanner(
                 cacheStatus = uiState.cacheStatus,
@@ -93,13 +93,13 @@ fun ExploreScreen(
                     }
                     uiState.cities.isEmpty() -> item {
                         EmptyState(
-                            title = if (uiState.query.isBlank()) "No cached cities" else "No matches",
+                            title = if (uiState.query.isBlank()) "No hay ciudades descargadas" else "Sin resultados",
                             message = if (uiState.query.isBlank()) {
-                                "Connect once and refresh to download travel guides."
+                                "Conéctate una vez y actualiza para descargar las guías."
                             } else {
-                                "Try a different city, country, or keyword."
+                                "Prueba con otra ciudad, país o palabra."
                             },
-                            actionLabel = if (uiState.query.isBlank()) "Refresh" else null,
+                            actionLabel = if (uiState.query.isBlank()) "Actualizar" else null,
                             onAction = if (uiState.query.isBlank()) onRefresh else null,
                         )
                     }

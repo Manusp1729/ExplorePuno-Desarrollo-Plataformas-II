@@ -58,11 +58,11 @@ fun PlacesScreen(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Explore ${uiState.cityName}", style = MaterialTheme.typography.headlineSmall)
+            Text("Explora ${uiState.cityName}", style = MaterialTheme.typography.headlineSmall)
             RoamReadyTextField(
                 value = uiState.query,
                 onValueChange = onSearchQueryChanged,
-                label = "Search places",
+                label = "Busca lugares",
                 testTag = "place_search",
             )
             SyncStatusBanner(
@@ -90,17 +90,17 @@ fun PlacesScreen(
                     item { InlineError(uiState.errorMessage, onDismissError) }
                 }
                 when {
-                    uiState.isLoading -> item { LoadingState(message = "Loading cached places…") }
+                    uiState.isLoading -> item { LoadingState(message = "Cargando lugares descargados…") }
                     uiState.errorMessage != null && uiState.places.isEmpty() -> item {
                         ErrorState(uiState.errorMessage, onRefresh)
                     }
                     uiState.places.isEmpty() -> item {
                         EmptyState(
-                            title = "No places found",
+                            title = "No se encontraron lugares",
                             message = if (uiState.query.isNotBlank() || uiState.selectedCategory != null) {
-                                "Try another search or category."
+                                "Prueba con otra búsqueda o categoría."
                             } else {
-                                "Refresh when online to cache this city's places."
+                                "Actualiza con conexión para descargar los lugares de esta ciudad."
                             },
                         )
                     }
