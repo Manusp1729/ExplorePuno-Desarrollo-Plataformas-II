@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe del Proyecto Integrador – ExplorePuno – Grupo 9</title>
+<style>
+  @page {
+    size: A4;
+    margin: 2.5cm 2.5cm 2.5cm 3cm;
+    @bottom-center { content: counter(page); font: 10pt "Times New Roman", serif; color: #444; }
+  }
+  @page :first { @bottom-center { content: none; } }
+  html { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; color: #111; }
+  body { margin: 0; }
+  h1, h2, h3, h4 { font-family: "Times New Roman", serif; line-height: 1.25; color: #000; break-after: avoid; }
+  h1 { font-size: 16pt; text-transform: uppercase; text-align: center; margin: 0 0 18pt; break-before: page; letter-spacing: .5pt; }
+  h1 .num { display: block; font-size: 13pt; letter-spacing: 1pt; margin-bottom: 4pt; }
+  h2 { font-size: 13pt; margin: 18pt 0 6pt; }
+  h3 { font-size: 12pt; margin: 14pt 0 4pt; font-style: italic; }
+  p { text-align: justify; margin: 0 0 8pt; hyphens: auto; }
+  ul, ol { margin: 0 0 8pt 0; padding-left: 22pt; }
+  li { margin-bottom: 3pt; text-align: justify; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: #f2f2f2; padding: 0 2pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 4pt; font-size: 10pt; line-height: 1.3; break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th, td { border: 0.6pt solid #777; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+  th { background: #e4e9f0; font-weight: bold; }
+  .caption { font-size: 10pt; text-align: center; margin: 2pt 0 12pt; }
+  .caption b { font-weight: bold; }
+  .fuente { font-size: 9pt; text-align: left; margin: 0 0 12pt; color: #333; }
+  .ok { color: #11632a; font-weight: bold; }
+  .mid { color: #8a5a00; font-weight: bold; }
+  .no { color: #a11; font-weight: bold; }
+  figure { margin: 8pt 0; break-inside: avoid; text-align: center; }
+  svg text { font-family: Arial, Helvetica, sans-serif; }
+  .nota { border-left: 3pt solid #4a6fa5; background: #f3f6fa; padding: 6pt 10pt; margin: 8pt 0 12pt; font-size: 11pt; break-inside: avoid; }
+  .nota p:last-child { margin-bottom: 0; }
+
+  /* Carátula */
+  .caratula { height: 24.5cm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .caratula .uni { font-size: 16pt; font-weight: bold; letter-spacing: 1pt; margin-top: 0; }
+  .caratula .fac { font-size: 13pt; font-weight: bold; margin-top: 6pt; }
+  .caratula .esc { font-size: 12pt; margin-top: 4pt; }
+  .caratula .sello { margin: 28pt 0 24pt; }
+  .caratula .tipo { font-size: 12pt; letter-spacing: 2pt; margin-bottom: 10pt; }
+  .caratula .titulo { font-size: 19pt; font-weight: bold; line-height: 1.3; margin: 0 1cm; }
+  .caratula .sub { font-size: 12.5pt; margin-top: 10pt; font-style: italic; }
+  .caratula .datos { margin-top: 30pt; font-size: 12pt; line-height: 1.7; }
+  .caratula table { width: auto; margin: 6pt auto 0; font-size: 11.5pt; }
+  .caratula td, .caratula th { border: none; padding: 1pt 8pt; text-align: left; }
+  .caratula .pie { margin-top: auto; font-size: 12pt; font-weight: bold; }
+
+  .indice { break-before: page; }
+  .indice h1 { break-before: avoid; }
+  .indice ol { list-style: none; padding-left: 0; }
+  .indice ol ol { padding-left: 18pt; }
+  .indice li { margin: 2pt 0; text-align: left; }
+  .indice a { color: #000; text-decoration: none; }
+  .indice > ol > li > a { font-weight: bold; }
+  a { color: #1d4a8a; text-decoration: none; }
+  .resumen p { text-indent: 0; }
+  .clave { margin-top: 8pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================ CARÁTULA ============================ -->
+<section class="caratula">
+  <div class="uni">UNIVERSIDAD NACIONAL DEL ALTIPLANO – PUNO</div>
+  <div class="fac">FACULTAD DE INGENIERÍA MECÁNICA ELÉCTRICA, ELECTRÓNICA Y SISTEMAS</div>
+  <div class="esc">Escuela Profesional de Ingeniería de Sistemas</div>
+
+  <div class="sello">
+    <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Emblema del proyecto">
+      <circle cx="60" cy="60" r="56" fill="none" stroke="#1d3a66" stroke-width="3"/>
+      <path d="M18 78 L42 46 L56 64 L70 40 L102 78 Z" fill="#1d3a66"/>
+      <path d="M14 86 Q38 78 60 86 T106 86" fill="none" stroke="#4a8fd4" stroke-width="4"/>
+      <path d="M14 96 Q38 88 60 96 T106 96" fill="none" stroke="#4a8fd4" stroke-width="3"/>
+      <circle cx="84" cy="30" r="8" fill="#e0a42b"/>
+    </svg>
+  </div>
+
+  <div class="tipo">INFORME DEL PROYECTO INTEGRADOR</div>
+  <div class="titulo">ExplorePuno: aplicación móvil Android con backend propio para la exploración turística de la región de Puno</div>
+  <div class="sub">Catálogo de atractivos y negocios, mapa, itinerarios, calificaciones y administración</div>
+
+  <div class="datos">
+    <div><b>Curso:</b> Desarrollo Basado en Plataformas II</div>
+    <div><b>Docente:</b> Ing. Miguel Romilio Aceituno Rojo</div>
+    <div><b>Semestre y grupo:</b> IV – B · Grupo 9</div>
+    <div style="margin-top:10pt"><b>Integrantes:</b></div>
+    <table>
+      <tr><td>Gabriel</td><td>I1 · Núcleo, sesión, roles y seguridad</td></tr>
+      <tr><td>Manuel</td><td>I2 · Catálogo de atractivos y negocios</td></tr>
+      <tr><td>Jonathan</td><td>I3 · Mapa, GPS e itinerarios</td></tr>
+      <tr><td>Alain</td><td>I4 · Reseñas, favoritos y recomendaciones</td></tr>
+    </table>
+  </div>
+
+  <div class="pie">PUNO – PERÚ<br>2026</div>
+</section>
+
+<!-- ============================ ÍNDICE ============================ -->
+<section class="indice">
+  <h1>Índice</h1>
+  <ol>
+    <li><a href="#resumen">Resumen</a></li>
+    <li><a href="#cap1">Capítulo I. Planteamiento del proyecto</a>
+      <ol>
+        <li><a href="#c1-1">1.1 Descripción del problema</a></li>
+        <li><a href="#c1-2">1.2 Justificación</a></li>
+        <li><a href="#c1-3">1.3 Objetivos</a></li>
+        <li><a href="#c1-4">1.4 Alcance y limitaciones</a></li>
+      </ol></li>
+    <li><a href="#cap2">Capítulo II. Marco teórico</a>
+      <ol>
+        <li><a href="#c2-1">2.1 Desarrollo nativo en Android</a></li>
+        <li><a href="#c2-2">2.2 Arquitectura MVVM y por capas</a></li>
+        <li><a href="#c2-3">2.3 Servicios REST y contrato OpenAPI</a></li>
+        <li><a href="#c2-4">2.4 Autenticación con JWT y control de acceso por roles</a></li>
+        <li><a href="#c2-5">2.5 Bases de datos relacionales y migraciones</a></li>
+        <li><a href="#c2-6">2.6 Accesibilidad y manejo de errores en móviles</a></li>
+      </ol></li>
+    <li><a href="#cap3">Capítulo III. Metodología</a>
+      <ol>
+        <li><a href="#c3-1">3.1 Organización del equipo</a></li>
+        <li><a href="#c3-2">3.2 Flujo de trabajo e integración continua</a></li>
+        <li><a href="#c3-3">3.3 Historial del desarrollo</a></li>
+      </ol></li>
+    <li><a href="#cap4">Capítulo IV. Análisis de requisitos</a>
+      <ol>
+        <li><a href="#c4-1">4.1 Actores y permisos</a></li>
+        <li><a href="#c4-2">4.2 Requisitos funcionales</a></li>
+        <li><a href="#c4-3">4.3 Requisitos no funcionales</a></li>
+        <li><a href="#c4-4">4.4 Casos de uso principales</a></li>
+      </ol></li>
+    <li><a href="#cap5">Capítulo V. Diseño del sistema</a>
+      <ol>
+        <li><a href="#c5-1">5.1 Arquitectura general</a></li>
+        <li><a href="#c5-2">5.2 Tecnologías y justificación</a></li>
+        <li><a href="#c5-3">5.3 Modelo de datos</a></li>
+        <li><a href="#c5-4">5.4 Diseño de la API REST</a></li>
+        <li><a href="#c5-5">5.5 Diseño de seguridad</a></li>
+      </ol></li>
+    <li><a href="#cap6">Capítulo VI. Implementación</a>
+      <ol>
+        <li><a href="#c6-1">6.1 Backend</a></li>
+        <li><a href="#c6-2">6.2 Aplicación Android</a></li>
+        <li><a href="#c6-3">6.3 Módulo de catálogo (I2)</a></li>
+      </ol></li>
+    <li><a href="#cap7">Capítulo VII. Pruebas</a>
+      <ol>
+        <li><a href="#c7-1">7.1 Estrategia de pruebas</a></li>
+        <li><a href="#c7-2">7.2 Pruebas automáticas</a></li>
+        <li><a href="#c7-3">7.3 Criterios de aceptación</a></li>
+        <li><a href="#c7-4">7.4 Defectos y riesgos conocidos</a></li>
+      </ol></li>
+    <li><a href="#cap8">Capítulo VIII. Resultados</a>
+      <ol>
+        <li><a href="#c8-1">8.1 Estado por módulo</a></li>
+        <li><a href="#c8-2">8.2 Evaluación frente a la rúbrica</a></li>
+        <li><a href="#c8-3">8.3 Entregables</a></li>
+      </ol></li>
+    <li><a href="#cap9">Capítulo IX. Conclusiones y recomendaciones</a></li>
+    <li><a href="#ref">Referencias</a></li>
+    <li><a href="#anexos">Anexos</a>
+      <ol>
+        <li><a href="#a1">Anexo A. Guía de instalación y ejecución</a></li>
+        <li><a href="#a2">Anexo B. Cuentas y datos de demostración</a></li>
+        <li><a href="#a3">Anexo C. Catálogo de rutas de la API</a></li>
+        <li><a href="#a4">Anexo D. Registro de contribuciones</a></li>
+        <li><a href="#a5">Anexo E. Guion de la sustentación</a></li>
+      </ol></li>
+  </ol>
+
+  <div class="nota" style="margin-top:24pt">
+    <p><b>Estado del documento.</b> Versión de avance del 21 de diciembre de 2026. Describe lo que está realmente en el repositorio <code>Manusp1729/ExplorePuno-Desarrollo-Plataformas-II</code> en esa fecha. Las partes que aún no se han implementado (mapa e itinerarios de I3; reseñas, favoritos y recomendaciones de I4) se señalan como <span class="no">pendientes</span> y no se presentan resultados de ellas. Cada integrante completa su capítulo cuando termine su módulo.</p>
+  </div>
+</section>
+
+<!-- ============================ RESUMEN ============================ -->
+<section class="resumen">
+<h1 id="resumen">Resumen</h1>
+<p>El presente informe documenta el análisis, diseño, implementación y pruebas de <b>ExplorePuno</b>, una aplicación móvil para Android que reúne en un solo lugar la información de los atractivos turísticos y los negocios de la región de Puno (restaurantes, hospedajes, transporte y servicios), permite ubicarlos en un mapa, organizar visitas mediante itinerarios y compartir experiencias con calificaciones y comentarios.</p>
+<p>La solución se construyó como un sistema cliente-servidor. La aplicación se desarrolló en Kotlin con Jetpack Compose siguiendo el patrón MVVM, con inyección de dependencias mediante Hilt, consumo de servicios con Retrofit y OkHttp, preferencias en DataStore, caché local en Room y almacenamiento cifrado del token de sesión en el Android Keystore. El servidor es una API REST propia escrita en Node.js con Express sobre una base de datos PostgreSQL 16, con esquema versionado mediante migraciones, datos de demostración identificados, autenticación con JSON Web Tokens, control de acceso por roles verificado en el servidor, auditoría de las acciones administrativas y documentación interactiva con OpenAPI y Swagger UI.</p>
+<p>A la fecha de este informe están implementados y probados el núcleo del sistema (registro, inicio y cierre de sesión, perfil, roles, administración de usuarios y categorías) y el catálogo de atractivos y negocios (búsqueda sin distinción de tildes, filtros por tipo y categoría, paginación, ficha del lugar, gestión del responsable de negocio mediante solicitudes de cambio moderadas y administración del catálogo). El backend cuenta con 45 pruebas automáticas y la aplicación con 75 pruebas unitarias y 21 pruebas instrumentadas. Quedan pendientes los módulos de mapa y GPS, itinerarios, calificaciones, favoritos y recomendaciones.</p>
+<p class="clave"><b>Palabras clave:</b> Android, Jetpack Compose, MVVM, API REST, PostgreSQL, JWT, turismo, Puno.</p>
+</section>
+
+<!-- ============================ CAPÍTULO I ============================ -->
+<h1 id="cap1"><span class="num">CAPÍTULO I</span>Planteamiento del proyecto</h1>
+
+<h2 id="c1-1">1.1 Descripción del problema</h2>
+<p>La región de Puno recibe visitantes durante todo el año por el lago Titicaca, sus islas y sus complejos arqueológicos. Sin embargo, la información que necesita un visitante para planificar su recorrido está dispersa: los atractivos se describen en páginas web y folletos, los negocios publican sus datos en redes sociales de forma irregular y los horarios, teléfonos y precios rara vez están actualizados. El visitante no cuenta con una herramienta única, en español y pensada para el teléfono, que le permita encontrar un lugar, saber cómo llegar, armar su itinerario y conocer la opinión de otros visitantes.</p>
+<p>Por el lado de los negocios locales, tampoco existe un canal sencillo para mantener actualizada su información sin depender de terceros, ni un mecanismo que garantice que los datos publicados hayan sido revisados.</p>
+
+<h2 id="c1-2">1.2 Justificación</h2>
+<ul>
+  <li><b>Social y económica:</b> centralizar la información turística favorece a los negocios locales, que ganan visibilidad, y al visitante, que decide mejor.</li>
+  <li><b>Académica:</b> el proyecto integra los contenidos del curso Desarrollo Basado en Plataformas II: desarrollo nativo con Kotlin y Jetpack Compose, arquitectura MVVM, consumo de servicios REST, persistencia, geolocalización, seguridad y pruebas.</li>
+  <li><b>Técnica:</b> la guía del proyecto no acepta un CRUD solo local; exige una API propia con base de datos justificada, control de acceso en el servidor y datos de demostración identificados. Esto obliga a diseñar un sistema completo y verificable.</li>
+</ul>
+
+<h2 id="c1-3">1.3 Objetivos</h2>
+<h3>Objetivo general</h3>
+<p>Desarrollar una aplicación móvil Android con backend propio que permita explorar, ubicar y organizar la visita a los atractivos turísticos y negocios de la región de Puno, con control de acceso por roles y moderación de los contenidos.</p>
+<h3>Objetivos específicos</h3>
+<ol>
+  <li>Implementar el registro, inicio y cierre de sesión con roles de visitante, usuario registrado, responsable de negocio y administrador, verificados en el servidor.</li>
+  <li>Construir un catálogo de atractivos y negocios con búsqueda, filtros, paginación y ficha de detalle.</li>
+  <li>Permitir que el responsable de un negocio solicite cambios de su ficha y que el administrador los apruebe o rechace con trazabilidad.</li>
+  <li>Mostrar los lugares en un mapa con la ubicación del usuario, previo permiso.</li>
+  <li>Permitir crear, ordenar y consultar itinerarios de visita.</li>
+  <li>Registrar calificaciones de 1 a 5 con comentario, calcular el promedio y ofrecer favoritos y recomendaciones con reglas transparentes.</li>
+  <li>Verificar el sistema con pruebas automáticas y con los criterios de aceptación CA-01 a CA-10 de la guía.</li>
+</ol>
+
+<h2 id="c1-4">1.4 Alcance y limitaciones</h2>
+<p><b>Alcance.</b> Aplicación para Android 8.0 (API 26) o superior, interfaz en español, backend REST con PostgreSQL ejecutable en la red local del equipo, panel de administración mediante Swagger UI y datos de demostración de diez atractivos reales y cinco negocios ficticios.</p>
+<p><b>Limitaciones.</b></p>
+<ul>
+  <li>El backend se ejecuta en una computadora del equipo; no se despliega en un servidor público.</li>
+  <li>Las coordenadas de los atractivos se escribieron como referencia y deben comprobarse en OpenStreetMap antes de la demostración (ver Anexo B).</li>
+  <li>Los atractivos aún no tienen fotografías con licencia libre cargadas.</li>
+  <li>No existe un panel web de administración propio: el administrador opera desde Swagger UI.</li>
+</ul>
+
+<!-- ============================ CAPÍTULO II ============================ -->
+<h1 id="cap2"><span class="num">CAPÍTULO II</span>Marco teórico</h1>
+
+<h2 id="c2-1">2.1 Desarrollo nativo en Android</h2>
+<p>Android es el sistema operativo móvil de mayor uso en el Perú. Su desarrollo nativo se realiza hoy con <b>Kotlin</b>, lenguaje recomendado por Google por su seguridad frente a valores nulos, sus corrutinas para programación asíncrona y su interoperabilidad con Java. La interfaz se construye con <b>Jetpack Compose</b>, un kit declarativo en el que la pantalla se describe como una función del estado: cuando el estado cambia, Compose vuelve a dibujar solo lo necesario (Google, 2024a).</p>
+
+<h2 id="c2-2">2.2 Arquitectura MVVM y por capas</h2>
+<p>El patrón <b>Modelo–Vista–Modelo de Vista</b> separa la interfaz (Vista) de la lógica de presentación (ViewModel) y de los datos (Modelo). El ViewModel expone un flujo de estado observable (<code>StateFlow</code>) que la Vista dibuja, y sobrevive a los cambios de configuración del dispositivo. La guía de arquitectura de Android recomienda además separar una capa de <b>datos</b> (repositorios que ocultan si la información viene de la red o de una caché) y una capa de <b>dominio</b> opcional con los modelos y reglas del negocio (Google, 2024b). La <b>inyección de dependencias</b> con Hilt permite sustituir los repositorios reales por versiones falsas en las pruebas.</p>
+
+<h2 id="c2-3">2.3 Servicios REST y contrato OpenAPI</h2>
+<p>REST es un estilo arquitectónico para servicios web en el que cada recurso se identifica con una URL y se manipula con los métodos de HTTP (GET, POST, PATCH, DELETE), sin estado en el servidor entre solicitudes (Fielding, 2000). La especificación <b>OpenAPI</b> describe en un archivo YAML las rutas, parámetros, cuerpos, respuestas y requisitos de seguridad de una API; herramientas como Swagger UI generan a partir de ella una documentación interactiva desde la que se pueden ejecutar las solicitudes (OpenAPI Initiative, 2021).</p>
+
+<h2 id="c2-4">2.4 Autenticación con JWT y control de acceso por roles</h2>
+<p>Un <b>JSON Web Token</b> es una cadena firmada digitalmente que contiene afirmaciones sobre el usuario, como su identificador y su fecha de vencimiento (Jones et al., 2015). El servidor verifica la firma en cada solicitud sin necesidad de guardar la sesión. El <b>control de acceso basado en roles</b> asigna permisos a roles y roles a usuarios. Según OWASP, la autorización debe verificarse siempre en el servidor y para cada recurso, porque ocultar un botón en la aplicación no impide que alguien envíe la solicitud manipulada; la falta de este control es el riesgo número uno de su clasificación (OWASP, 2021). Las contraseñas deben almacenarse con una función de derivación lenta como <b>bcrypt</b> (Provos y Mazières, 1999).</p>
+
+<h2 id="c2-5">2.5 Bases de datos relacionales y migraciones</h2>
+<p>Una base de datos relacional organiza la información en tablas con integridad referencial y transacciones ACID. <b>PostgreSQL</b> es un gestor de código abierto que además ofrece tipos JSONB, índices parciales e índices sobre expresiones (PostgreSQL Global Development Group, 2024). Las <b>migraciones</b> son archivos numerados que describen cada cambio del esquema; aplicarlas en orden permite reconstruir la misma base en cualquier computadora.</p>
+
+<h2 id="c2-6">2.6 Accesibilidad y manejo de errores en móviles</h2>
+<p>Las pautas WCAG 2.1 recomiendan contraste suficiente, etiquetas de texto para los elementos no textuales y soporte para el escalado del texto (W3C, 2018). En Android esto se logra con descripciones de contenido que lee TalkBack, unidades escalables (sp) y el sistema de colores de Material 3. En cuanto a la red, una aplicación móvil debe suponer que la conexión puede fallar en cualquier momento: cada pantalla necesita estados de carga, vacío, error y éxito, y un error de red debe ser recuperable sin cerrar la aplicación.</p>
+
+<!-- ============================ CAPÍTULO III ============================ -->
+<h1 id="cap3"><span class="num">CAPÍTULO III</span>Metodología</h1>
+
+<h2 id="c3-1">3.1 Organización del equipo</h2>
+<p>El trabajo se dividió en cuatro partes, una por integrante, de modo que cada uno sea responsable de módulos completos (base de datos, API, pantallas, pruebas y documentación) y no de una capa técnica aislada.</p>
+<table>
+  <thead><tr><th style="width:16%">Integrante</th><th style="width:40%">Módulos de la guía</th><th>Entregables a su cargo</th></tr></thead>
+  <tbody>
+    <tr><td><b>I1 · Gabriel</b></td><td>1. Usuarios y perfiles. Núcleo del backend y de la app (sesión, roles, auditoría, red, token cifrado).</td><td>APK, backend con configuración de ejemplo, manual de instalación, arquitectura, pruebas CA-07, CA-09 y CA-10.</td></tr>
+    <tr><td><b>I2 · Manuel</b></td><td>2. Atractivos. 3. Negocios. 8. Administración del catálogo y de las solicitudes.</td><td>Migraciones y datos demo, modelo de datos, casos de uso del catálogo, pruebas CA-01, CA-02 y CA-08.</td></tr>
+    <tr><td><b>I3 · Jonathan</b></td><td>4. Mapas y GPS. 5. Itinerarios.</td><td>Especificación de la API, manual de uso, diseño de pantallas, pruebas CA-03 y CA-04.</td></tr>
+    <tr><td><b>I4 · Alain</b></td><td>6. Calificaciones. 7. Favoritos y recomendaciones. Moderación de reseñas.</td><td>Evidencias de pruebas, presentación de sustentación, registro de contribuciones, pruebas CA-05 y CA-06.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 1.</b> Distribución del trabajo por integrante.</p>
+
+<h2 id="c3-2">3.2 Flujo de trabajo e integración continua</h2>
+<p>El código se gestiona con Git en GitHub. Cada integrante trabaja en una rama propia (<code>i1/…</code>, <code>i2/…</code>) y la integra a <code>main</code> mediante una <i>pull request</i>. En cada <i>pull request</i> se ejecutan dos flujos de GitHub Actions:</p>
+<ul>
+  <li><b>Android CI:</b> compila la app, ejecuta las pruebas unitarias y el análisis <i>lint</i> con JDK 17.</li>
+  <li><b>Backend CI:</b> levanta un PostgreSQL 16 real como servicio, aplica las migraciones y ejecuta todas las pruebas del backend.</li>
+</ul>
+<p>El contrato se escribe primero en <code>backend/docs/openapi.yaml</code>; luego se crea la migración, las rutas y las pruebas; finalmente se conecta la pantalla de la app. Cada integrante registra su aporte en <code>docs/contribuciones.md</code>.</p>
+
+<h2 id="c3-3">3.3 Historial del desarrollo</h2>
+<table>
+  <thead><tr><th style="width:14%">Fecha</th><th style="width:16%">Integración</th><th>Contenido</th></tr></thead>
+  <tbody>
+    <tr><td>09/12/2026</td><td>Commit inicial</td><td>Creación del repositorio, <code>.gitignore</code> y estructura inicial.</td></tr>
+    <tr><td>20/12/2026</td><td>PR #1</td><td>Base de la app a partir de RoamReady-Android (licencia MIT) y estructura del proyecto.</td></tr>
+    <tr><td>20/12/2026</td><td>PR #2</td><td>Núcleo del backend (JWT, roles, auditoría, Swagger) y de la app (Retrofit, token cifrado, Login, Registro, Perfil).</td></tr>
+    <tr><td>20/12/2026</td><td>PR #3</td><td>Prueba CA-07, manual de instalación e informe de I1.</td></tr>
+    <tr><td>21/12/2026</td><td>PR #4 y #5</td><td>Interfaz en español, pruebas sin red (CA-09) y script del ZIP de entrega.</td></tr>
+    <tr><td>21/12/2026</td><td>Rama <code>i2/catalogo</code></td><td>Migración 002, datos demo, rutas del catálogo y de administración, 17 pruebas del backend; Explorar, Ficha y Mis negocios en la app con 14 pruebas unitarias.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 2.</b> Principales integraciones al repositorio. Todas las ejecuciones de CI sobre <code>main</code> terminaron con éxito.</p>
+
+<!-- ============================ CAPÍTULO IV ============================ -->
+<h1 id="cap4"><span class="num">CAPÍTULO IV</span>Análisis de requisitos</h1>
+
+<h2 id="c4-1">4.1 Actores y permisos</h2>
+<table>
+  <thead><tr><th style="width:18%">Actor</th><th style="width:13%">Rol</th><th style="width:40%">Qué puede hacer</th><th>Cómo se verifica</th></tr></thead>
+  <tbody>
+    <tr><td>Visitante</td><td>sin sesión</td><td>Explorar fichas publicadas, buscar, ver el mapa y las categorías. No publica ni guarda nada.</td><td>Las rutas públicas no exigen token; las demás responden 401.</td></tr>
+    <tr><td>Usuario registrado</td><td><code>USUARIO</code></td><td>Lo anterior, más su perfil, favoritos, itinerarios y reseñas propias.</td><td>Cada consulta filtra por el usuario del token; un id ajeno responde 404.</td></tr>
+    <tr><td>Responsable de negocio</td><td><code>RESPONSABLE</code></td><td>Lo anterior, más ver los negocios que se le asignaron y pedir cambios que el administrador aprueba.</td><td><code>exigirRol('RESPONSABLE')</code> y la tabla <code>negocio_responsables</code>.</td></tr>
+    <tr><td>Administrador</td><td><code>ADMIN</code></td><td>Usuarios, roles, categorías, catálogo, solicitudes y moderación desde Swagger UI.</td><td><code>exigirRol('ADMIN')</code>; toda acción queda en <code>auditoria</code>.</td></tr>
+    <tr><td>Servicio de mapas</td><td>externo</td><td>OpenStreetMap entrega las teselas; el GPS del dispositivo, la posición.</td><td>La ubicación del usuario no se envía al servidor.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 3.</b> Actores del sistema y verificación de sus permisos.</p>
+
+<h2 id="c4-2">4.2 Requisitos funcionales</h2>
+<p>Estado al 21/12/2026: <span class="ok">Hecho</span> = implementado y probado; <span class="mid">Parcial</span> = implementado en una parte del sistema; <span class="no">Pendiente</span> = sin implementar.</p>
+<table>
+  <thead><tr><th style="width:9%">Código</th><th style="width:44%">Requisito</th><th style="width:10%">Resp.</th><th style="width:12%">Estado</th><th>Evidencia</th></tr></thead>
+  <tbody>
+    <tr><td>RF-01</td><td>Registro, inicio y cierre de sesión</td><td>I1</td><td class="ok">Hecho</td><td><code>/auth/*</code>, pantallas Login y Registro</td></tr>
+    <tr><td>RF-02</td><td>Consulta de atractivos (lista y detalle)</td><td>I2</td><td class="ok">Hecho</td><td><code>GET /lugares</code>, Explorar y Ficha</td></tr>
+    <tr><td>RF-03</td><td>Consulta de negocios con datos de contacto</td><td>I2</td><td class="ok">Hecho</td><td>Filtro <code>tipo=NEGOCIO</code>, Ficha con Llamar y Sitio web</td></tr>
+    <tr><td>RF-04</td><td>Búsqueda y filtros</td><td>I2</td><td class="ok">Hecho</td><td>Búsqueda sin tildes, filtros por tipo y categoría</td></tr>
+    <tr><td>RF-05</td><td>Mapa y lista, con permiso de ubicación en contexto</td><td>I3</td><td class="no">Pendiente</td><td>La pestaña Mapa es una pantalla provisional</td></tr>
+    <tr><td>RF-06</td><td>Posición actual del usuario</td><td>I3</td><td class="no">Pendiente</td><td>—</td></tr>
+    <tr><td>RF-07</td><td>Crear, editar y eliminar itinerarios</td><td>I3</td><td class="mid">Parcial</td><td>Pantalla heredada de RoamReady, solo local; falta el backend</td></tr>
+    <tr><td>RF-08</td><td>Añadir, quitar y reordenar paradas</td><td>I3</td><td class="mid">Parcial</td><td>Igual que RF-07</td></tr>
+    <tr><td>RF-09</td><td>Favoritos</td><td>I4</td><td class="mid">Parcial</td><td>Pantalla heredada, solo local; falta el backend</td></tr>
+    <tr><td>RF-10</td><td>Reseñas con calificación de 1 a 5</td><td>I4</td><td class="no">Pendiente</td><td>—</td></tr>
+    <tr><td>RF-11</td><td>Promedio de calificaciones</td><td>I4</td><td class="mid">Parcial</td><td>El catálogo ya devuelve <code>promedio</code> y <code>totalResenas</code>; falta la tabla de reseñas</td></tr>
+    <tr><td>RF-12</td><td>Recomendaciones con reglas transparentes</td><td>I4</td><td class="no">Pendiente</td><td>—</td></tr>
+    <tr><td>RF-13</td><td>El responsable gestiona sus negocios</td><td>I2</td><td class="ok">Hecho</td><td><code>/negocios/mios</code>, solicitudes, pantalla Mis negocios</td></tr>
+    <tr><td>RF-14</td><td>El administrador gestiona usuarios, catálogo y moderación</td><td>I1, I2, I4</td><td class="mid">Parcial</td><td>Usuarios, categorías, catálogo y solicitudes hechos; falta moderar reseñas</td></tr>
+    <tr><td>RF-15</td><td>Estados de carga, vacío, error y éxito</td><td>Todos</td><td class="ok">Hecho</td><td><code>UiState</code> y <code>UiStateContent</code> en las pantallas conectadas</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 4.</b> Requisitos funcionales y su estado.</p>
+
+<h2 id="c4-3">4.3 Requisitos no funcionales</h2>
+<table>
+  <thead><tr><th style="width:9%">Código</th><th style="width:30%">Requisito</th><th style="width:12%">Estado</th><th>Cómo se cumple</th></tr></thead>
+  <tbody>
+    <tr><td>RNF-01</td><td>Interfaz en español</td><td class="ok">Hecho</td><td>Todas las pantallas y los mensajes de error del servidor están en español.</td></tr>
+    <tr><td>RNF-02</td><td>Accesibilidad</td><td class="mid">Parcial</td><td>Material 3, textos en sp, descripciones para TalkBack en imágenes y calificaciones, regiones vivas para los avisos. Falta una revisión con TalkBack en un dispositivo.</td></tr>
+    <tr><td>RNF-03</td><td>Rendimiento medido, listas paginadas</td><td class="ok">Hecho</td><td>Páginas de 20; <code>GET /lugares</code> con mediana de 2 ms y máximo de 12 ms en 10 llamadas locales; prueba automática que falla si pasa de 1 s.</td></tr>
+    <tr><td>RNF-04</td><td>Seguridad</td><td class="ok">Hecho</td><td>bcrypt, JWT con revocación, rol leído de la base en cada solicitud, token cifrado con AES-256-GCM, sin secretos en el repositorio.</td></tr>
+    <tr><td>RNF-05</td><td>Privacidad de la ubicación</td><td class="no">Pendiente</td><td>Definido en el diseño (la ubicación no sale del dispositivo); se implementa con el mapa.</td></tr>
+    <tr><td>RNF-06</td><td>Manejo de red, respuesta inválida y permiso denegado</td><td class="mid">Parcial</td><td><code>apiCall</code> convierte todo fallo en un mensaje en español; falta el caso de permiso de ubicación denegado.</td></tr>
+    <tr><td>RNF-07</td><td>Separación en capas</td><td class="ok">Hecho</td><td>Paquetes <code>feature</code>, <code>domain</code>, <code>data</code>, <code>core</code> y <code>di</code>.</td></tr>
+    <tr><td>RNF-08</td><td>Versión mínima de Android documentada</td><td class="ok">Hecho</td><td>Android 8.0 (API 26), indicado en el README.</td></tr>
+    <tr><td>RNF-09</td><td>Validación en cliente y servidor</td><td class="ok">Hecho</td><td>zod en el servidor con mensajes por campo; validación en los formularios de la app.</td></tr>
+    <tr><td>RNF-10</td><td>Documentación para configurar, ejecutar, probar y cargar datos demo</td><td class="ok">Hecho</td><td>README, manual de instalación y <code>npm run db:setup</code>.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 5.</b> Requisitos no funcionales y su estado.</p>
+
+<h2 id="c4-4">4.4 Casos de uso principales</h2>
+
+<figure>
+<svg width="600" height="300" viewBox="0 0 600 300" role="img" aria-label="Diagrama de casos de uso">
+  <rect x="150" y="10" width="300" height="280" fill="none" stroke="#333" stroke-width="1.2"/>
+  <text x="300" y="28" text-anchor="middle" font-size="12" font-weight="bold">ExplorePuno</text>
+  <g font-size="10.5" text-anchor="middle">
+    <ellipse cx="300" cy="55" rx="110" ry="15" fill="#eef3fa" stroke="#4a6fa5"/><text x="300" y="59">CU-01 Explorar y buscar lugares</text>
+    <ellipse cx="300" cy="90" rx="110" ry="15" fill="#eef3fa" stroke="#4a6fa5"/><text x="300" y="94">CU-02 Ver la ficha de un lugar</text>
+    <ellipse cx="300" cy="125" rx="110" ry="15" fill="#eef3fa" stroke="#4a6fa5"/><text x="300" y="129">CU-03 Registrarse e iniciar sesión</text>
+    <ellipse cx="300" cy="160" rx="110" ry="15" fill="#f7f7f7" stroke="#999" stroke-dasharray="4 3"/><text x="300" y="164">CU-04 Itinerarios, favoritos, reseñas</text>
+    <ellipse cx="300" cy="195" rx="110" ry="15" fill="#eef3fa" stroke="#4a6fa5"/><text x="300" y="199">CU-05 Pedir un cambio de su negocio</text>
+    <ellipse cx="300" cy="230" rx="110" ry="15" fill="#eef3fa" stroke="#4a6fa5"/><text x="300" y="234">CU-06 Aprobar o rechazar solicitudes</text>
+    <ellipse cx="300" cy="265" rx="110" ry="15" fill="#eef3fa" stroke="#4a6fa5"/><text x="300" y="269">CU-07 Administrar catálogo y usuarios</text>
+  </g>
+  <g font-size="11" text-anchor="middle" stroke="#222" fill="none" stroke-width="1.2">
+    <circle cx="60" cy="60" r="8"/><line x1="60" y1="68" x2="60" y2="90"/><line x1="46" y1="76" x2="74" y2="76"/><line x1="60" y1="90" x2="48" y2="106"/><line x1="60" y1="90" x2="72" y2="106"/>
+    <circle cx="60" cy="170" r="8"/><line x1="60" y1="178" x2="60" y2="200"/><line x1="46" y1="186" x2="74" y2="186"/><line x1="60" y1="200" x2="48" y2="216"/><line x1="60" y1="200" x2="72" y2="216"/>
+    <circle cx="540" cy="185" r="8"/><line x1="540" y1="193" x2="540" y2="215"/><line x1="526" y1="201" x2="554" y2="201"/><line x1="540" y1="215" x2="528" y2="231"/><line x1="540" y1="215" x2="552" y2="231"/>
+    <circle cx="540" cy="60" r="8"/><line x1="540" y1="68" x2="540" y2="90"/><line x1="526" y1="76" x2="554" y2="76"/><line x1="540" y1="90" x2="528" y2="106"/><line x1="540" y1="90" x2="552" y2="106"/>
+  </g>
+  <g font-size="10.5" text-anchor="middle" fill="#000">
+    <text x="60" y="122">Visitante</text>
+    <text x="60" y="232">Usuario</text>
+    <text x="540" y="122">Responsable</text>
+    <text x="540" y="247">Administrador</text>
+  </g>
+  <g stroke="#555" stroke-width="0.9">
+    <line x1="76" y1="78" x2="190" y2="55"/><line x1="76" y1="80" x2="190" y2="90"/><line x1="76" y1="84" x2="190" y2="125"/>
+    <line x1="76" y1="188" x2="190" y2="160"/><line x1="76" y1="190" x2="190" y2="125"/>
+    <line x1="524" y1="80" x2="410" y2="195"/>
+    <line x1="524" y1="200" x2="410" y2="230"/><line x1="524" y1="204" x2="410" y2="265"/>
+  </g>
+</svg>
+</figure>
+<p class="caption"><b>Figura 1.</b> Casos de uso principales. El usuario registrado hereda los casos del visitante y el responsable los del usuario. La elipse punteada agrupa los casos aún pendientes de I3 e I4.</p>
+
+<h3>CU-01 Explorar y buscar lugares</h3>
+<table>
+  <tbody>
+    <tr><th style="width:22%">Actor</th><td>Visitante (o cualquier usuario).</td></tr>
+    <tr><th>Precondición</th><td>El backend está disponible.</td></tr>
+    <tr><th>Flujo principal</th><td>1. El actor abre la pestaña Explorar. 2. La app pide <code>GET /lugares</code> y muestra los 20 primeros lugares publicados. 3. El actor escribe una palabra, elige un tipo (Atractivos o Negocios) o una categoría. 4. La app vuelve a consultar con esos filtros y muestra el número de resultados. 5. Al final de la lista, «Cargar más» trae la siguiente página.</td></tr>
+    <tr><th>Flujos alternos</th><td>3a. No hay resultados: se muestra «Sin resultados» con el botón «Quitar filtros». 2a. No hay red: se muestra «No se pudo conectar con el servidor» con «Reintentar»; la app no se cierra.</td></tr>
+    <tr><th>Postcondición</th><td>Solo se muestran lugares en estado <code>PUBLICADO</code>.</td></tr>
+  </tbody>
+</table>
+
+<h3>CU-05 Pedir un cambio de su negocio</h3>
+<table>
+  <tbody>
+    <tr><th style="width:22%">Actor</th><td>Responsable de negocio.</td></tr>
+    <tr><th>Precondición</th><td>Ha iniciado sesión y el administrador le asignó al menos un negocio.</td></tr>
+    <tr><th>Flujo principal</th><td>1. Desde Perfil abre «Mis negocios». 2. La app pide <code>GET /negocios/mios</code> y muestra sus negocios con los datos actuales y sus solicitudes. 3. Pulsa «Pedir un cambio» y modifica teléfono, horario, sitio web o descripción. 4. La app envía solo los campos que cambiaron con <code>POST /negocios/{id}/solicitudes</code>. 5. La solicitud queda <i>Pendiente</i>; la ficha pública no cambia.</td></tr>
+    <tr><th>Flujos alternos</th><td>4a. Ya hay una solicitud pendiente: el servidor responde 409 y la app lo indica. 4b. Un dato no es válido: el servidor responde 400 y el mensaje aparece debajo del campo. 4c. El negocio no es suyo: 403.</td></tr>
+    <tr><th>Postcondición</th><td>Existe una solicitud <code>PENDIENTE</code> para el negocio.</td></tr>
+  </tbody>
+</table>
+
+<h3>CU-06 Aprobar o rechazar solicitudes</h3>
+<table>
+  <tbody>
+    <tr><th style="width:22%">Actor</th><td>Administrador.</td></tr>
+    <tr><th>Flujo principal</th><td>1. En Swagger UI consulta <code>GET /admin/solicitudes</code>. 2. Ejecuta <code>PATCH /admin/solicitudes/{id}</code> con <code>APROBAR</code>. 3. En la misma transacción se actualiza la ficha y se registra la acción en <code>auditoria</code> con los valores anteriores y nuevos.</td></tr>
+    <tr><th>Flujo alterno</th><td>2a. Con <code>RECHAZAR</code> es obligatorio escribir un motivo; el responsable lo ve en Mis negocios.</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================ CAPÍTULO V ============================ -->
+<h1 id="cap5"><span class="num">CAPÍTULO V</span>Diseño del sistema</h1>
+
+<h2 id="c5-1">5.1 Arquitectura general</h2>
+<figure>
+<svg width="610" height="330" viewBox="0 0 610 330" role="img" aria-label="Diagrama de arquitectura">
+  <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#333"/></marker></defs>
+  <rect x="5" y="5" width="300" height="320" rx="6" fill="#f4f7fb" stroke="#4a6fa5"/>
+  <text x="155" y="23" text-anchor="middle" font-size="12" font-weight="bold">App Android (Kotlin, Compose)</text>
+  <g font-size="10.5" text-anchor="middle">
+    <rect x="20" y="35" width="270" height="36" rx="4" fill="#fff" stroke="#888"/><text x="155" y="50">feature · pantallas Compose</text><text x="155" y="64" font-size="9.5" fill="#555">Explorar, Ficha, Mis negocios, Login, Perfil…</text>
+    <rect x="20" y="85" width="270" height="30" rx="4" fill="#fff" stroke="#888"/><text x="155" y="104">ViewModel · StateFlow&lt;UiState&gt;</text>
+    <rect x="20" y="129" width="270" height="30" rx="4" fill="#fff" stroke="#888"/><text x="155" y="148">domain · modelos e interfaces de repositorio</text>
+    <rect x="20" y="173" width="270" height="30" rx="4" fill="#fff" stroke="#888"/><text x="155" y="192">data · repositorios (apiCall → Result)</text>
+    <rect x="20" y="217" width="130" height="40" rx="4" fill="#fff" stroke="#888"/><text x="85" y="234">Retrofit + OkHttp</text><text x="85" y="248" font-size="9.5" fill="#555">AuthInterceptor</text>
+    <rect x="160" y="217" width="130" height="40" rx="4" fill="#fff" stroke="#888"/><text x="225" y="234">Room (caché)</text><text x="225" y="248" font-size="9.5" fill="#555">DataStore</text>
+    <rect x="20" y="271" width="270" height="40" rx="4" fill="#fff" stroke="#888"/><text x="155" y="288">Android Keystore</text><text x="155" y="302" font-size="9.5" fill="#555">token cifrado AES-256-GCM</text>
+  </g>
+  <g stroke="#333" marker-end="url(#f)"><line x1="155" y1="71" x2="155" y2="85"/><line x1="155" y1="115" x2="155" y2="129"/><line x1="155" y1="159" x2="155" y2="173"/><line x1="100" y1="203" x2="85" y2="217"/><line x1="210" y1="203" x2="225" y2="217"/><line x1="85" y1="257" x2="85" y2="271"/></g>
+
+  <rect x="355" y="5" width="250" height="230" rx="6" fill="#f7f4ee" stroke="#a5824a"/>
+  <text x="480" y="23" text-anchor="middle" font-size="12" font-weight="bold">Backend (Node.js + Express)</text>
+  <g font-size="10.5" text-anchor="middle">
+    <rect x="370" y="35" width="220" height="40" rx="4" fill="#fff" stroke="#888"/><text x="480" y="52">middleware</text><text x="480" y="66" font-size="9.5" fill="#555">sesión, rol, validación zod, errores</text>
+    <rect x="370" y="89" width="220" height="40" rx="4" fill="#fff" stroke="#888"/><text x="480" y="106">routes /api/v1</text><text x="480" y="120" font-size="9.5" fill="#555">auth, categorías, lugares, negocios, admin</text>
+    <rect x="370" y="143" width="220" height="30" rx="4" fill="#fff" stroke="#888"/><text x="480" y="162">audit() dentro de enTransaccion()</text>
+    <rect x="370" y="187" width="220" height="34" rx="4" fill="#fff" stroke="#888"/><text x="480" y="208">Swagger UI /docs (openapi.yaml)</text>
+  </g>
+  <g stroke="#333" marker-end="url(#f)"><line x1="480" y1="75" x2="480" y2="89"/><line x1="480" y1="129" x2="480" y2="143"/></g>
+
+  <ellipse cx="480" cy="275" rx="75" ry="14" fill="#e9f1e6" stroke="#4a8a4a"/>
+  <rect x="405" y="275" width="150" height="34" fill="#e9f1e6" stroke="none"/>
+  <line x1="405" y1="275" x2="405" y2="309" stroke="#4a8a4a"/><line x1="555" y1="275" x2="555" y2="309" stroke="#4a8a4a"/>
+  <ellipse cx="480" cy="309" rx="75" ry="14" fill="#e9f1e6" stroke="#4a8a4a"/>
+  <ellipse cx="480" cy="275" rx="75" ry="14" fill="#e9f1e6" stroke="#4a8a4a"/>
+  <text x="480" y="300" text-anchor="middle" font-size="11" font-weight="bold">PostgreSQL 16</text>
+
+  <g stroke="#333" stroke-width="1.3" marker-end="url(#f)">
+    <line x1="150" y1="237" x2="368" y2="60"/>
+    <line x1="480" y1="173" x2="480" y2="259"/>
+  </g>
+  <text x="250" y="138" font-size="10" text-anchor="middle" transform="rotate(-38 250 138)">HTTP JSON + JWT · /api/v1</text>
+</svg>
+</figure>
+<p class="caption"><b>Figura 2.</b> Arquitectura cliente-servidor de ExplorePuno.</p>
+<p>La app nunca accede a la base de datos directamente: toda operación pasa por la API, que valida los datos, comprueba la sesión y el rol, y registra las acciones administrativas. Room se usa solo como caché ligera de categorías; los datos del negocio viven en el servidor.</p>
+
+<h2 id="c5-2">5.2 Tecnologías y justificación</h2>
+<table>
+  <thead><tr><th style="width:12%">Capa</th><th style="width:28%">Tecnología</th><th>Motivo</th></tr></thead>
+  <tbody>
+    <tr><td>App</td><td>Kotlin, Jetpack Compose, MVVM, Hilt</td><td>Exigidos por la guía; ya presentes en la base RoamReady-Android (MIT).</td></tr>
+    <tr><td>App</td><td>Retrofit 3, OkHttp 4, Gson</td><td>Cliente REST tipado; el interceptor agrega el token a cada solicitud.</td></tr>
+    <tr><td>App</td><td>Room, DataStore</td><td>Caché local y preferencias (tema, caché).</td></tr>
+    <tr><td>App</td><td>Android Keystore</td><td>La guía exige proteger el token y no guardarlo como dato común.</td></tr>
+    <tr><td>App</td><td>Coil</td><td>Carga de imágenes de los lugares.</td></tr>
+    <tr><td>App</td><td>osmdroid y OpenStreetMap (planificado)</td><td>Mapa sin clave ni costo.</td></tr>
+    <tr><td>Servidor</td><td>Node.js 20, Express 4</td><td>Ligero y conocido por el equipo; el código es propio.</td></tr>
+    <tr><td>Servidor</td><td>zod</td><td>Validación de cada cuerpo con mensajes en español por campo.</td></tr>
+    <tr><td>Servidor</td><td>jsonwebtoken, bcryptjs</td><td>Sesión sin estado y contraseñas con hash.</td></tr>
+    <tr><td>Servidor</td><td>Swagger UI</td><td>Documentación de la API y panel de administración.</td></tr>
+    <tr><td>Datos</td><td>PostgreSQL 16</td><td>Relaciones fuertes, transacciones, JSONB para las solicitudes de cambio e índices parciales (una sola solicitud pendiente por negocio).</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 6.</b> Tecnologías empleadas.</p>
+
+<h2 id="c5-3">5.3 Modelo de datos</h2>
+<figure>
+<svg width="610" height="360" viewBox="0 0 610 360" role="img" aria-label="Diagrama entidad-relación">
+  <g font-size="9.5">
+    <!-- usuarios -->
+    <rect x="10" y="10" width="170" height="150" fill="#fff" stroke="#4a6fa5"/><rect x="10" y="10" width="170" height="18" fill="#4a6fa5"/>
+    <text x="95" y="23" text-anchor="middle" fill="#fff" font-weight="bold" font-size="10.5">usuarios</text>
+    <text x="16" y="42">PK id</text><text x="16" y="56">nombre</text><text x="16" y="70">correo (único, sin mayúsc.)</text><text x="16" y="84">clave_hash (bcrypt)</text><text x="16" y="98">rol USUARIO|RESPONSABLE|ADMIN</text><text x="16" y="112">activo, debe_cambiar_clave</text><text x="16" y="126">sesiones_desde</text><text x="16" y="140">es_demo</text><text x="16" y="154">creado_en, actualizado_en</text>
+    <!-- categorias -->
+    <rect x="220" y="10" width="160" height="108" fill="#fff" stroke="#4a6fa5"/><rect x="220" y="10" width="160" height="18" fill="#4a6fa5"/>
+    <text x="300" y="23" text-anchor="middle" fill="#fff" font-weight="bold" font-size="10.5">categorias</text>
+    <text x="226" y="42">PK id</text><text x="226" y="56">nombre (único)</text><text x="226" y="70">slug (único)</text><text x="226" y="84">tipo ATRACTIVO|NEGOCIO</text><text x="226" y="98">descripcion, activa</text><text x="226" y="112">creado_en, actualizado_en</text>
+    <!-- auditoria -->
+    <rect x="420" y="10" width="180" height="94" fill="#fff" stroke="#4a6fa5"/><rect x="420" y="10" width="180" height="18" fill="#4a6fa5"/>
+    <text x="510" y="23" text-anchor="middle" fill="#fff" font-weight="bold" font-size="10.5">auditoria</text>
+    <text x="426" y="42">PK id</text><text x="426" y="56">FK usuario_id</text><text x="426" y="70">accion, entidad, entidad_id</text><text x="426" y="84">detalle (JSONB antes/después)</text><text x="426" y="98">creado_en</text>
+    <!-- sesiones_revocadas -->
+    <rect x="10" y="190" width="170" height="64" fill="#fff" stroke="#4a6fa5"/><rect x="10" y="190" width="170" height="18" fill="#4a6fa5"/>
+    <text x="95" y="203" text-anchor="middle" fill="#fff" font-weight="bold" font-size="10.5">sesiones_revocadas</text>
+    <text x="16" y="222">PK jti (UUID)</text><text x="16" y="236">FK usuario_id</text><text x="16" y="250">expira_en</text>
+    <!-- lugares -->
+    <rect x="220" y="150" width="160" height="200" fill="#fff" stroke="#a5824a"/><rect x="220" y="150" width="160" height="18" fill="#a5824a"/>
+    <text x="300" y="163" text-anchor="middle" fill="#fff" font-weight="bold" font-size="10.5">lugares</text>
+    <text x="226" y="182">PK id</text><text x="226" y="196">FK categoria_id</text><text x="226" y="210">tipo, nombre, slug (único)</text><text x="226" y="224">descripcion, recomendaciones</text><text x="226" y="238">direccion, distrito</text><text x="226" y="252">latitud, longitud</text><text x="226" y="266">horario, telefono, sitio_web</text><text x="226" y="280">precio_referencial</text><text x="226" y="294">estado BORRADOR|PUBLICADO|OCULTO</text><text x="226" y="308">es_demo, fuente</text><text x="226" y="322">FK creado_por</text><text x="226" y="336">creado_en, actualizado_en</text>
+    <!-- imagenes -->
+    <rect x="420" y="130" width="180" height="80" fill="#fff" stroke="#a5824a"/><rect x="420" y="130" width="180" height="18" fill="#a5824a"/>
+    <text x="510" y="143" text-anchor="middle" fill="#fff" font-weight="bold" font-size="10.5">imagenes_lugar</text>
+    <text x="426" y="162">PK id · FK lugar_id</text><text x="426" y="176">url, descripcion (TalkBack)</text><text x="426" y="190">credito (autor y licencia)</text><text x="426" y="204">orden</text>
+    <!-- negocio_responsables -->
+    <rect x="10" y="280" width="170" height="70" fill="#fff" stroke="#a5824a"/><rect x="10" y="280" width="170" height="18" fill="#a5824a"/>
+    <text x="95" y="293" text-anchor="middle" fill="#fff" font-weight="bold" font-size="10.5">negocio_responsables</text>
+    <text x="16" y="312">PK, FK lugar_id</text><text x="16" y="326">PK, FK usuario_id</text><text x="16" y="340">asignado_por, asignado_en</text>
+    <!-- solicitudes -->
+    <rect x="420" y="230" width="180" height="120" fill="#fff" stroke="#a5824a"/><rect x="420" y="230" width="180" height="18" fill="#a5824a"/>
+    <text x="510" y="243" text-anchor="middle" fill="#fff" font-weight="bold" font-size="10.5">solicitudes_cambio</text>
+    <text x="426" y="262">PK id · FK lugar_id</text><text x="426" y="276">FK usuario_id</text><text x="426" y="290">cambios (JSONB)</text><text x="426" y="304">estado PENDIENTE|APROBADA|</text><text x="426" y="318">  RECHAZADA, motivo_rechazo</text><text x="426" y="332">FK revisado_por, revisado_en</text><text x="426" y="346">única PENDIENTE por lugar</text>
+  </g>
+  <g stroke="#333" stroke-width="1" fill="none">
+    <line x1="300" y1="118" x2="300" y2="150"/>
+    <line x1="180" y1="60" x2="420" y2="60"/>
+    <line x1="95" y1="160" x2="95" y2="190"/>
+    <line x1="380" y1="175" x2="420" y2="175"/>
+    <line x1="220" y1="315" x2="180" y2="315"/>
+    <line x1="95" y1="254" x2="95" y2="280"/>
+    <line x1="380" y1="290" x2="420" y2="290"/>
+  </g>
+  <g font-size="9" fill="#333">
+    <text x="305" y="138">1 : N</text><text x="290" y="55">1 : N</text><text x="100" y="178">1 : N</text>
+    <text x="384" y="170">1 : N</text><text x="184" y="310">N : M</text><text x="384" y="285">1 : N</text>
+  </g>
+</svg>
+</figure>
+<p class="caption"><b>Figura 3.</b> Modelo entidad-relación de las migraciones 001 (azul, I1) y 002 (marrón, I2).</p>
+<p>Decisiones relevantes del modelo:</p>
+<ul>
+  <li>El correo es único sin distinguir mayúsculas mediante un índice sobre <code>lower(correo)</code>.</li>
+  <li><code>lugares</code> une atractivos y negocios en una sola tabla con el campo <code>tipo</code>, porque comparten la mayoría de los campos y así el mapa, la búsqueda y las reseñas usan una sola referencia (<code>lugar_id</code>).</li>
+  <li>El estado del lugar permite ocultarlo sin borrarlo; las consultas públicas solo devuelven <code>PUBLICADO</code>.</li>
+  <li>Un índice único parcial garantiza en la base de datos que un negocio tenga como máximo una solicitud pendiente; una restricción <code>CHECK</code> obliga a escribir el motivo al rechazar.</li>
+  <li><code>es_demo</code> y <code>fuente</code> identifican los datos de demostración, como exige la guía.</li>
+  <li>Las migraciones 003 (itinerarios, I3) y 004 (reseñas y favoritos, I4) referenciarán <code>lugares(id)</code>; están <span class="no">pendientes</span>.</li>
+</ul>
+
+<h2 id="c5-4">5.4 Diseño de la API REST</h2>
+<p>La API se publica bajo <code>/api/v1</code>, recibe y responde JSON y espera el token en la cabecera <code>Authorization: Bearer &lt;token&gt;</code>. Todas las respuestas de error tienen la misma forma, de modo que la app puede mostrar el mensaje tal cual y marcar el campo con error:</p>
+<p><code>{ "error": { "codigo": "DATOS_INVALIDOS", "mensaje": "…", "detalles": [ { "campo": "telefono", "mensaje": "…" } ] } }</code></p>
+<table>
+  <thead><tr><th style="width:12%">Código</th><th>Significado en ExplorePuno</th></tr></thead>
+  <tbody>
+    <tr><td>400</td><td>Datos inválidos; <code>detalles</code> indica el campo.</td></tr>
+    <tr><td>401</td><td>Sin sesión, token vencido, alterado o revocado.</td></tr>
+    <tr><td>403</td><td>Rol insuficiente o negocio que no está asignado al responsable.</td></tr>
+    <tr><td>404</td><td>No existe, no está publicado o pertenece a otro usuario (no se revela que existe).</td></tr>
+    <tr><td>409</td><td>Conflicto: correo repetido, categoría repetida o solicitud ya pendiente.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 7.</b> Códigos de estado de la API.</p>
+<p>Las listas se paginan con <code>pagina</code> y <code>tamano</code> (20 por defecto) y responden <code>{ datos, pagina, tamano, total }</code>. El contrato completo, con 22 rutas y 26 operaciones, está en <code>backend/docs/openapi.yaml</code> y se puede probar en <code>/docs</code>. El Anexo C lista todas las rutas.</p>
+
+<h2 id="c5-5">5.5 Diseño de seguridad</h2>
+<ul>
+  <li><b>Contraseñas:</b> se guardan con bcrypt; nunca en texto claro ni en la auditoría.</li>
+  <li><b>Token:</b> JWT firmado con <code>JWT_SECRET</code>, que está en el <code>.env</code> fuera del repositorio, con duración de 8 horas.</li>
+  <li><b>Rol siempre desde la base:</b> el rol y el estado de la cuenta se leen en cada solicitud, así que un rol falso dentro del token no sirve y un cambio de rol vale de inmediato.</li>
+  <li><b>Revocación:</b> <code>POST /auth/logout</code> revoca el token aunque no haya vencido. La clave temporal que asigna el administrador cierra las sesiones anteriores y obliga a cambiarla.</li>
+  <li><b>Token en el dispositivo:</b> se cifra con AES-256-GCM y una clave que vive en el Android Keystore, y se excluye de las copias de seguridad.</li>
+  <li><b>Autorización por recurso:</b> un recurso ajeno responde 404 (CA-07). Ocultar botones en la app es solo comodidad.</li>
+  <li><b>Trazabilidad:</b> cada acción de administración se registra con <code>audit()</code> en la misma transacción que el cambio, con los valores anteriores y nuevos.</li>
+</ul>
+
+<!-- ============================ CAPÍTULO VI ============================ -->
+<h1 id="cap6"><span class="num">CAPÍTULO VI</span>Implementación</h1>
+
+<h2 id="c6-1">6.1 Backend</h2>
+<p>El backend se organiza en <code>src/app.js</code> (montaje de rutas y middleware), <code>src/routes/</code> (un archivo por módulo), <code>src/middleware/</code> (sesión, errores y registro de actividad) y <code>src/utils/</code> (validación, auditoría, transacciones y errores). Cada módulo exporta una función <code>crearRuta&lt;Modulo&gt;({ db, sesion })</code> que recibe la base de datos y la sesión, lo que permite probarlo con una base de pruebas.</p>
+<table>
+  <thead><tr><th style="width:26%">Archivo</th><th style="width:10%">Resp.</th><th>Función</th></tr></thead>
+  <tbody>
+    <tr><td><code>routes/auth.js</code></td><td>I1</td><td>Registro, login, logout, perfil y cambio de clave.</td></tr>
+    <tr><td><code>routes/categorias.js</code></td><td>I1</td><td>Lista pública de categorías por tipo.</td></tr>
+    <tr><td><code>routes/admin-usuarios.js</code></td><td>I1</td><td>Usuarios, roles, activación, clave temporal y categorías.</td></tr>
+    <tr><td><code>routes/lugares.js</code></td><td>I2</td><td>Búsqueda pública sin tildes con <code>translate()</code>, filtros, paginación y ficha.</td></tr>
+    <tr><td><code>routes/negocios.js</code></td><td>I2</td><td>Mis negocios y solicitudes de cambio del responsable.</td></tr>
+    <tr><td><code>routes/admin-catalogo.js</code></td><td>I2</td><td>Alta y edición de lugares, publicar u ocultar, responsables, aprobar o rechazar solicitudes.</td></tr>
+    <tr><td><code>db/migrar.js</code>, <code>db/sembrar.js</code></td><td>I1</td><td>Aplican las migraciones pendientes y cargan los datos demo sin duplicarlos.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 8.</b> Componentes del backend.</p>
+
+<h2 id="c6-2">6.2 Aplicación Android</h2>
+<p>La app parte del proyecto de código abierto RoamReady-Android (licencia MIT, cuya licencia se conserva en <code>app/LICENSE</code>) y se adaptó a ExplorePuno con un paquete propio (<code>pe.edu.unap.explorepuno</code>), red real hacia el backend y la interfaz en español. Su estructura es:</p>
+<table>
+  <thead><tr><th style="width:18%">Paquete</th><th>Contenido</th></tr></thead>
+  <tbody>
+    <tr><td><code>feature/</code></td><td>Pantallas Compose y sus ViewModel: auth, catalog, placedetail, business, profile, settings, itinerary, saved, map.</td></tr>
+    <tr><td><code>domain/</code></td><td>Modelos (<code>User</code>, <code>Category</code>, <code>CatalogPlace</code>, <code>Business</code>…) e interfaces de repositorio.</td></tr>
+    <tr><td><code>data/</code></td><td>DTO, mapeadores y repositorios que llaman a la API con <code>apiCall</code>.</td></tr>
+    <tr><td><code>core/</code></td><td>Red (<code>ExplorePunoApi</code>, <code>CatalogApi</code>, <code>AuthInterceptor</code>), sesión (<code>SessionManager</code>, <code>KeystoreTokenCipher</code>), base local, navegación y componentes comunes.</td></tr>
+    <tr><td><code>di/</code></td><td>Módulos Hilt de red, sesión, base local y repositorios.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 9.</b> Paquetes de la aplicación.</p>
+<p>Toda llamada a la red pasa por la función <code>apiCall { }</code>, que convierte cualquier falla en una <code>ApiException</code> con un mensaje en español: sin red o servidor apagado, error enviado por el servidor o respuesta inválida. Si el servidor responde 401, la sesión local se borra y la app vuelve al modo visitante. La navegación tiene cinco pestañas: Explorar, Mapa, Itinerarios, Favoritos y Perfil.</p>
+
+<h2 id="c6-3">6.3 Módulo de catálogo (I2)</h2>
+<h3>Búsqueda en el servidor</h3>
+<p>La búsqueda debe encontrar «Isla Amantaní» al escribir «AMANTANI». Para no depender de la extensión <code>unaccent</code>, que no siempre está instalada, el servidor normaliza el texto buscado en JavaScript y compara con <code>translate(lower(columna), 'áéíóúüñ', 'aeiouun')</code> sobre el nombre, la descripción y el distrito. Los filtros por tipo y categoría (por id o por <i>slug</i>) se agregan a la misma consulta, y el total se calcula con la misma condición para que la paginación sea coherente.</p>
+<h3>Pantalla Explorar</h3>
+<p>El <code>CatalogViewModel</code> mantiene el filtro, la lista acumulada, el total y si hay más páginas. La búsqueda espera 400 ms desde la última tecla antes de consultar, para no enviar una solicitud por cada letra; cada búsqueda nueva cancela la anterior y cualquier «Cargar más» en curso. Al unir páginas se eliminan duplicados por id, por si el catálogo cambió entre una página y otra. Si se elige el tipo «Negocios», se quita una categoría de atractivos que estuviera seleccionada. Las tarjetas muestran la etiqueta «Dato de demostración» cuando <code>esDemo</code> es verdadero.</p>
+<h3>Ficha del lugar</h3>
+<p>Muestra la galería de imágenes con su crédito, la descripción, las recomendaciones prácticas, el horario, la dirección, el precio referencial, el contacto y la fuente del dato. Los botones Llamar, Sitio web y Ver ubicación abren las aplicaciones del teléfono; si no existe una aplicación para esa acción, no ocurre nada en lugar de cerrarse.</p>
+<h3>Mis negocios y moderación</h3>
+<p>El responsable no edita la ficha pública: envía una solicitud con solo los campos que cambian y el administrador la aprueba o la rechaza. Al aprobar, la ficha se actualiza y la auditoría guarda los valores anteriores y nuevos en una sola transacción. La app desactiva «Pedir un cambio» mientras haya una solicitud pendiente y muestra el motivo de un rechazo.</p>
+
+<!-- ============================ CAPÍTULO VII ============================ -->
+<h1 id="cap7"><span class="num">CAPÍTULO VII</span>Pruebas</h1>
+
+<h2 id="c7-1">7.1 Estrategia de pruebas</h2>
+<ul>
+  <li><b>Backend:</b> pruebas de integración con <code>node:test</code> y <code>supertest</code> contra una base PostgreSQL real (<code>explorepuno_test</code>) que se reconstruye en cada corrida. Si PostgreSQL no está disponible, las pruebas que lo necesitan se saltan con un aviso.</li>
+  <li><b>App, pruebas unitarias:</b> JUnit, corrutinas de prueba y Turbine sobre los ViewModel con repositorios falsos, y MockWebServer para probar el camino completo app → Retrofit → servidor simulado.</li>
+  <li><b>App, pruebas instrumentadas:</b> Compose UI Test y Room en un emulador.</li>
+  <li><b>Pruebas manuales</b> de los criterios de aceptación con el backend encendido y el emulador, documentadas en <code>docs/06-pruebas/</code>.</li>
+</ul>
+
+<h2 id="c7-2">7.2 Pruebas automáticas</h2>
+<table>
+  <thead><tr><th style="width:36%">Conjunto</th><th style="width:12%">Cantidad</th><th>Qué cubre</th></tr></thead>
+  <tbody>
+    <tr><td>Backend: salud, sesión, perfil, administración de usuarios</td><td>28</td><td>Registro, login, tokens alterados o revocados, bcrypt, formato de error, roles.</td></tr>
+    <tr><td>Backend: catálogo (I2)</td><td>17</td><td>CA-01, CA-02, CA-08, RF-13 y RNF-03; incluye filas de I2 en la prueba CA-07.</td></tr>
+    <tr><td>App: pruebas unitarias</td><td>75</td><td>Sesión, autenticación, caché, sincronización y, del catálogo, <code>CatalogRepositoryImplTest</code>, <code>CatalogViewModelTest</code> y <code>MyBusinessesViewModelTest</code> (14 pruebas).</td></tr>
+    <tr><td>App: pruebas instrumentadas</td><td>21</td><td>Pantallas y base local en el emulador.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 10.</b> Pruebas automáticas del proyecto. El backend suma 45 pruebas.</p>
+<p>Resultados registrados: el CI de GitHub ejecutó con éxito las pruebas del backend y de la app en cada integración a <code>main</code>. La documentación de I2 registra 45 de 45 pruebas del backend aprobadas con PostgreSQL 16. Las 14 pruebas nuevas de la app del catálogo se ejecutan en el CI al integrar la rama <code>i2/catalogo</code>; su resultado debe anotarse aquí.</p>
+
+<h2 id="c7-3">7.3 Criterios de aceptación</h2>
+<table>
+  <thead><tr><th style="width:8%">CA</th><th style="width:36%">Criterio</th><th style="width:8%">Resp.</th><th style="width:12%">Estado</th><th>Evidencia</th></tr></thead>
+  <tbody>
+    <tr><td>CA-01</td><td>Explorar y abrir detalles</td><td>I2</td><td class="ok">Cumple</td><td><code>catalogo.test.js</code>; Explorar y Ficha en la app</td></tr>
+    <tr><td>CA-02</td><td>Búsqueda y filtros coherentes</td><td>I2</td><td class="ok">Cumple</td><td>Búsqueda sin tildes, filtros combinados, páginas sin repetición</td></tr>
+    <tr><td>CA-03</td><td>Mapa con permiso concedido y denegado</td><td>I3</td><td class="no">Pendiente</td><td>—</td></tr>
+    <tr><td>CA-04</td><td>Itinerario con dos lugares, reordenar y volver a consultar</td><td>I3</td><td class="no">Pendiente</td><td>—</td></tr>
+    <tr><td>CA-05</td><td>Favoritos persisten tras reiniciar</td><td>I4</td><td class="no">Pendiente</td><td>—</td></tr>
+    <tr><td>CA-06</td><td>Reseña válida guardada y reflejada en el promedio; inválida rechazada</td><td>I4</td><td class="no">Pendiente</td><td>—</td></tr>
+    <tr><td>CA-07</td><td>No se puede modificar un recurso ajeno manipulando la solicitud</td><td>I1</td><td class="mid">Parcial</td><td>Tabla por actor y ruta con las rutas de I1 e I2; faltan itinerarios y reseñas</td></tr>
+    <tr><td>CA-08</td><td>El administrador actualiza un registro o modera con control en el backend</td><td>I2</td><td class="ok">Cumple</td><td>Edición, publicar u ocultar, aprobar o rechazar con auditoría</td></tr>
+    <tr><td>CA-09</td><td>Pérdida de red con error recuperable sin cierre</td><td>I1</td><td class="mid">Parcial</td><td>Login, Registro, Perfil, Explorar, Ficha y Mis negocios; faltan las pantallas de I3 e I4</td></tr>
+    <tr><td>CA-10</td><td>Otra persona levanta backend y app con el README</td><td>I1</td><td class="mid">Parcial</td><td>Manual escrito; falta la prueba con una persona de otro grupo</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 11.</b> Estado de los criterios de aceptación.</p>
+
+<h2 id="c7-4">7.4 Defectos y riesgos conocidos</h2>
+<table>
+  <thead><tr><th style="width:5%">N.º</th><th style="width:47%">Defecto o riesgo</th><th>Acción</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Las coordenadas de los atractivos no se comprobaron en OpenStreetMap; las menos seguras son Cutimbo, Taquile y Amantaní.</td><td>Manuel las revisa con los enlaces de <code>docs/datos-demo.md</code> antes de la demostración.</td></tr>
+    <tr><td>2</td><td>Los atractivos no tienen fotografías.</td><td>Cargar fotos de Wikimedia Commons con autor y licencia en <code>credito</code>.</td></tr>
+    <tr><td>3</td><td>Favoritos e Itinerarios siguen usando las ciudades de muestra de RoamReady y no el backend.</td><td>I3 e I4 los reemplazan con sus módulos.</td></tr>
+    <tr><td>4</td><td>Quedan nombres heredados de RoamReady en el código (<code>RoamReadyDatabase</code>, <code>RoamReadyApp</code>).</td><td>Renombrar antes de la entrega final.</td></tr>
+    <tr><td>5</td><td>En Mis negocios, dejar un campo vacío no lo borra.</td><td>Decisión de diseño documentada en la pantalla; si se necesita borrar un dato, lo hace el administrador.</td></tr>
+    <tr><td>6</td><td>El backend solo es accesible en la red local.</td><td>Para la demostración, PC y celular en la misma red Wi-Fi (ver Anexo A).</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 12.</b> Defectos y riesgos conocidos.</p>
+
+<!-- ============================ CAPÍTULO VIII ============================ -->
+<h1 id="cap8"><span class="num">CAPÍTULO VIII</span>Resultados</h1>
+
+<h2 id="c8-1">8.1 Estado por módulo</h2>
+<table>
+  <thead><tr><th style="width:30%">Módulo de la guía</th><th style="width:10%">Resp.</th><th style="width:10%">Backend</th><th style="width:10%">App</th><th>Observación</th></tr></thead>
+  <tbody>
+    <tr><td>1. Usuarios y perfiles</td><td>I1</td><td class="ok">Hecho</td><td class="ok">Hecho</td><td>La recuperación de clave se resuelve con la clave temporal que asigna el administrador.</td></tr>
+    <tr><td>2. Atractivos</td><td>I2</td><td class="ok">Hecho</td><td class="ok">Hecho</td><td>Faltan fotos y comprobar coordenadas.</td></tr>
+    <tr><td>3. Negocios</td><td>I2</td><td class="ok">Hecho</td><td class="ok">Hecho</td><td>La valoración agregada se llenará con el módulo 6.</td></tr>
+    <tr><td>4. Mapas y GPS</td><td>I3</td><td>—</td><td class="no">Pendiente</td><td>El backend ya entrega latitud y longitud en <code>GET /lugares</code>.</td></tr>
+    <tr><td>5. Itinerarios</td><td>I3</td><td class="no">Pendiente</td><td class="mid">Parcial</td><td>Pantalla local heredada.</td></tr>
+    <tr><td>6. Calificaciones</td><td>I4</td><td class="no">Pendiente</td><td class="no">Pendiente</td><td>—</td></tr>
+    <tr><td>7. Favoritos y recomendaciones</td><td>I4</td><td class="no">Pendiente</td><td class="mid">Parcial</td><td>Pantalla local heredada.</td></tr>
+    <tr><td>8. Administración</td><td>I1, I2, I4</td><td class="mid">Parcial</td><td>Swagger</td><td>Falta la moderación de reseñas.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 13.</b> Avance por módulo al 21/12/2026.</p>
+
+<h2 id="c8-2">8.2 Evaluación frente a la rúbrica</h2>
+<p>La tabla relaciona cada criterio de la rúbrica (100 puntos) con la evidencia disponible. No es una calificación: sirve para que el equipo sepa dónde concentrar el trabajo restante.</p>
+<table>
+  <thead><tr><th style="width:28%">Criterio</th><th style="width:8%">Peso</th><th style="width:44%">Evidencia actual</th><th>Lo que falta</th></tr></thead>
+  <tbody>
+    <tr><td>Funcionalidad</td><td>25</td><td>Sesión, roles, catálogo, ficha, gestión del responsable y administración.</td><td>Mapa, itinerarios, reseñas, favoritos y recomendaciones.</td></tr>
+    <tr><td>Arquitectura y código</td><td>15</td><td>MVVM por capas, Hilt, repositorios con <code>Result</code>, CI en cada PR.</td><td>Renombrar lo heredado de RoamReady.</td></tr>
+    <tr><td>Backend, API y BD</td><td>15</td><td>API propia, migraciones, datos demo identificados, OpenAPI, transacciones y auditoría.</td><td>Migraciones 003 y 004.</td></tr>
+    <tr><td>UX y accesibilidad</td><td>10</td><td>Español, estados RF-15, descripciones para TalkBack, Material 3.</td><td>Diseño de pantallas a mano y revisión con TalkBack.</td></tr>
+    <tr><td>Mapa, GPS y privacidad</td><td>10</td><td>Coordenadas en el catálogo y política de privacidad definida.</td><td>Todo el módulo 4.</td></tr>
+    <tr><td>Seguridad</td><td>10</td><td>bcrypt, JWT con revocación, roles en el servidor, Keystore, CA-07.</td><td>Extender CA-07 a itinerarios y reseñas.</td></tr>
+    <tr><td>Pruebas</td><td>5</td><td>45 pruebas del backend, 75 unitarias y 21 instrumentadas en la app.</td><td>Pruebas de I3 e I4 y capturas.</td></tr>
+    <tr><td>Documentación</td><td>5</td><td>README, manual de instalación, OpenAPI, guías de prueba y este informe.</td><td>Manual de uso y presentación.</td></tr>
+    <tr><td>Sustentación individual</td><td>5</td><td>Registro de contribuciones por integrante.</td><td>Ensayo con el guion del Anexo E.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 14.</b> Correspondencia con la rúbrica.</p>
+
+<h2 id="c8-3">8.3 Entregables</h2>
+<table>
+  <thead><tr><th style="width:5%">N.º</th><th style="width:38%">Entregable</th><th style="width:37%">Ubicación</th><th>Estado</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>APK instalable y código fuente</td><td><code>app/</code>, <code>ExplorePuno.apk</code> en el ZIP</td><td class="mid">Parcial</td></tr>
+    <tr><td>2</td><td>Backend con configuración de ejemplo y guía de ejecución</td><td><code>backend/</code>, <code>.env.example</code>, README</td><td class="ok">Hecho</td></tr>
+    <tr><td>3</td><td>Migraciones y datos demo identificados</td><td><code>backend/db/</code>, <code>docs/datos-demo.md</code></td><td class="mid">001–002 hechas</td></tr>
+    <tr><td>4</td><td>Requisitos, casos de uso, arquitectura y modelo de datos</td><td>Este informe, capítulos IV y V</td><td class="ok">Hecho</td></tr>
+    <tr><td>5</td><td>Especificación de la API</td><td><code>backend/docs/openapi.yaml</code> y <code>/docs</code></td><td class="mid">Parcial</td></tr>
+    <tr><td>6</td><td>Manual de instalación y uso</td><td><code>docs/07-manuales/</code></td><td class="mid">Instalación hecha</td></tr>
+    <tr><td>7</td><td>Evidencias de pruebas</td><td><code>docs/06-pruebas/</code></td><td class="mid">Parcial</td></tr>
+    <tr><td>8</td><td>Presentación y registro de contribuciones</td><td><code>docs/contribuciones.md</code></td><td class="mid">Registro hecho</td></tr>
+    <tr><td>9</td><td>Diseño de pantallas a mano</td><td><code>docs/diseno-pantallas/</code></td><td class="no">Pendiente</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla 15.</b> Entregables. Se empaquetan en <code>ExplorePuno_Equipo09.zip</code> con <code>scripts/empaquetar-entrega.js</code>, que excluye <code>.env</code>, <code>local.properties</code>, <code>node_modules</code> y las carpetas de compilación.</p>
+
+<!-- ============================ CAPÍTULO IX ============================ -->
+<h1 id="cap9"><span class="num">CAPÍTULO IX</span>Conclusiones y recomendaciones</h1>
+<h2>Conclusiones</h2>
+<ol>
+  <li>Se construyó un sistema cliente-servidor completo y no un CRUD local: la app Android consume una API REST propia con PostgreSQL, esquema versionado y datos de demostración identificados, como exige la guía.</li>
+  <li>El control de acceso se resolvió en el servidor. El rol se lee de la base en cada solicitud, los recursos ajenos responden 404 y las acciones administrativas quedan auditadas en la misma transacción. Ocultar opciones en la app es solo una ayuda visual.</li>
+  <li>El catálogo cumple los criterios CA-01, CA-02 y CA-08. La búsqueda no distingue tildes ni mayúsculas, los filtros se combinan y la paginación no repite lugares. Además, la moderación de los cambios del responsable garantiza que la información publicada haya sido revisada.</li>
+  <li>Centralizar el manejo de errores en <code>apiCall</code> y en los estados de <code>UiState</code> permitió que todas las pantallas conectadas se recuperen de una pérdida de red sin cerrarse (CA-09).</li>
+  <li>La integración continua con una base PostgreSQL real en cada <i>pull request</i> detectó problemas antes de integrar y dio al equipo una referencia común de calidad.</li>
+</ol>
+<h2>Recomendaciones y trabajo pendiente</h2>
+<ol>
+  <li><b>Prioridad alta:</b> integrar la rama <code>i2/catalogo</code> a <code>main</code>, porque las migraciones 003 y 004 de I3 e I4 dependen de la tabla <code>lugares</code>.</li>
+  <li>I3: implementar el mapa con osmdroid, el permiso de ubicación en contexto (concedido y denegado) y los itinerarios con su API (CA-03, CA-04).</li>
+  <li>I4: implementar reseñas, promedio, favoritos y recomendaciones con reglas explicadas al usuario (CA-05, CA-06), y reemplazar <code>SQL_PROMEDIO</code> en <code>utils/lugares.js</code>.</li>
+  <li>Extender la prueba CA-07 y la guía CA-09 a las rutas y pantallas nuevas.</li>
+  <li>Comprobar coordenadas, cargar fotografías con licencia libre y tomar las capturas de cada criterio.</li>
+  <li>Probar CA-10 con una persona de otro grupo y ensayar la sustentación con el guion del Anexo E.</li>
+</ol>
+
+<!-- ============================ REFERENCIAS ============================ -->
+<h1 id="ref">Referencias</h1>
+<p style="padding-left:24pt;text-indent:-24pt">Fielding, R. T. (2000). <i>Architectural styles and the design of network-based software architectures</i> [Tesis doctoral, University of California, Irvine].</p>
+<p style="padding-left:24pt;text-indent:-24pt">Google. (2024a). <i>Jetpack Compose</i>. Android Developers. https://developer.android.com/compose</p>
+<p style="padding-left:24pt;text-indent:-24pt">Google. (2024b). <i>Guía de arquitectura de apps</i>. Android Developers. https://developer.android.com/topic/architecture</p>
+<p style="padding-left:24pt;text-indent:-24pt">Jones, M., Bradley, J. y Sakimura, N. (2015). <i>JSON Web Token (JWT)</i> (RFC 7519). Internet Engineering Task Force. https://www.rfc-editor.org/rfc/rfc7519</p>
+<p style="padding-left:24pt;text-indent:-24pt">OpenAPI Initiative. (2021). <i>OpenAPI Specification v3.1.0</i>. https://spec.openapis.org/oas/v3.1.0</p>
+<p style="padding-left:24pt;text-indent:-24pt">OWASP Foundation. (2021). <i>OWASP Top 10: 2021</i>. https://owasp.org/Top10/</p>
+<p style="padding-left:24pt;text-indent:-24pt">PostgreSQL Global Development Group. (2024). <i>PostgreSQL 16 documentation</i>. https://www.postgresql.org/docs/16/</p>
+<p style="padding-left:24pt;text-indent:-24pt">Provos, N. y Mazières, D. (1999). A future-adaptable password scheme. En <i>Proceedings of the 1999 USENIX Annual Technical Conference</i> (pp. 81–91). USENIX Association.</p>
+<p style="padding-left:24pt;text-indent:-24pt">RoamReady contributors. (2025). <i>RoamReady-Android</i> [Software, licencia MIT]. GitHub. https://github.com/MuhammadFaheemAkram/RoamReady-Android</p>
+<p style="padding-left:24pt;text-indent:-24pt">W3C. (2018). <i>Web Content Accessibility Guidelines (WCAG) 2.1</i>. https://www.w3.org/TR/WCAG21/</p>
+
+<!-- ============================ ANEXOS ============================ -->
+<h1 id="anexos">Anexos</h1>
+
+<h2 id="a1">Anexo A. Guía de instalación y ejecución</h2>
+<p><b>Requisitos:</b> Node.js 20 o superior, PostgreSQL 16 con las bases <code>explorepuno</code> y <code>explorepuno_test</code>, Android Studio con soporte para AGP 9.2 y JDK 17; Android 8.0 o superior.</p>
+<h3>Backend</h3>
+<ol>
+  <li><code>cd backend</code> y copiar <code>.env.example</code> a <code>.env</code> (en Windows: <code>copy .env.example .env</code>).</li>
+  <li>Editar <code>.env</code>: <code>DB_PASSWORD</code> con la clave de PostgreSQL y <code>JWT_SECRET</code> con una frase larga.</li>
+  <li><code>npm install</code>, luego <code>npm run db:setup</code> (crea las tablas y carga los datos demo) y <code>npm run dev</code>.</li>
+  <li>Comprobar <code>http://localhost:3000/api/v1/salud</code>: debe responder <code>{"estado":"ok","baseDeDatos":"conectada"}</code>.</li>
+  <li>Abrir <code>http://localhost:3000/docs</code>, ejecutar <code>POST /auth/login</code> con una cuenta demo, copiar el token y pulsar <b>Authorize</b>.</li>
+  <li><code>npm test</code> ejecuta las pruebas contra <code>explorepuno_test</code>.</li>
+</ol>
+<h3>App</h3>
+<ol>
+  <li>En Android Studio, <b>Open</b> y elegir la carpeta <code>app/</code> (no la raíz del repositorio).</li>
+  <li>Con el backend encendido, ejecutar la configuración <code>app</code> en un emulador; la app usa <code>http://10.0.2.2:3000/api/v1/</code>.</li>
+  <li>Para un celular en la misma red Wi-Fi, agregar en <code>app/local.properties</code> la línea <code>explorepuno.apiUrl=http://&lt;IP-de-la-PC&gt;:3000/api/v1/</code> y volver a compilar.</li>
+  <li>Pruebas: <code>gradlew.bat :app:testDebugUnitTest</code>.</li>
+</ol>
+
+<h2 id="a2">Anexo B. Cuentas y datos de demostración</h2>
+<p>Todas las cuentas tienen la clave <code>ExplorePuno2026</code> y están marcadas como demo en la base.</p>
+<table>
+  <thead><tr><th>Correo</th><th style="width:22%">Rol</th><th>Uso en la demostración</th></tr></thead>
+  <tbody>
+    <tr><td>admin@explorepuno.pe</td><td>ADMIN</td><td>Swagger: catálogo, solicitudes, usuarios.</td></tr>
+    <tr><td>turista@explorepuno.pe</td><td>USUARIO</td><td>Perfil, itinerarios, favoritos y reseñas.</td></tr>
+    <tr><td>turista2@explorepuno.pe</td><td>USUARIO</td><td>Comprobar que nadie ve datos ajenos (CA-07).</td></tr>
+    <tr><td>responsable@explorepuno.pe</td><td>RESPONSABLE</td><td>Mis negocios: Restaurante La Totora (demo).</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla B.1.</b> Cuentas de demostración.</p>
+<table>
+  <thead><tr><th>Atractivo (real)</th><th>Categoría</th><th>Latitud, longitud</th></tr></thead>
+  <tbody>
+    <tr><td>Islas flotantes de los Uros</td><td>Naturaleza y lago</td><td>-15.8189, -69.9689</td></tr>
+    <tr><td>Isla Taquile</td><td>Turismo vivencial</td><td>-15.7700, -69.6850</td></tr>
+    <tr><td>Isla Amantaní</td><td>Turismo vivencial</td><td>-15.6600, -69.7100</td></tr>
+    <tr><td>Complejo arqueológico de Sillustani</td><td>Arqueología</td><td>-15.7208, -70.1578</td></tr>
+    <tr><td>Complejo arqueológico de Cutimbo</td><td>Arqueología</td><td>-15.9600, -70.0760</td></tr>
+    <tr><td>Catedral Basílica San Carlos Borromeo</td><td>Iglesias y arquitectura</td><td>-15.8403, -70.0283</td></tr>
+    <tr><td>Arco Deustua</td><td>Iglesias y arquitectura</td><td>-15.8380, -70.0290</td></tr>
+    <tr><td>Museo Municipal Carlos Dreyer</td><td>Museos y cultura</td><td>-15.8409, -70.0278</td></tr>
+    <tr><td>Buque museo Yavari</td><td>Museos y cultura</td><td>-15.8236, -70.0048</td></tr>
+    <tr><td>Mirador Kuntur Wasi</td><td>Miradores</td><td>-15.8350, -70.0340</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla B.2.</b> Atractivos de demostración. Coordenadas por comprobar en OpenStreetMap.</p>
+<p>Los cinco negocios son ficticios, llevan «(demo)» en el nombre, teléfonos <code>+51 951 000 00X</code> que no existen y webs en <code>example.com</code>: Restaurante La Totora, Hostal Lago Azul, Lanchas Titicaca, Guías del Altiplano y Café El Mirador, este último en estado <code>OCULTO</code> para probar que no aparece en Explorar.</p>
+
+<h2 id="a3">Anexo C. Catálogo de rutas de la API</h2>
+<table>
+  <thead><tr><th style="width:44%">Ruta</th><th style="width:22%">Acceso</th><th>Propósito</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /salud</code></td><td>Público</td><td>Estado de la API y de la base.</td></tr>
+    <tr><td><code>POST /auth/registro</code>, <code>POST /auth/login</code></td><td>Público</td><td>Crear cuenta e iniciar sesión.</td></tr>
+    <tr><td><code>POST /auth/logout</code></td><td>Con sesión</td><td>Revocar el token.</td></tr>
+    <tr><td><code>GET</code>, <code>PATCH /auth/perfil</code>; <code>PATCH /auth/clave</code></td><td>Con sesión</td><td>Perfil y cambio de clave.</td></tr>
+    <tr><td><code>GET /categorias</code></td><td>Público</td><td>Categorías por tipo.</td></tr>
+    <tr><td><code>GET /lugares</code>, <code>GET /lugares/{id}</code></td><td>Público</td><td>Explorar y ficha.</td></tr>
+    <tr><td><code>GET /negocios/mios</code>, <code>POST /negocios/{id}/solicitudes</code></td><td>RESPONSABLE</td><td>Mis negocios y solicitudes de cambio.</td></tr>
+    <tr><td><code>/admin/usuarios</code>, <code>/admin/usuarios/{id}</code>, <code>…/clave-temporal</code></td><td>ADMIN</td><td>Usuarios, roles y claves temporales.</td></tr>
+    <tr><td><code>/admin/categorias</code>, <code>/admin/categorias/{id}</code></td><td>ADMIN</td><td>Categorías.</td></tr>
+    <tr><td><code>/admin/lugares</code>, <code>/admin/lugares/{id}</code></td><td>ADMIN</td><td>Alta, edición, publicar u ocultar.</td></tr>
+    <tr><td><code>/admin/lugares/{id}/responsables</code>, <code>…/{usuarioId}</code></td><td>ADMIN</td><td>Asignar y quitar responsables.</td></tr>
+    <tr><td><code>/admin/solicitudes</code>, <code>/admin/solicitudes/{id}</code></td><td>ADMIN</td><td>Aprobar o rechazar solicitudes.</td></tr>
+    <tr><td><code>/itinerarios</code>, <code>/lugares/{id}/resenas</code>, <code>/favoritos</code>, <code>/recomendaciones</code></td><td>Con sesión</td><td><span class="no">Pendientes</span> (I3, I4).</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla C.1.</b> Rutas de la API bajo <code>/api/v1</code>.</p>
+
+<h2 id="a4">Anexo D. Registro de contribuciones</h2>
+<table>
+  <thead><tr><th style="width:12%">Fecha</th><th style="width:14%">Integrante</th><th>Aporte</th></tr></thead>
+  <tbody>
+    <tr><td>20/12/2026</td><td>Gabriel (I1)</td><td>Repositorio con RoamReady-Android, backend mínimo y carpetas de documentación.</td></tr>
+    <tr><td>20/12/2026</td><td>Gabriel (I1)</td><td>Backend: migración 001, sesión JWT con bcrypt, roles, auditoría, formato de error, Swagger, cuentas demo, administración de usuarios y 26 pruebas (PR #2).</td></tr>
+    <tr><td>20/12/2026</td><td>Gabriel (I1)</td><td>App: paquete propio, Retrofit y OkHttp, Room como caché, token cifrado con Keystore, Login, Registro, Perfil y estados de pantalla (PR #2).</td></tr>
+    <tr><td>20/12/2026</td><td>Gabriel (I1)</td><td>Prueba CA-07, manual de instalación y secciones de actores, arquitectura y entregables (PR #3).</td></tr>
+    <tr><td>21/12/2026</td><td>Gabriel (I1)</td><td>Interfaz en español, pruebas sin red, guía CA-09 y script del ZIP (PR #4 y #5).</td></tr>
+    <tr><td>21/12/2026</td><td>Manuel (I2)</td><td>Backend: migración 002, 10 atractivos y 5 negocios demo, rutas de lugares, negocios y administración del catálogo con auditoría, contrato OpenAPI y 17 pruebas.</td></tr>
+    <tr><td>21/12/2026</td><td>Manuel (I2)</td><td>App: Explorar con búsqueda, filtros y paginación; Ficha del lugar; Mis negocios con solicitudes de cambio; 14 pruebas unitarias.</td></tr>
+    <tr><td>—</td><td>Jonathan (I3)</td><td><i>Por completar.</i></td></tr>
+    <tr><td>—</td><td>Alain (I4)</td><td><i>Por completar.</i></td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla D.1.</b> Contribuciones según <code>docs/contribuciones.md</code>.</p>
+
+<h2 id="a5">Anexo E. Guion de la sustentación (12 a 15 minutos)</h2>
+<table>
+  <thead><tr><th style="width:15%">Tiempo</th><th style="width:30%">Bloque</th><th>Contenido y responsable sugerido</th></tr></thead>
+  <tbody>
+    <tr><td>1–2 min</td><td>Contexto</td><td>Problema, objetivo y actores (I1).</td></tr>
+    <tr><td>5–6 min</td><td>Demostración móvil</td><td>Catálogo, búsqueda y ficha (I2); mapa con GPS e itinerario (I3); favorito y reseña (I4). Incluir un escenario negativo: apagar el Wi-Fi y mostrar el error recuperable.</td></tr>
+    <tr><td>2–3 min</td><td>Administración y API</td><td>En Swagger, aprobar la solicitud del responsable y mostrar que la ficha cambia y queda en auditoría; intentar la misma operación con la cuenta de turista y mostrar el 403 (I2, I1).</td></tr>
+    <tr><td>2 min</td><td>Arquitectura</td><td>Figura 2, capas y seguridad (I1).</td></tr>
+    <tr><td>2–3 min</td><td>Preguntas individuales</td><td>Cada integrante: su aporte, una dificultad, una prueba y una mejora. Declarar con honestidad lo que no se implementó.</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Tabla E.1.</b> Guion de la sustentación según la guía del proyecto.</p>
+
+</body>
+</html>
