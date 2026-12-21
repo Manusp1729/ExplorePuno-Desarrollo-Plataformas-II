@@ -98,6 +98,11 @@ class TripsViewModel @Inject constructor(
         }
     }
 
+    /** Al volver a la agenda (por ejemplo, tras eliminar un itinerario) se vuelve a pedir la lista. */
+    fun refresh() {
+        if (_uiState.value.trips !is UiState.Loading) load()
+    }
+
     fun openCreate() = _uiState.update { it.copy(form = TripForm(date = today())) }
     fun dismissForm() = _uiState.update { it.copy(form = null) }
     fun onNameChange(value: String) = _uiState.update { s -> s.copy(form = s.form?.copy(name = value, nameError = null, error = null)) }

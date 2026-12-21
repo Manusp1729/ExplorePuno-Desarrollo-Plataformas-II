@@ -35,13 +35,13 @@ Resultado en el entorno de Claude (21/12/2026): 105 de 106 pruebas pasan. La que
 
 | Paso | Qué hacer | Qué se debe ver | Resultado |
 |---|---|---|---|
-| 1 | Sin sesión, abrir la ficha de Uros | "★ 4.5 (2)" y dos reseñas demo; botón "Inicia sesión para dejar tu reseña" | _anotar_ |
-| 2 | Entrar como `turista2@explorepuno.pe`, abrir Isla Amantaní, "Escribir una reseña", tocar Publicar sin elegir estrellas | "Elige de 1 a 5 estrellas" y no se envía (CA-06 inválida) | _anotar_ |
-| 3 | Elegir 4 estrellas, escribir un comentario y Publicar | "Gracias, tu reseña ya se publicó." y el promedio cambia (CA-06 válida) | _anotar_ |
-| 4 | Editar y luego Borrar la reseña | El promedio se actualiza cada vez | _anotar_ |
-| 5 | En la ficha, "☆ Guardar en favoritos"; cerrar la app por completo y volver a abrir Favoritos | El lugar sigue en la lista (CA-05) | _anotar_ |
-| 6 | En Favoritos, "¿Cómo se eligen?" | Las cuatro reglas, incluida la de cercanía en el teléfono | _anotar_ |
-| 7 | En Swagger (`/docs`) como admin: `PATCH /admin/resenas/{id}` con `estado: OCULTA` y un motivo | La reseña desaparece de la ficha y el promedio cambia; su autor ve el motivo (CA-08) | _anotar_ |
+| 1 | Sin sesión, abrir la ficha de Uros | "★ 4.5 (2)" y dos reseñas demo; botón "Inicia sesión para dejar tu reseña" | ✅ Cumple [evidencia](evidencias/02-ficha-resenas-visitante.png) |
+| 2 | Entrar como `turista2@explorepuno.pe`, abrir Isla Amantaní, "Escribir una reseña", tocar Publicar sin elegir estrellas | "Elige de 1 a 5 estrellas" y no se envía (CA-06 inválida) | ✅ Cumple. También avisa del comentario corto. Se usó la cuenta turista [evidencia](evidencias/18-resena-invalida.png) |
+| 3 | Elegir 4 estrellas, escribir un comentario y Publicar | "Gracias, tu reseña ya se publicó." y el promedio cambia (CA-06 válida) | ✅ Cumple. Pasó de "Sin reseñas aún" a "★ 4.0 (1)" [evidencia](evidencias/19-resena-publicada.png) |
+| 4 | Editar y luego Borrar la reseña | El promedio se actualiza cada vez | No se hizo a mano; lo cubren las pruebas automáticas (PlaceReviewsViewModelTest y resenas-favoritos.test.js) |
+| 5 | En la ficha, "☆ Guardar en favoritos"; cerrar la app por completo y volver a abrir Favoritos | El lugar sigue en la lista (CA-05) | ✅ Cumple. Isla Amantaní sigue en Favoritos tras force-stop [evidencia](evidencias/20-favoritos-tras-reiniciar.png) |
+| 6 | En Favoritos, "¿Cómo se eligen?" | Las cuatro reglas, incluida la de cercanía en el teléfono | Se vieron las recomendaciones con sus reglas (Por tus favoritos, Popular, Del catálogo) y la distancia [evidencia](evidencias/21-recomendaciones.png); el diálogo de reglas no se abrió a mano |
+| 7 | En Swagger (`/docs`) como admin: `PATCH /admin/resenas/{id}` con `estado: OCULTA` y un motivo | La reseña desaparece de la ficha y el promedio cambia; su autor ve el motivo (CA-08) | No se hizo a mano; lo cubre resenas-favoritos.test.js (ocultar con motivo, auditoría y promedio) |
 
 ## Privacidad (RNF-06)
 
