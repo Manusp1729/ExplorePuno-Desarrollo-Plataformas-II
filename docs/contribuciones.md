@@ -10,3 +10,4 @@ Cada integrante anota aquí sus aportes al terminar una tarea (rutina R.5 del es
 | 2026-12-20 | Gabriel (I1) | 1.14, CA-10, informe | Avance 2: prueba CA-07 de control de acceso por actor y su tabla en docs/06-pruebas, manual de instalación en docs/07-manuales y secciones §5, §9 y §13 del informe | |
 | 2026-12-21 | Gabriel (I1) | 1.15, 1.18 | Interfaz en español, pruebas de Registro y Perfil sin red, guía CA-09 y script del ZIP de entrega | |
 | 2026-12-21 | Gabriel (I1) | 1.15 | Pantallas que seguían en inglés traducidas al español: Explorar, Lugares, Favoritos, Itinerarios, detalle de ciudad, categorías, tiempos relativos y datos de muestra | |
+| 2026-12-21 | Manuel (I2) | 2.4, 2.5, 2.8, 2.10–2.12 | Backend: migración 002 (lugares, imágenes, responsables, solicitudes), 10 atractivos y 5 negocios demo, rutas de lugares, negocios y administración del catálogo con auditoría, contrato en openapi.yaml, 17 pruebas (CA-01, CA-02, CA-08) y filas de I2 en CA-07 | |

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: ExplorePuno API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     API REST de ExplorePuno. Cada integrante escribe aquí sus rutas antes de programarlas (contrato primero).
 
@@ -28,6 +28,12 @@ tags:
     description: Módulo 8 · I1
   - name: Administración de usuarios y categorías
     description: Módulo 8 · I1 · solo ADMIN, con auditoría
+  - name: Catálogo
+    description: Módulos 2 y 3 · I2 · atractivos y negocios publicados, sin sesión
+  - name: Negocios
+    description: Módulo 3 · I2 · el responsable ve sus negocios y pide cambios
+  - name: Administración del catálogo
+    description: Módulo 8 · I2 · lugares, responsables y solicitudes; solo ADMIN, con auditoría
 
 paths:
   /salud:
@@ -341,6 +347,329 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /lugares:
+    get:
+      summary: Buscar lugares publicados (atractivos y negocios), paginado
+      description: |
+        Público. Solo devuelve lugares en estado PUBLICADO. `q` busca en nombre, descripción y distrito
+        sin importar tildes ni mayúsculas. Páginas de 20 por defecto (RNF-03). Lo usa Explorar y el mapa de I3.
+      tags: [Catálogo]
+      security: []
+      parameters:
+        - { in: query, name: q, schema: { type: string, maxLength: 100 }, example: amantani }
+        - { in: query, name: tipo, schema: { type: string, enum: [ATRACTIVO, NEGOCIO] } }
+        - { in: query, name: categoria, schema: { type: string }, description: 'Id (3) o slug (arqueologia) de la categoría', example: arqueologia }
+        - { $ref: '#/components/parameters/Pagina' }
+        - { $ref: '#/components/parameters/Tamano' }
+      responses:
+        '200':
+          description: Página de lugares
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { type: array, items: { $ref: '#/components/schemas/LugarResumen' } }
+                  pagina: { type: integer }
+                  tamano: { type: integer }
+                  total: { type: integer }
+        '400': { $ref: '#/components/responses/Validacion' }
+
+  /lugares/{id}:
+    get:
+      summary: Ficha de un lugar publicado
+      description: Público. Un lugar en BORRADOR u OCULTO responde 404, como si no existiera.
+      tags: [Catálogo]
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200':
+          description: Ficha completa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LugarDetalle' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /negocios/mios:
+    get:
+      summary: Negocios asignados al responsable, con sus solicitudes (RESPONSABLE)
+      tags: [Negocios]
+      responses:
+        '200':
+          description: Negocios en cualquier estado y sus 10 solicitudes más recientes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos:
+                    type: array
+                    items:
+                      allOf:
+                        - { $ref: '#/components/schemas/LugarAdmin' }
+                        - type: object
+                          properties:
+                            solicitudes: { type: array, items: { $ref: '#/components/schemas/Solicitud' } }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /negocios/{id}/solicitudes:
+    post:
+      summary: Pedir un cambio en los datos de un negocio propio (RESPONSABLE)
+      description: |
+        El cambio no se aplica a la ficha pública hasta que un administrador lo aprueba en
+        `PATCH /admin/solicitudes/{id}`. Solo una solicitud pendiente por negocio (409).
+        403 si el negocio no está asignado a tu cuenta; 404 si no existe o es un atractivo.
+      tags: [Negocios]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                telefono: { type: string, nullable: true, example: '+51 951 000 001' }
+                horario: { type: string, nullable: true, maxLength: 200 }
+                sitioWeb: { type: string, nullable: true, description: 'http:// o https://' }
+                descripcion: { type: string, minLength: 20, maxLength: 2000 }
+            example: { horario: 'Lunes a domingo, 10:00 a 23:00' }
+      responses:
+        '201':
+          description: Solicitud creada en estado PENDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Solicitud' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: Ya hay una solicitud pendiente para este negocio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { codigo: SOLICITUD_PENDIENTE, mensaje: Ya hay una solicitud pendiente para este negocio. } }
+
+  /admin/lugares:
+    get:
+      summary: Listar todos los lugares, en cualquier estado (ADMIN)
+      tags: [Administración del catálogo]
+      parameters:
+        - { in: query, name: q, schema: { type: string }, description: Busca en el nombre }
+        - { in: query, name: tipo, schema: { type: string, enum: [ATRACTIVO, NEGOCIO] } }
+        - { in: query, name: estado, schema: { type: string, enum: [BORRADOR, PUBLICADO, OCULTO] } }
+        - { $ref: '#/components/parameters/Pagina' }
+        - { $ref: '#/components/parameters/Tamano' }
+      responses:
+        '200':
+          description: Página de lugares
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { type: array, items: { $ref: '#/components/schemas/LugarAdmin' } }
+                  pagina: { type: integer }
+                  tamano: { type: integer }
+                  total: { type: integer }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+    post:
+      summary: Crear un atractivo o negocio (ADMIN, auditado)
+      description: Queda en BORRADOR si no se indica `estado`. La categoría debe ser del mismo tipo que el lugar.
+      tags: [Administración del catálogo]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LugarEntrada' }
+            example:
+              tipo: ATRACTIVO
+              categoriaId: 5
+              nombre: Mirador de Huajsapata
+              descripcion: Mirador en un cerro del centro de Puno con la estatua de Manco Cápac.
+              latitud: -15.8445
+              longitud: -70.0316
+              imagenes: [{ url: 'https://example.com/huajsapata.jpg', descripcion: Estatua de Manco Cápac sobre el cerro }]
+      responses:
+        '201':
+          description: Lugar creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LugarAdmin' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409':
+          description: Ya existe un lugar con ese nombre
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /admin/lugares/{id}:
+    get:
+      summary: Ver un lugar en cualquier estado (ADMIN)
+      tags: [Administración del catálogo]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200':
+          description: Lugar con sus imágenes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LugarAdmin' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    patch:
+      summary: Editar, publicar u ocultar un lugar (ADMIN, auditado)
+      description: |
+        Todos los campos son opcionales; llega al menos uno. `estado` PUBLICADO lo muestra en Explorar y OCULTO lo retira.
+        Si llega `imagenes`, reemplaza todas las anteriores. La auditoría guarda solo los campos que cambiaron.
+      tags: [Administración del catálogo]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LugarEntrada' }
+            example: { horario: 'Lunes a sábado, 9:00 a 18:00', estado: PUBLICADO }
+      responses:
+        '200':
+          description: Lugar actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LugarAdmin' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /admin/lugares/{id}/responsables:
+    get:
+      summary: Responsables asignados a un negocio (ADMIN)
+      tags: [Administración del catálogo]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200':
+          description: Lista de responsables
+          content:
+            application/json:
+              example: { datos: [{ id: 4, nombre: Responsable Demo, correo: responsable@explorepuno.pe, asignadoEn: '2026-12-21T19:00:00Z' }] }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    post:
+      summary: Asignar un responsable a un negocio (ADMIN, auditado)
+      description: El usuario debe tener rol RESPONSABLE (cámbialo antes en `PATCH /admin/usuarios/{id}`) y el lugar debe ser un NEGOCIO.
+      tags: [Administración del catálogo]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usuarioId]
+              properties:
+                usuarioId: { type: integer }
+            example: { usuarioId: 4 }
+      responses:
+        '201':
+          description: Responsable asignado
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: NO_ES_NEGOCIO, NO_ES_RESPONSABLE o YA_ASIGNADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /admin/lugares/{id}/responsables/{usuarioId}:
+    delete:
+      summary: Quitar un responsable de un negocio (ADMIN, auditado)
+      tags: [Administración del catálogo]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { in: path, name: usuarioId, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '204':
+          description: Asignación quitada
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /admin/solicitudes:
+    get:
+      summary: Listar solicitudes de cambio de los responsables (ADMIN)
+      tags: [Administración del catálogo]
+      parameters:
+        - { in: query, name: estado, schema: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }, example: PENDIENTE }
+        - { $ref: '#/components/parameters/Pagina' }
+        - { $ref: '#/components/parameters/Tamano' }
+      responses:
+        '200':
+          description: Página de solicitudes, de la más antigua a la más nueva
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { type: array, items: { $ref: '#/components/schemas/Solicitud' } }
+                  pagina: { type: integer }
+                  tamano: { type: integer }
+                  total: { type: integer }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /admin/solicitudes/{id}:
+    patch:
+      summary: Aprobar o rechazar una solicitud (ADMIN, auditado)
+      description: |
+        APROBAR aplica los cambios a la ficha pública en la misma transacción. RECHAZAR exige `motivo`,
+        que el responsable ve en Mis negocios. Una solicitud ya revisada responde 409.
+      tags: [Administración del catálogo]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [APROBAR, RECHAZAR] }
+                motivo: { type: string, minLength: 5, maxLength: 300 }
+            examples:
+              aprobar: { value: { decision: APROBAR } }
+              rechazar: { value: { decision: RECHAZAR, motivo: El horario no coincide con la licencia } }
+      responses:
+        '200':
+          description: Solicitud revisada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Solicitud' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: La solicitud ya fue aprobada o rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
 security:
   - bearerAuth: []
 
@@ -408,6 +737,99 @@ components:
         tipo: { type: string, enum: [ATRACTIVO, NEGOCIO] }
         descripcion: { type: string, nullable: true }
         activa: { type: boolean }
+
+    LugarResumen:
+      type: object
+      properties:
+        id: { type: integer, example: 4 }
+        tipo: { type: string, enum: [ATRACTIVO, NEGOCIO] }
+        nombre: { type: string, example: Complejo arqueológico de Sillustani }
+        categoria:
+          type: object
+          properties:
+            id: { type: integer }
+            nombre: { type: string, example: Arqueología }
+            slug: { type: string, example: arqueologia }
+        distrito: { type: string, nullable: true, example: Atuncolla }
+        latitud: { type: number, example: -15.7208 }
+        longitud: { type: number, example: -70.1578 }
+        imagenPrincipal: { type: string, nullable: true }
+        promedio: { type: number, nullable: true, description: 'Promedio de reseñas de 1 a 5 (I4); null si aún no hay' }
+        totalResenas: { type: integer }
+        esDemo: { type: boolean, description: 'Dato de muestra: la Ficha lo marca' }
+    LugarDetalle:
+      allOf:
+        - { $ref: '#/components/schemas/LugarResumen' }
+        - type: object
+          properties:
+            descripcion: { type: string }
+            recomendaciones: { type: string, nullable: true }
+            direccion: { type: string, nullable: true }
+            horario: { type: string, nullable: true }
+            telefono: { type: string, nullable: true }
+            sitioWeb: { type: string, nullable: true }
+            precioReferencial: { type: string, nullable: true }
+            fuente: { type: string, nullable: true }
+            imagenes:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  url: { type: string }
+                  descripcion: { type: string, description: Texto para el lector de pantalla }
+                  credito: { type: string, nullable: true }
+            actualizadoEn: { type: string, format: date-time }
+    LugarAdmin:
+      allOf:
+        - { $ref: '#/components/schemas/LugarDetalle' }
+        - type: object
+          properties:
+            estado: { type: string, enum: [BORRADOR, PUBLICADO, OCULTO] }
+            creadoEn: { type: string, format: date-time }
+    LugarEntrada:
+      type: object
+      description: 'Para crear se exigen tipo, categoriaId, nombre, descripcion, latitud y longitud.'
+      properties:
+        tipo: { type: string, enum: [ATRACTIVO, NEGOCIO] }
+        categoriaId: { type: integer }
+        nombre: { type: string, minLength: 3, maxLength: 120 }
+        descripcion: { type: string, minLength: 20, maxLength: 2000 }
+        recomendaciones: { type: string, nullable: true }
+        direccion: { type: string, nullable: true }
+        distrito: { type: string, nullable: true }
+        latitud: { type: number, minimum: -90, maximum: 90 }
+        longitud: { type: number, minimum: -180, maximum: 180 }
+        horario: { type: string, nullable: true }
+        telefono: { type: string, nullable: true }
+        sitioWeb: { type: string, nullable: true }
+        precioReferencial: { type: string, nullable: true }
+        estado: { type: string, enum: [BORRADOR, PUBLICADO, OCULTO] }
+        esDemo: { type: boolean }
+        fuente: { type: string, nullable: true }
+        imagenes:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [url, descripcion]
+            properties:
+              url: { type: string }
+              descripcion: { type: string }
+              credito: { type: string, nullable: true }
+    Solicitud:
+      type: object
+      properties:
+        id: { type: integer }
+        lugarId: { type: integer }
+        lugarNombre: { type: string }
+        usuarioId: { type: integer }
+        usuarioNombre: { type: string }
+        cambios: { type: object, example: { horario: 'Lunes a domingo, 10:00 a 23:00' } }
+        estado: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }
+        motivoRechazo: { type: string, nullable: true }
+        creadoEn: { type: string, format: date-time }
+        revisadoEn: { type: string, format: date-time, nullable: true }
 
   responses:
     Validacion:
