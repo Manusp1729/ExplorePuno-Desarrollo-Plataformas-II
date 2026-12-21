@@ -42,9 +42,9 @@ class SavedScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("You're offline — showing downloaded guides").assertIsDisplayed()
+        composeRule.onNodeWithText("Sin conexión: se muestran los datos descargados").assertIsDisplayed()
         composeRule.onNodeWithText("Belém Tower").assertIsDisplayed()
-        composeRule.onNodeWithText("Remove").performClick()
+        composeRule.onNodeWithText("Quitar").performClick()
         assertEquals("belem-tower", removedId)
     }
 

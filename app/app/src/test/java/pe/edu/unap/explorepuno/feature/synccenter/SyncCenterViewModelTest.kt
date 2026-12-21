@@ -37,7 +37,7 @@ class SyncCenterViewModelTest {
 
         viewModel.effects.test {
             viewModel.syncNow()
-            assertEquals(SyncCenterEffect.ShowSnackbar("Sync completed"), awaitItem())
+            assertEquals(SyncCenterEffect.ShowSnackbar("Sincronización completa"), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(1, repository.syncCalls)
@@ -69,7 +69,7 @@ class SyncCenterViewModelTest {
             viewModel.requestClearCache()
             viewModel.confirmClearCache()
             assertEquals(
-                SyncCenterEffect.ShowSnackbar("Cache cleared; saved places retained"),
+                SyncCenterEffect.ShowSnackbar("Caché borrada; tus lugares guardados se conservan"),
                 awaitItem(),
             )
             cancelAndIgnoreRemainingEvents()

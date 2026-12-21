@@ -30,7 +30,7 @@ class PlacesScreenTest {
 
         composeRule.onNodeWithText("Landmark").assertIsDisplayed()
         composeRule.onNodeWithText("Belém Tower").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Save").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Guardar").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -48,7 +48,7 @@ class PlacesScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("You're offline — showing downloaded guides").assertIsDisplayed()
+        composeRule.onNodeWithText("Sin conexión: se muestran los datos descargados").assertIsDisplayed()
         composeRule.onNodeWithText("Belém Tower").performScrollTo().assertIsDisplayed()
     }
 

@@ -78,9 +78,9 @@ fun SettingsScreen(
 ) {
     if (uiState.showResetDialog) {
         ConfirmationDialog(
-            title = "Reset RoamReady demo?",
-            message = "Saved places, itineraries, sync history, and cached content will be replaced with the original demo data. Theme and cache preferences will stay.",
-            confirmLabel = "Reset demo",
+            title = "¿Restablecer los datos de muestra?",
+            message = "Los lugares guardados, itinerarios, historial y caché se reemplazarán por los datos de muestra originales. Se conservan el tema y las preferencias de caché.",
+            confirmLabel = "Restablecer",
             onConfirm = onConfirmReset,
             onDismiss = onCancelReset,
         )
@@ -99,15 +99,15 @@ fun SettingsScreen(
                 item { InlineError(uiState.errorMessage, onDismissError) }
             }
             item {
-                SettingsSection("Appearance") {
-                    ToggleRow("Dark mode", "Use the dark RoamReady color scheme", uiState.darkModeEnabled, onDarkModeChanged)
-                    ToggleRow("Dynamic color", "Use device colors on Android 12+", uiState.dynamicColorEnabled, onDynamicColorChanged)
+                SettingsSection("Apariencia") {
+                    ToggleRow("Modo oscuro", "Usa los colores oscuros de ExplorePuno", uiState.darkModeEnabled, onDarkModeChanged)
+                    ToggleRow("Color dinámico", "Usa los colores del dispositivo en Android 12 o superior", uiState.dynamicColorEnabled, onDynamicColorChanged)
                 }
             }
             item {
-                SettingsSection("Offline and sync") {
-                    ToggleRow("Auto sync", "Refresh stale cache when the app starts online", uiState.autoSyncEnabled, onAutoSyncChanged)
-                    Text("Cache expiration", style = MaterialTheme.typography.titleSmall)
+                SettingsSection("Sin conexión y sincronización") {
+                    ToggleRow("Sincronizar al abrir", "Actualiza la caché vencida al abrir la app con conexión", uiState.autoSyncEnabled, onAutoSyncChanged)
+                    Text("Vigencia de la caché", style = MaterialTheme.typography.titleSmall)
                     Row(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -124,28 +124,28 @@ fun SettingsScreen(
                         onClick = onClearCache,
                         enabled = !uiState.isWorking,
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Clear downloaded cache") }
+                    ) { Text("Borrar la caché descargada") }
                 }
             }
             item {
-                SettingsSection("Demo controls") {
+                SettingsSection("Datos de muestra") {
                     Text(
-                        "Restore the original three cities and nine places for a clean portfolio walkthrough.",
+                        "Restaura los lugares de muestra originales para empezar una demostración desde cero.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Button(
                         onClick = onRequestReset,
                         enabled = !uiState.isWorking,
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Reset demo data") }
+                    ) { Text("Restablecer datos de muestra") }
                 }
             }
             item {
-                SettingsSection("About") {
-                    Text("RoamReady")
-                    Text("Offline-first Android architecture showcase · Version 1.0.0")
+                SettingsSection("Acerca de") {
+                    Text("ExplorePuno")
+                    Text("Grupo 9 · Desarrollo Basado en Plataformas II · Versión 1.0.0")
                     Text(
-                        "Room is the source of truth. Remote responses are cached before the UI can observe them.",
+                        "Basada en RoamReady-Android (licencia MIT). Los datos viven en el servidor; la app guarda solo una caché local.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

@@ -24,10 +24,10 @@ fun SyncStatusBanner(
     modifier: Modifier = Modifier,
 ) {
     val message = when (cacheStatus) {
-        CacheStatus.FRESH -> "Guides are ready offline"
-        CacheStatus.STALE -> "Your cached guides may be out of date"
-        CacheStatus.EXPIRED -> "These guides need a refresh"
-        CacheStatus.EMPTY -> "Download guides for offline use"
+        CacheStatus.FRESH -> "Datos listos sin conexión"
+        CacheStatus.STALE -> "Los datos guardados pueden estar desactualizados"
+        CacheStatus.EXPIRED -> "Hay que actualizar los datos"
+        CacheStatus.EMPTY -> "Descarga los datos para usarlos sin conexión"
     }
     Card(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -39,14 +39,14 @@ fun SyncStatusBanner(
                 Text(message, style = MaterialTheme.typography.titleSmall)
                 if (lastSyncText != null) {
                     Text(
-                        text = "Last sync: $lastSyncText",
+                        text = "Última sincronización: $lastSyncText",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             Button(onClick = onRefresh, enabled = !isRefreshing) {
-                Text(if (isRefreshing) "Syncing" else "Refresh")
+                Text(if (isRefreshing) "Sincronizando" else "Actualizar")
             }
         }
     }

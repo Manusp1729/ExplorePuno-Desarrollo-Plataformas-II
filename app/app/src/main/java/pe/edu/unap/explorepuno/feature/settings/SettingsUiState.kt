@@ -11,9 +11,9 @@ data class SettingsUiState(
 )
 
 enum class CacheExpirationOption(val label: String, val millis: Long) {
-    SIX_HOURS("6 hours", 6L * 60L * 60L * 1_000L),
-    ONE_DAY("24 hours", 24L * 60L * 60L * 1_000L),
-    SEVEN_DAYS("7 days", 7L * 24L * 60L * 60L * 1_000L),
+    SIX_HOURS("6 horas", 6L * 60L * 60L * 1_000L),
+    ONE_DAY("24 horas", 24L * 60L * 60L * 1_000L),
+    SEVEN_DAYS("7 días", 7L * 24L * 60L * 60L * 1_000L),
 }
 
 sealed interface SettingsEffect {

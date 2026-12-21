@@ -50,3 +50,6 @@ secrets.properties
 # Node.js
 node_modules/
 npm-debug.log*
+
+# ZIP de entrega que arma scripts/empaquetar-entrega.js
+ExplorePuno_Equipo09.zip

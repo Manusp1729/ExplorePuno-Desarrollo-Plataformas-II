@@ -1,14 +1,11 @@
 package pe.edu.unap.explorepuno.feature.auth
 
 import pe.edu.unap.explorepuno.core.network.ApiException
+import pe.edu.unap.explorepuno.core.testing.FakeAuthRepository
 import pe.edu.unap.explorepuno.core.testing.MainDispatcherRule
 import pe.edu.unap.explorepuno.domain.model.Role
-import pe.edu.unap.explorepuno.domain.model.SessionState
 import pe.edu.unap.explorepuno.domain.model.User
-import pe.edu.unap.explorepuno.domain.repository.AuthRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -65,21 +62,4 @@ class LoginViewModelTest {
         assertFalse(state.isLoading)
         assertNull(state.signedInUser)
     }
-}
-
-private class FakeAuthRepository(
-    private val loginResult: Result<User> = Result.failure(ApiException.Network()),
-) : AuthRepository {
-    var loginCalls = 0
-    override val session: StateFlow<SessionState> = MutableStateFlow(SessionState.Guest)
-    override suspend fun restoreSession() = Unit
-    override suspend fun login(email: String, password: String): Result<User> {
-        loginCalls++
-        return loginResult
-    }
-    override suspend fun register(name: String, email: String, password: String): Result<User> = loginResult
-    override suspend fun logout() = Unit
-    override suspend fun refreshProfile(): Result<User> = loginResult
-    override suspend fun updateName(name: String): Result<User> = loginResult
-    override suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> = Result.success(Unit)
 }

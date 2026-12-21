@@ -30,8 +30,8 @@ class SyncCenterScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Stale").assertIsDisplayed()
-        composeRule.onNodeWithText("Last successful sync: 2 hr ago").assertIsDisplayed()
+        composeRule.onNodeWithText("Por actualizar").assertIsDisplayed()
+        composeRule.onNodeWithText("Última sincronización: 2 hr ago").assertIsDisplayed()
         composeRule.onNodeWithText("Cached 3 cities and 9 places").performScrollTo().assertIsDisplayed()
     }
 
@@ -51,7 +51,7 @@ class SyncCenterScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Clear downloaded cache?").assertIsDisplayed()
+        composeRule.onNodeWithText("¿Borrar la caché descargada?").assertIsDisplayed()
         composeRule.onNodeWithText(
             "Cached cities and places will be removed. Saved places and itinerary data will stay on this device.",
         ).assertIsDisplayed()
