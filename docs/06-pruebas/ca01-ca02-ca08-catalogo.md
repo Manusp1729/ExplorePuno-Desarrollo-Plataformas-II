@@ -34,6 +34,28 @@ Para medir en tu PC (PowerShell, con el backend encendido):
 Measure-Command { Invoke-WebRequest http://localhost:3000/api/v1/lugares -UseBasicParsing } | Select-Object TotalMilliseconds
 ```
 
+## En la app
+
+Pruebas automáticas (`cd app` y `gradlew.bat :app:testDebugUnitTest`):
+
+| Archivo | Qué comprueba |
+|---|---|
+| `CatalogRepositoryImplTest` | La app arma bien `/lugares?q=&tipo=&categoria=&pagina=&tamano=`, no manda filtros vacíos, descarta un lugar sin datos mínimos, muestra el 404 de un lugar oculto con el mensaje del servidor, lee Mis negocios con sus solicitudes y envía solo los campos que cambian (409 si ya hay una pendiente) |
+| `CatalogViewModelTest` | Explorar: primera página de 20 y Cargar más sin repetir (CA-02), la búsqueda espera 400 ms a que se deje de escribir, sin resultados muestra el estado vacío, el filtro de tipo quita una categoría de otro tipo, sin red muestra el error en español y Reintentar vuelve a cargar (RF-15, CA-09) |
+| `MyBusinessesViewModelTest` | Mis negocios: estado vacío sin negocios, solo viaja el campo cambiado, sin cambios no se envía nada y el error de campo del servidor se muestra debajo del campo |
+
+Prueba manual con el backend encendido y el emulador:
+
+| Paso | Resultado esperado |
+|---|---|
+| Entrar como visitante y abrir Explorar | Lista de 14 lugares publicados con "Dato de demostración" |
+| Escribir `amantani` | Aparece "Isla Amantaní" |
+| Elegir Negocios y luego una categoría | Solo los negocios de esa categoría |
+| Tocar una tarjeta | Ficha con descripción, recomendaciones, horario, contacto, fotos y fuente |
+| Apagar el backend y pulsar Reintentar | Mensaje "No se pudo conectar con el servidor", la app no se cierra |
+| Entrar como `responsable@explorepuno.pe` → Perfil → Mis negocios | Se ve su restaurante; "Pedir un cambio" envía la solicitud y queda Pendiente |
+| Como admin en `/docs`, aprobar la solicitud y volver a la ficha | La ficha ya muestra el cambio (CA-08) |
+
 ## Capturas en la app
 
 Faltan las capturas de Explorar con un filtro, la Ficha de un negocio demo y Mis negocios con una solicitud pendiente. Se guardan en `docs/06-pruebas/capturas/`.

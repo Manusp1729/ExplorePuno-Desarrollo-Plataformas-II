@@ -9,10 +9,11 @@ import pe.edu.unap.explorepuno.domain.model.User
 import pe.edu.unap.explorepuno.feature.auth.LoginRoute
 import pe.edu.unap.explorepuno.feature.auth.RegisterRoute
 import pe.edu.unap.explorepuno.feature.business.MyBusinessesRoute
+import pe.edu.unap.explorepuno.feature.catalog.CatalogRoute
 import pe.edu.unap.explorepuno.feature.citydetail.CityDetailRoute
-import pe.edu.unap.explorepuno.feature.explore.ExploreRoute
 import pe.edu.unap.explorepuno.feature.itinerary.ItineraryRoute
 import pe.edu.unap.explorepuno.feature.map.MapRoute
+import pe.edu.unap.explorepuno.feature.placedetail.PlaceDetailRoute
 import pe.edu.unap.explorepuno.feature.places.PlacesRoute
 import pe.edu.unap.explorepuno.feature.profile.ProfileRoute
 import pe.edu.unap.explorepuno.feature.saved.SavedRoute
@@ -47,13 +48,16 @@ fun RoamReadyNavHost(
                 },
             )
         }
+        // Explorar es el catálogo real de I2 (GET /lugares). Las pantallas de ciudades de RoamReady
+        // quedan solo detrás de Favoritos hasta que I4 los conecte al backend.
         composable(RoamReadyDestination.Explore.route) {
-            ExploreRoute(
-                onOpenCity = { cityId ->
-                    navController.navigate(RoamReadyDestination.CityDetail.route(cityId))
+            CatalogRoute(
+                onOpenPlace = { placeId ->
+                    navController.navigate(RoamReadyDestination.PlaceDetail.route(placeId))
                 },
             )
         }
+        composable(RoamReadyDestination.PlaceDetail.route) { PlaceDetailRoute() }
         composable(RoamReadyDestination.CityDetail.route) { backStackEntry ->
             val cityId = backStackEntry.arguments?.getString("cityId").orEmpty()
             CityDetailRoute(

@@ -1,6 +1,7 @@
 package pe.edu.unap.explorepuno.di
 
 import pe.edu.unap.explorepuno.data.repository.AuthRepositoryImpl
+import pe.edu.unap.explorepuno.data.repository.CatalogRepositoryImpl
 import pe.edu.unap.explorepuno.data.repository.CategoryRepositoryImpl
 import pe.edu.unap.explorepuno.data.repository.CityRepositoryImpl
 import pe.edu.unap.explorepuno.data.repository.ItineraryRepositoryImpl
@@ -9,6 +10,7 @@ import pe.edu.unap.explorepuno.data.repository.SavedPlaceRepositoryImpl
 import pe.edu.unap.explorepuno.data.repository.SettingsRepositoryImpl
 import pe.edu.unap.explorepuno.data.repository.SyncRepositoryImpl
 import pe.edu.unap.explorepuno.domain.repository.AuthRepository
+import pe.edu.unap.explorepuno.domain.repository.CatalogRepository
 import pe.edu.unap.explorepuno.domain.repository.CategoryRepository
 import pe.edu.unap.explorepuno.domain.repository.CityRepository
 import pe.edu.unap.explorepuno.domain.repository.ItineraryRepository
@@ -33,4 +35,5 @@ abstract class RepositoryModule {
     @Binds @Singleton abstract fun bindSettingsRepository(impl: SettingsRepositoryImpl): SettingsRepository
     @Binds @Singleton abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
     @Binds @Singleton abstract fun bindCategoryRepository(impl: CategoryRepositoryImpl): CategoryRepository
+    @Binds @Singleton abstract fun bindCatalogRepository(impl: CatalogRepositoryImpl): CatalogRepository
 }

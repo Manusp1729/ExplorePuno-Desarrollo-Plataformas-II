@@ -2,6 +2,7 @@ package pe.edu.unap.explorepuno.di
 
 import pe.edu.unap.explorepuno.BuildConfig
 import pe.edu.unap.explorepuno.core.network.AuthInterceptor
+import pe.edu.unap.explorepuno.core.network.CatalogApi
 import pe.edu.unap.explorepuno.core.network.ConnectivityNetworkMonitor
 import pe.edu.unap.explorepuno.core.network.DemoCatalogDataSource
 import pe.edu.unap.explorepuno.core.network.ExplorePunoApi
@@ -54,12 +55,19 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideExplorePunoApi(retrofit: Retrofit): ExplorePunoApi = retrofit.create(ExplorePunoApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCatalogApi(retrofit: Retrofit): CatalogApi = retrofit.create(CatalogApi::class.java)
 }
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class NetworkBindingsModule {
-    /** Temporal hasta que I2 conecte GET /lugares (ver DemoCatalogDataSource). */
+    /**
+     * Datos de muestra de RoamReady (ciudades). Explorar ya usa GET /lugares con CatalogApi;
+     * esto queda solo para Favoritos e Itinerarios hasta que I3 e I4 los conecten al backend.
+     */
     @Binds
     @Singleton
     abstract fun bindTravelApiService(implementation: DemoCatalogDataSource): TravelApiService
