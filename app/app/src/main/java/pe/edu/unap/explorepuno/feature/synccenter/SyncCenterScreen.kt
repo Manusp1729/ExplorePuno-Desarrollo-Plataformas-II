@@ -69,9 +69,9 @@ fun SyncCenterScreen(
 ) {
     if (uiState.showClearCacheDialog) {
         ConfirmationDialog(
-            title = "Clear downloaded cache?",
-            message = "Cached cities and places will be removed. Saved places and itinerary data will stay on this device.",
-            confirmLabel = "Clear cache",
+            title = "¿Borrar la caché descargada?",
+            message = "Se borrarán los lugares guardados en caché. Tus lugares guardados e itinerarios se conservan en este dispositivo.",
+            confirmLabel = "Borrar caché",
             onConfirm = onConfirmClearCache,
             onDismiss = onCancelClearCache,
         )
@@ -93,14 +93,14 @@ fun SyncCenterScreen(
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MetricCard("Cities", uiState.cachedCitiesCount.toString(), Modifier.weight(1f))
-                        MetricCard("Places", uiState.cachedPlacesCount.toString(), Modifier.weight(1f))
+                        MetricCard("Destinos", uiState.cachedCitiesCount.toString(), Modifier.weight(1f))
+                        MetricCard("Lugares", uiState.cachedPlacesCount.toString(), Modifier.weight(1f))
                     }
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MetricCard("Saved", uiState.savedPlacesCount.toString(), Modifier.weight(1f))
-                        MetricCard("Pending", uiState.pendingLocalChangesCount.toString(), Modifier.weight(1f))
+                        MetricCard("Guardados", uiState.savedPlacesCount.toString(), Modifier.weight(1f))
+                        MetricCard("Pendientes", uiState.pendingLocalChangesCount.toString(), Modifier.weight(1f))
                     }
                 }
                 item {
@@ -115,7 +115,7 @@ fun SyncCenterScreen(
                                 strokeWidth = 2.dp,
                             )
                         }
-                        Text(if (uiState.isSyncing) "Syncing…" else "Sync all now")
+                        Text(if (uiState.isSyncing) "Sincronizando…" else "Sincronizar ahora")
                     }
                 }
                 item {
@@ -123,17 +123,17 @@ fun SyncCenterScreen(
                         onClick = onRequestClearCache,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Clear downloaded cache")
+                        Text("Borrar la caché descargada")
                     }
                 }
                 item {
-                    Text("Recent sync activity", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("Actividad reciente", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }
                 if (uiState.logs.isEmpty()) {
                     item {
                         EmptyState(
-                            title = "No sync activity yet",
-                            message = "Manual sync and cache operations will appear here.",
+                            title = "Sin actividad todavía",
+                            message = "Aquí aparecerán las sincronizaciones y los cambios de caché.",
                         )
                     }
                 } else {
@@ -154,12 +154,12 @@ private fun ConnectionCard(state: SyncCenterUiState) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        if (state.isOnline) "Online" else "Offline",
+                        if (state.isOnline) "Con conexión" else "Sin conexión",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
-                    Text("Last successful sync: ${state.lastSuccessfulSyncText}")
-                    if (state.lastFailedSyncText != null) Text("Last failed sync: ${state.lastFailedSyncText}")
+                    Text("Última sincronización: ${state.lastSuccessfulSyncText}")
+                    if (state.lastFailedSyncText != null) Text("Último intento fallido: ${state.lastFailedSyncText}")
                 }
                 CacheStatusChip(state.cacheStatus)
             }

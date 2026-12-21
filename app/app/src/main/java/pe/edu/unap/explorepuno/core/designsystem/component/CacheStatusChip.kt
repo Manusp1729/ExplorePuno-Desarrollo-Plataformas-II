@@ -16,10 +16,10 @@ fun CacheStatusChip(
     modifier: Modifier = Modifier,
 ) {
     val label = when (status) {
-        CacheStatus.FRESH -> "Fresh"
-        CacheStatus.STALE -> "Stale"
-        CacheStatus.EXPIRED -> "Expired"
-        CacheStatus.EMPTY -> "Not cached"
+        CacheStatus.FRESH -> "Al día"
+        CacheStatus.STALE -> "Por actualizar"
+        CacheStatus.EXPIRED -> "Vencida"
+        CacheStatus.EMPTY -> "Sin descargar"
     }
     Surface(
         modifier = modifier,

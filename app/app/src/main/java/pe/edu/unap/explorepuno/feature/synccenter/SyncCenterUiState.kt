@@ -5,7 +5,7 @@ import pe.edu.unap.explorepuno.domain.model.CacheStatus
 data class SyncCenterUiState(
     val isOnline: Boolean = true,
     val isSyncing: Boolean = false,
-    val lastSuccessfulSyncText: String = "Never",
+    val lastSuccessfulSyncText: String = "Nunca",
     val lastFailedSyncText: String? = null,
     val cacheStatus: CacheStatus = CacheStatus.EMPTY,
     val cachedCitiesCount: Int = 0,

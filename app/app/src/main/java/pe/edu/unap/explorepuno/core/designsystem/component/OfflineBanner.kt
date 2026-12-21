@@ -29,7 +29,7 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("◉")
-            Text("You're offline — showing downloaded guides")
+            Text("Sin conexión: se muestran los datos descargados")
         }
     }
 }

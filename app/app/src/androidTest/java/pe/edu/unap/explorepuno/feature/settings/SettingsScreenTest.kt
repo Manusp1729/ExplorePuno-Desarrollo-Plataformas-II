@@ -17,18 +17,18 @@ class SettingsScreenTest {
     fun settingsControlsAreDisplayed() {
         composeRule.setContent { SettingsTestContent(SettingsUiState()) }
 
-        composeRule.onNodeWithText("Dark mode").assertIsDisplayed()
-        composeRule.onNodeWithText("Auto sync").assertIsDisplayed()
+        composeRule.onNodeWithText("Modo oscuro").assertIsDisplayed()
+        composeRule.onNodeWithText("Sincronizar al abrir").assertIsDisplayed()
         composeRule.onNodeWithText("24 hours").assertIsDisplayed()
-        composeRule.onNodeWithText("Reset demo data").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Restablecer datos de muestra").performScrollTo().assertIsDisplayed()
     }
 
     @Test
     fun resetConfirmationExplainsWhatIsRetained() {
         composeRule.setContent { SettingsTestContent(SettingsUiState(showResetDialog = true)) }
 
-        composeRule.onNodeWithText("Reset RoamReady demo?").assertIsDisplayed()
-        composeRule.onNodeWithText("Theme and cache preferences will stay.", substring = true)
+        composeRule.onNodeWithText("¿Restablecer los datos de muestra?").assertIsDisplayed()
+        composeRule.onNodeWithText("Se conservan el tema y las preferencias de caché.", substring = true)
             .assertIsDisplayed()
     }
 

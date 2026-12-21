@@ -43,7 +43,7 @@ class ExploreScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("You're offline — showing downloaded guides").assertIsDisplayed()
+        composeRule.onNodeWithText("Sin conexión: se muestran los datos descargados").assertIsDisplayed()
         composeRule.onNodeWithText("Lisbon").assertIsDisplayed()
     }
 
@@ -61,7 +61,7 @@ class ExploreScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Your cached guides may be out of date").assertIsDisplayed()
+        composeRule.onNodeWithText("Los datos guardados pueden estar desactualizados").assertIsDisplayed()
     }
 
     private fun state() = ExploreUiState(

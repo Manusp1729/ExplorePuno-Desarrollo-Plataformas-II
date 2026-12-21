@@ -65,7 +65,7 @@ class SettingsViewModel @Inject constructor(
         updateCacheExpiration(expirationMillis)
     }
 
-    fun clearDownloadedCache() = launchMutation("Downloaded cache cleared") { clearCache() }
+    fun clearDownloadedCache() = launchMutation("Caché descargada borrada") { clearCache() }
 
     fun requestReset() {
         showResetDialog.value = true
@@ -77,7 +77,7 @@ class SettingsViewModel @Inject constructor(
 
     fun confirmReset() {
         showResetDialog.value = false
-        launchMutation("Demo data restored") { resetDemoData() }
+        launchMutation("Datos de muestra restablecidos") { resetDemoData() }
     }
 
     fun dismissError() {
@@ -99,7 +99,7 @@ class SettingsViewModel @Inject constructor(
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (throwable: Throwable) {
-                val message = throwable.message ?: "Unable to update settings"
+                val message = throwable.message ?: "No se pudieron guardar los ajustes"
                 errorMessage.value = message
                 effectChannel.send(SettingsEffect.ShowSnackbar(message))
             } finally {

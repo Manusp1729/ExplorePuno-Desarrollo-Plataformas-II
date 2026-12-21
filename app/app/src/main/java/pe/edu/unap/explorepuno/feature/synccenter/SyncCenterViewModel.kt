@@ -52,7 +52,7 @@ class SyncCenterViewModel @Inject constructor(
                 SyncLogUiModel(
                     id = log.id,
                     operation = log.operation.replace('_', ' ').lowercase().replaceFirstChar(Char::uppercase),
-                    statusText = if (log.isSuccess) "Success" else "Failed",
+                    statusText = if (log.isSuccess) "Correcta" else "Fallida",
                     message = log.message,
                     timeText = timeFormatter.format(log.timestamp),
                 )
@@ -71,9 +71,9 @@ class SyncCenterViewModel @Inject constructor(
         viewModelScope.launch {
             errorMessage.value = null
             syncAll().fold(
-                onSuccess = { effectChannel.send(SyncCenterEffect.ShowSnackbar("Sync completed")) },
+                onSuccess = { effectChannel.send(SyncCenterEffect.ShowSnackbar("Sincronización completa")) },
                 onFailure = { throwable ->
-                    val message = throwable.message ?: "Sync failed"
+                    val message = throwable.message ?: "No se pudo sincronizar"
                     errorMessage.value = message
                     effectChannel.send(SyncCenterEffect.ShowSnackbar(message))
                 },
@@ -94,11 +94,11 @@ class SyncCenterViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 clearCache()
-                effectChannel.send(SyncCenterEffect.ShowSnackbar("Cache cleared; saved places retained"))
+                effectChannel.send(SyncCenterEffect.ShowSnackbar("Caché borrada; tus lugares guardados se conservan"))
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (throwable: Throwable) {
-                val message = throwable.message ?: "Unable to clear cache"
+                val message = throwable.message ?: "No se pudo borrar la caché"
                 errorMessage.value = message
                 effectChannel.send(SyncCenterEffect.ShowSnackbar(message))
             }

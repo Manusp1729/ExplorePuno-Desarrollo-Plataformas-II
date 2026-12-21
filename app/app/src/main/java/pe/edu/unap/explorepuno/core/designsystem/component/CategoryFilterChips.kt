@@ -25,7 +25,7 @@ fun CategoryFilterChips(
             FilterChip(
                 selected = selectedCategory == null,
                 onClick = { onCategorySelected(null) },
-                label = { Text("All") },
+                label = { Text("Todas") },
             )
         }
         items(PlaceCategory.entries.size) { index ->

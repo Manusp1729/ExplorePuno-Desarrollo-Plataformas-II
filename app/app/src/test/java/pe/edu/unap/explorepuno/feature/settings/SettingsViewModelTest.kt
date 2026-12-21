@@ -53,10 +53,10 @@ class SettingsViewModelTest {
 
         viewModel.effects.test {
             viewModel.clearDownloadedCache()
-            assertEquals(SettingsEffect.ShowSnackbar("Downloaded cache cleared"), awaitItem())
+            assertEquals(SettingsEffect.ShowSnackbar("Caché descargada borrada"), awaitItem())
             viewModel.requestReset()
             viewModel.confirmReset()
-            assertEquals(SettingsEffect.ShowSnackbar("Demo data restored"), awaitItem())
+            assertEquals(SettingsEffect.ShowSnackbar("Datos de muestra restablecidos"), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
 

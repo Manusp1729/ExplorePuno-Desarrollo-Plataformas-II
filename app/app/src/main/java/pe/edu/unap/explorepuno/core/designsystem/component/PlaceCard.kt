@@ -75,7 +75,7 @@ fun PlaceCard(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 FilledTonalButton(onClick = onSavedToggle) {
-                    Text(if (isSaved) "Remove" else "Save")
+                    Text(if (isSaved) "Quitar" else "Guardar")
                 }
             }
         }
