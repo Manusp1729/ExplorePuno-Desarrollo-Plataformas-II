@@ -43,9 +43,23 @@ Responsable: Gabriel (I1). Prueba automática: `backend/tests/ca07-control-de-ac
 
 Cada integrante agrega aquí sus filas y sus rutas al arreglo `RUTAS` de la prueba, con el estado que espera cada actor (por ejemplo, un itinerario de turista pedido por turista2 debe dar 404).
 
-| Ruta | Rol exigido | Control de propiedad | Visitante | turista2 | Responsable | Admin |
-|---|---|---|---|---|---|---|
-| | | | | | | |
+| Módulo | Ruta | Rol exigido | Control de propiedad | Visitante | turista2 | Responsable | Admin |
+|---|---|---|---|---|---|---|---|
+| I2 | `GET /lugares`, `GET /lugares/{id}` | Ninguno | Solo lo PUBLICADO | 200 | 200 | 200 | 200 |
+| I2 | `GET /negocios/mios` | RESPONSABLE | Solo sus negocios | 401 | 403 | 200 | 403 |
+| I2 | `POST /negocios/12/solicitudes` | RESPONSABLE | El hostal no es suyo | 401 | 403 | 403 | 403 |
+| I2 | `GET /admin/lugares`, `PATCH /admin/lugares/1` | ADMIN | Auditado | 401 | 403 | 403 | 200 |
+| I2 | `POST /admin/lugares/12/responsables` | ADMIN | Auditado | 401 | 403 | 403 | 201 |
+| I2 | `GET /admin/solicitudes` | ADMIN | — | 401 | 403 | 403 | 200 |
+| I3 | `GET /itinerarios` | Sesión | Solo los propios | 401 | 200 | 200 | 200 |
+| I3 | `GET`, `PATCH`, `DELETE /itinerarios/1` y `POST /itinerarios/1/paradas` | Sesión | El 1 es de turista: a los demás les responde 404 (ni el admin lo ve) | 401 | 404 | 404 | 404 |
+| I4 | `GET /lugares/1/resenas` | Ninguno | Solo las VISIBLE; el correo del autor nunca sale | 200 | 200 | 200 | 200 |
+| I4 | `PATCH`, `DELETE /resenas/1` | Sesión | La 1 es de turista: 403 para todos los demás, también el admin (él solo modera) | 401 | 403 | 403 | 403 |
+| I4 | `GET /favoritos` | Sesión | Solo los propios | 401 | 200 | 200 | 200 |
+| I4 | `GET /recomendaciones` | Ninguno | Con sesión usa los favoritos propios | 200 | 200 | 200 | 200 |
+| I4 | `GET /admin/resenas`, `PATCH /admin/resenas/1` | ADMIN | Ocultar exige motivo; auditado | 401 | 403 | 403 | 200 |
+
+Otros casos negativos de I2, I3 e I4 (lugar oculto, parada repetida, reseña repetida, responsable que califica su propio negocio) están en `catalogo.test.js`, `itinerarios.test.js` y `resenas-favoritos.test.js`.
 
 ## Evidencia
 
@@ -56,3 +70,5 @@ Resultado de `npm test` (pegar la salida con fecha y PC):
 # pass 29
 # fail 0
 ```
+
+Entorno de Claude, 21/12/2026, con I2, I3 e I4 (PostgreSQL 16 local): `npm test` → `tests 56, pass 56, fail 0`. La tabla de CA-07 prueba 29 rutas con 4 actores cada una.

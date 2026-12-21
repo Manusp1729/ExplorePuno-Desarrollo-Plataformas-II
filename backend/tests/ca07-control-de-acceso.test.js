@@ -65,6 +65,21 @@ const RUTAS = [
     esperado: { visitante: 401, turista2: 404, responsable: 404, admin: 404 },
   },
   { metodo: 'delete', ruta: '/itinerarios/1', esperado: { visitante: 401, turista2: 404, responsable: 404, admin: 404 } },
+  // I4 · reseñas, favoritos, recomendaciones y moderación. La reseña 1 es de turista (en Uros):
+  // nadie más la cambia ni la borra, ni siquiera el admin, que solo puede ocultarla.
+  { metodo: 'get', ruta: '/lugares/1/resenas', esperado: { visitante: 200, turista2: 200, responsable: 200, admin: 200 } },
+  {
+    metodo: 'patch', ruta: '/resenas/1', cuerpo: { calificacion: 1 },
+    esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 403 },
+  },
+  { metodo: 'delete', ruta: '/resenas/1', esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 403 } },
+  { metodo: 'get', ruta: '/favoritos', esperado: { visitante: 401, turista2: 200, responsable: 200, admin: 200 } },
+  { metodo: 'get', ruta: '/recomendaciones', esperado: { visitante: 200, turista2: 200, responsable: 200, admin: 200 } },
+  { metodo: 'get', ruta: '/admin/resenas', esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 200 } },
+  {
+    metodo: 'patch', ruta: '/admin/resenas/1', cuerpo: { estado: 'VISIBLE' },
+    esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 200 },
+  },
 ];
 
 const CUENTAS = {

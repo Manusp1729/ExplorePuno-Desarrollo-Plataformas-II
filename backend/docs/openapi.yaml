@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: ExplorePuno API
-  version: 0.3.0
+  version: 0.4.0
   description: |
     API REST de ExplorePuno. Cada integrante escribe aquí sus rutas antes de programarlas (contrato primero).
 
@@ -36,6 +36,12 @@ tags:
     description: Módulo 5 · I3 · itinerarios propios con paradas en orden
   - name: Administración del catálogo
     description: Módulo 8 · I2 · lugares, responsables y solicitudes; solo ADMIN, con auditoría
+  - name: Reseñas
+    description: Módulo 6 · I4 · calificación de 1 a 5 con comentario, una por persona y lugar
+  - name: Favoritos y recomendaciones
+    description: Módulo 7 · I4 · favoritos en el servidor y recomendaciones con reglas a la vista
+  - name: Moderación
+    description: Módulo 8 · I4 · ocultar o mostrar reseñas; solo ADMIN, con auditoría
 
 paths:
   /salud:
@@ -853,6 +859,243 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
 
+  /lugares/{id}/resenas:
+    get:
+      summary: Reseñas visibles de un lugar publicado, la más nueva primero, con el promedio
+      description: Con sesión trae además `miResena`, aunque esté oculta por moderación, para poder editarla.
+      tags: [Reseñas]
+      security: [{}, { bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { $ref: '#/components/parameters/Pagina' }
+        - { name: tamano, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200':
+          description: Página de reseñas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { type: array, items: { $ref: '#/components/schemas/Resena' } }
+                  pagina: { type: integer }
+                  tamano: { type: integer }
+                  total: { type: integer }
+                  promedio: { type: number, nullable: true, example: 4.5 }
+                  totalResenas: { type: integer, example: 2 }
+                  miResena: { allOf: [{ $ref: '#/components/schemas/Resena' }], nullable: true }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    post:
+      summary: Calificar un lugar (una reseña por persona y lugar)
+      tags: [Reseñas]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResenaEntrada' }
+            example: { calificacion: 5, comentario: 'Las chullpas al atardecer valen la pena.' }
+      responses:
+        '201':
+          description: Reseña guardada y promedio actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResenaConPromedio' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: El responsable intenta calificar un negocio que administra
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: Ya calificó este lugar (`RESENA_REPETIDA`); debe editar su reseña
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /resenas/{id}:
+    patch:
+      summary: Editar la reseña propia
+      tags: [Reseñas]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                calificacion: { type: integer, minimum: 1, maximum: 5 }
+                comentario: { type: string, minLength: 5, maxLength: 1000 }
+            example: { calificacion: 4 }
+      responses:
+        '200':
+          description: Reseña editada y promedio actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResenaConPromedio' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    delete:
+      summary: Borrar la reseña propia
+      tags: [Reseñas]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '204': { description: Borrada }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /favoritos:
+    get:
+      summary: Lugares guardados por el usuario (siguen publicados), el último primero
+      tags: [Favoritos y recomendaciones]
+      responses:
+        '200':
+          description: Favoritos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos:
+                    type: array
+                    items:
+                      allOf:
+                        - { $ref: '#/components/schemas/LugarResumen' }
+                        - type: object
+                          properties:
+                            guardadoEn: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /favoritos/{id}:
+    put:
+      summary: Guardar un lugar publicado en favoritos (idempotente)
+      tags: [Favoritos y recomendaciones]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '201':
+          description: Guardado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lugarId: { type: integer }
+                  favorito: { type: boolean }
+        '200': { description: Ya estaba guardado }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    delete:
+      summary: Quitar de favoritos (204 aunque no estuviera)
+      tags: [Favoritos y recomendaciones]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '204': { description: Quitado }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /recomendaciones:
+    get:
+      summary: Recomendaciones con el motivo de cada una y las reglas usadas
+      description: |
+        Reglas, en este orden: misma categoría que un favorito (con sesión), promedio de 4 o más,
+        y el resto del catálogo. La cercanía la aplica la app en el teléfono: la ubicación no viaja al servidor.
+        Nunca se recomienda algo que ya está en favoritos ni un lugar oculto.
+      tags: [Favoritos y recomendaciones]
+      security: [{}, { bearerAuth: [] }]
+      parameters:
+        - { name: tamano, in: query, schema: { type: integer, minimum: 1, maximum: 30, default: 10 } }
+      responses:
+        '200':
+          description: Recomendaciones
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        lugar: { $ref: '#/components/schemas/LugarResumen' }
+                        regla: { type: string, enum: [CATEGORIA_FAVORITA, POPULAR, CATALOGO] }
+                        motivo: { type: string, example: 'Es de Arqueología, como «Sillustani», que guardaste en favoritos' }
+                  reglas:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        regla: { type: string, enum: [CATEGORIA_FAVORITA, POPULAR, CATALOGO, CERCANIA] }
+                        descripcion: { type: string }
+        '400': { $ref: '#/components/responses/Validacion' }
+
+  /admin/resenas:
+    get:
+      summary: Todas las reseñas para moderar (solo ADMIN)
+      tags: [Moderación]
+      parameters:
+        - { name: estado, in: query, schema: { type: string, enum: [VISIBLE, OCULTA] } }
+        - { name: lugarId, in: query, schema: { type: integer } }
+        - { $ref: '#/components/parameters/Pagina' }
+        - { $ref: '#/components/parameters/Tamano' }
+      responses:
+        '200':
+          description: Página de reseñas con su estado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { type: array, items: { $ref: '#/components/schemas/ResenaAdmin' } }
+                  pagina: { type: integer }
+                  tamano: { type: integer }
+                  total: { type: integer }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /admin/resenas/{id}:
+    patch:
+      summary: Ocultar una reseña (con motivo) o volver a mostrarla; queda en auditoría
+      tags: [Moderación]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado: { type: string, enum: [VISIBLE, OCULTA] }
+                motivo: { type: string, minLength: 5, maxLength: 300, description: Obligatorio para OCULTA }
+            example: { estado: OCULTA, motivo: Lenguaje ofensivo }
+      responses:
+        '200':
+          description: Reseña moderada y promedio recalculado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resena: { $ref: '#/components/schemas/ResenaAdmin' }
+                  promedio: { type: number, nullable: true }
+                  totalResenas: { type: integer }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
 security:
   - bearerAuth: []
 
@@ -1039,6 +1282,39 @@ components:
         - type: object
           properties:
             paradas: { type: array, items: { $ref: '#/components/schemas/Parada' } }
+    ResenaEntrada:
+      type: object
+      required: [calificacion, comentario]
+      properties:
+        calificacion: { type: integer, minimum: 1, maximum: 5 }
+        comentario: { type: string, minLength: 5, maxLength: 1000 }
+    Resena:
+      type: object
+      properties:
+        id: { type: integer }
+        lugarId: { type: integer }
+        calificacion: { type: integer, minimum: 1, maximum: 5 }
+        comentario: { type: string }
+        autor: { type: string, description: Solo el nombre; el correo nunca se publica }
+        propia: { type: boolean }
+        editada: { type: boolean }
+        estado: { type: string, enum: [VISIBLE, OCULTA], description: Solo en la reseña propia }
+        motivoModeracion: { type: string, nullable: true, description: Solo en la reseña propia }
+        creadoEn: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }
+    ResenaConPromedio:
+      type: object
+      properties:
+        resena: { $ref: '#/components/schemas/Resena' }
+        promedio: { type: number, nullable: true }
+        totalResenas: { type: integer }
+    ResenaAdmin:
+      allOf:
+        - { $ref: '#/components/schemas/Resena' }
+        - type: object
+          properties:
+            usuarioId: { type: integer }
+            lugarNombre: { type: string }
   responses:
     Validacion:
       description: Datos inválidos; `detalles` dice qué campo falló
