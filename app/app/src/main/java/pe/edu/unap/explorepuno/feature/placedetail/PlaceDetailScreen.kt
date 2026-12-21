@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,11 @@ import pe.edu.unap.explorepuno.domain.model.PlaceImage
 import pe.edu.unap.explorepuno.feature.catalog.DemoLabel
 import pe.edu.unap.explorepuno.feature.catalog.ratingDescription
 import pe.edu.unap.explorepuno.feature.catalog.ratingText
+import pe.edu.unap.explorepuno.feature.favorites.FavoriteToggleViewModel
+import pe.edu.unap.explorepuno.feature.reviews.DeleteReviewDialog
+import pe.edu.unap.explorepuno.feature.reviews.PlaceReviewsViewModel
+import pe.edu.unap.explorepuno.feature.reviews.ReviewFormDialog
+import pe.edu.unap.explorepuno.feature.reviews.ReviewsSection
 import pe.edu.unap.explorepuno.feature.trips.AddToTripDialog
 import pe.edu.unap.explorepuno.feature.trips.AddToTripViewModel
 
@@ -55,23 +61,40 @@ fun PlaceDetailRoute(
     onOpenLogin: () -> Unit,
     viewModel: PlaceDetailViewModel = hiltViewModel(),
     addToTrip: AddToTripViewModel = hiltViewModel(),
+    reviews: PlaceReviewsViewModel = hiltViewModel(),
+    favorites: FavoriteToggleViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isSignedIn by viewModel.isSignedIn.collectAsStateWithLifecycle()
     val tripState by addToTrip.uiState.collectAsStateWithLifecycle()
+    val reviewState by reviews.uiState.collectAsStateWithLifecycle()
+    val favoriteState by favorites.uiState.collectAsStateWithLifecycle()
     UiStateContent(state = uiState, onRetry = viewModel::load, loadingMessage = "Abriendo la ficha…") { place ->
         PlaceDetailContent(
             place = place,
             actions = {
-                // I3: agregar el lugar a un itinerario propio. Sin sesión se invita a entrar.
+                // I3: agregar a un itinerario. I4: favorito. Sin sesión se invita a entrar.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (isSignedIn) {
+                        val isFavorite = place.summary.id in favoriteState.favoriteIds
+                        OutlinedButton(
+                            onClick = { favorites.toggle(place.summary.id) },
+                            enabled = favoriteState.pendingId == null,
+                            modifier = Modifier
+                                .testTag("ficha_favorito")
+                                .semantics { stateDescription = if (isFavorite) "En favoritos" else "No está en favoritos" },
+                        ) {
+                            Text(if (isFavorite) "★ En favoritos" else "☆ Guardar en favoritos")
+                        }
                         Button(onClick = addToTrip::open, modifier = Modifier.testTag("ficha_agregar_itinerario")) {
                             Text("Agregar a itinerario")
                         }
                     } else {
                         OutlinedButton(onClick = onOpenLogin) { Text("Inicia sesión para guardar este lugar") }
                     }
+                }
+                favoriteState.error?.let { error ->
+                    Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
                 tripState.message?.let { message ->
                     Text(
@@ -81,7 +104,28 @@ fun PlaceDetailRoute(
                     )
                 }
             },
+            extra = {
+                ReviewsSection(
+                    state = reviewState,
+                    onRetry = reviews::load,
+                    onLoadMore = reviews::loadMore,
+                    onWrite = reviews::openForm,
+                    onDelete = reviews::askDelete,
+                    onOpenLogin = onOpenLogin,
+                    onClearMessage = reviews::clearMessage,
+                )
+            },
         )
+        reviewState.form?.let { form ->
+            ReviewFormDialog(
+                form = form,
+                onRating = reviews::onRating,
+                onComment = reviews::onComment,
+                onSubmit = reviews::submit,
+                onDismiss = reviews::dismissForm,
+            )
+        }
+        if (reviewState.confirmDelete) DeleteReviewDialog(onConfirm = reviews::delete, onDismiss = reviews::dismissDelete)
         AddToTripDialog(
             state = tripState,
             onPick = { trip -> addToTrip.add(trip, place.summary.id) },

@@ -11,11 +11,11 @@ import pe.edu.unap.explorepuno.feature.auth.RegisterRoute
 import pe.edu.unap.explorepuno.feature.business.MyBusinessesRoute
 import pe.edu.unap.explorepuno.feature.catalog.CatalogRoute
 import pe.edu.unap.explorepuno.feature.citydetail.CityDetailRoute
+import pe.edu.unap.explorepuno.feature.favorites.FavoritesRoute
 import pe.edu.unap.explorepuno.feature.map.MapRoute
 import pe.edu.unap.explorepuno.feature.placedetail.PlaceDetailRoute
 import pe.edu.unap.explorepuno.feature.places.PlacesRoute
 import pe.edu.unap.explorepuno.feature.profile.ProfileRoute
-import pe.edu.unap.explorepuno.feature.saved.SavedRoute
 import pe.edu.unap.explorepuno.feature.settings.SettingsRoute
 import pe.edu.unap.explorepuno.feature.synccenter.SyncCenterRoute
 import pe.edu.unap.explorepuno.feature.trips.TripDetailRoute
@@ -75,11 +75,11 @@ fun RoamReadyNavHost(
         composable(RoamReadyDestination.Map.route) {
             MapRoute(onOpenPlace = { placeId -> navController.navigate(RoamReadyDestination.PlaceDetail.route(placeId)) })
         }
+        // Favoritos y recomendaciones de I4 desde el servidor (CA-05).
         composable(RoamReadyDestination.Saved.route) {
-            SavedRoute(
-                onOpenCity = { cityId ->
-                    navController.navigate(RoamReadyDestination.CityDetail.route(cityId))
-                },
+            FavoritesRoute(
+                onOpenPlace = { placeId -> navController.navigate(RoamReadyDestination.PlaceDetail.route(placeId)) },
+                onOpenLogin = { navController.navigate(RoamReadyDestination.Login.route) },
             )
         }
         // Itinerarios de I3 guardados en el servidor.

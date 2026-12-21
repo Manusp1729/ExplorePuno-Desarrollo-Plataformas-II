@@ -53,3 +53,7 @@ Para cada pantalla, probar los tres casos y marcar el resultado. "Bien" signific
 Fecha, dispositivo y versión de Android de la prueba: ____________________
 
 Guardar una captura por pantalla en `docs/06-pruebas/capturas/ca09/` con el nombre `pantalla-caso.png` (por ejemplo `login-modo-avion.png`).
+
+## Resultado de la prueba manual (21/12/2026, emulador Pixel 7)
+
+Con el modo avión activado, la ficha de un lugar no guardado muestra "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo." con el botón **Reintentar** ([evidencia](evidencias/22-sin-red-error.png)). Al quitar el modo avión y tocar Reintentar, la ficha carga bien ([evidencia](evidencias/23-reintentar-ok.png)). La app no se cerró.

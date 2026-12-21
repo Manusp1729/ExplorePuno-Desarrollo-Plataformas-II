@@ -4,11 +4,10 @@
 const TIPOS_LUGAR = ['ATRACTIVO', 'NEGOCIO'];
 const ESTADOS_LUGAR = ['BORRADOR', 'PUBLICADO', 'OCULTO'];
 
-// [I4] El promedio de reseñas sale de aquí. Mientras no exista la tabla resenas vale null y 0;
-// I4 reemplaza estas dos expresiones por su vista del promedio (sin las reseñas ocultas), por ejemplo:
-//   (SELECT promedio FROM vista_promedio_lugar v WHERE v.lugar_id = l.id)
-const SQL_PROMEDIO = 'NULL::numeric';
-const SQL_TOTAL_RESENAS = '0';
+// Promedio y total de reseñas visibles (I4): salen de la vista de la migración 004.
+// Un lugar sin reseñas tiene promedio null y total 0.
+const SQL_PROMEDIO = '(SELECT v.promedio FROM vista_promedio_lugar v WHERE v.lugar_id = l.id)';
+const SQL_TOTAL_RESENAS = 'COALESCE((SELECT v.total FROM vista_promedio_lugar v WHERE v.lugar_id = l.id), 0)';
 
 // Columnas de lugares con su categoría y su primera imagen. Se usa con "FROM lugares l JOIN categorias c".
 const COLUMNAS_LUGAR = `

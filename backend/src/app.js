@@ -16,6 +16,8 @@ const crearRutaLugares = require('./routes/lugares');
 const { crearRutaNegocios } = require('./routes/negocios');
 const crearRutaAdminCatalogo = require('./routes/admin-catalogo');
 const crearRutaItinerarios = require('./routes/itinerarios');
+const { crearRutaResenasLugar, crearRutaResenas, crearRutaAdminResenas } = require('./routes/resenas');
+const { crearRutaFavoritos, crearRutaRecomendaciones } = require('./routes/favoritos');
 
 const RUTA_OPENAPI = path.join(__dirname, '..', 'docs', 'openapi.yaml');
 
@@ -52,7 +54,12 @@ function crearApp({ db, verificarBd, jwt = env.jwt, bcryptRondas = env.bcryptRon
   api.use('/admin', crearRutaAdminCatalogo(dependencias));
   // I3: itinerarios del usuario con sus paradas.
   api.use('/itinerarios', crearRutaItinerarios(dependencias));
-  // [I4] api.use('/lugares', ...resenas), api.use('/favoritos', ...), api.use('/recomendaciones', ...)
+  // I4: reseñas y su moderación, favoritos y recomendaciones.
+  api.use('/lugares', crearRutaResenasLugar(dependencias));
+  api.use('/resenas', crearRutaResenas(dependencias));
+  api.use('/admin', crearRutaAdminResenas(dependencias));
+  api.use('/favoritos', crearRutaFavoritos(dependencias));
+  api.use('/recomendaciones', crearRutaRecomendaciones(dependencias));
   app.use('/api/v1', api);
 
   app.use(rutaNoEncontrada);

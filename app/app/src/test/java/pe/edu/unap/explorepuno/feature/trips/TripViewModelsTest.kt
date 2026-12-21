@@ -44,6 +44,17 @@ class TripViewModelsTest {
     }
 
     @Test
+    fun `al volver a la agenda tras eliminar ya no aparece el itinerario borrado`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = TripsViewModel(repo, FakeAuthRepository(signedIn), clock)
+        advanceUntilIdle()
+        assertEquals(1, (vm.uiState.value.trips as UiState.Success).data.size)
+        repo.delete(1)
+        vm.refresh()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.trips is UiState.Empty)
+    }
+
+    @Test
     fun `crear valida en el cliente y luego abre el itinerario nuevo`() = runTest(mainDispatcherRule.dispatcher) {
         val vm = TripsViewModel(repo, FakeAuthRepository(signedIn), clock)
         advanceUntilIdle()

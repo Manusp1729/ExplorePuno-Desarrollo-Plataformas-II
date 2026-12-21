@@ -31,23 +31,23 @@ Resultado en el entorno de Claude (21/12/2026): 91 de 92 pruebas pasan. La que f
 
 | Paso | Qué hacer | Qué se debe ver | Resultado |
 |---|---|---|---|
-| 1 | Abrir la pestaña Mapa sin haber dado permiso | Mapa de OpenStreetMap centrado en Puno con los puntos; aviso "Usar mi ubicación" | _anotar_ |
-| 2 | Tocar "Usar mi ubicación" y **denegar** | "Sin permiso de ubicación. El mapa funciona igual, pero sin distancias." | _anotar_ |
-| 3 | Tocar "Dar permiso" y **aceptar** (en el emulador: Extended controls → Location, por ejemplo -15.8402, -70.0219) | Punto "Tu ubicación"; la tarjeta de un lugar dice "A … de tu ubicación" | _anotar_ |
-| 4 | Apagar la ubicación del teléfono y tocar "Actualizar" | "La ubicación del teléfono está apagada…" | _anotar_ |
-| 5 | Tocar un punto y luego "Ver ficha" | Se abre la ficha de ese lugar | _anotar_ |
-| 6 | Tocar "Ver lista" | Lista con distancia, legible con TalkBack | _anotar_ |
+| 1 | Abrir la pestaña Mapa sin haber dado permiso | Mapa de OpenStreetMap centrado en Puno con los puntos; aviso "Usar mi ubicación" | ✅ Cumple. Puntos y aviso visibles; el fondo del mapa salió gris porque el DNS del emulador no resolvía tile.openstreetmap.org (problema del emulador, no de la app) [evidencia](evidencias/03-mapa-sin-permiso.png) |
+| 2 | Tocar "Usar mi ubicación" y **denegar** | "Sin permiso de ubicación. El mapa funciona igual, pero sin distancias." | ✅ Cumple [evidencia](evidencias/05-permiso-denegado.png) |
+| 3 | Tocar "Dar permiso" y **aceptar** (en el emulador: Extended controls → Location, por ejemplo -15.8402, -70.0219) | Punto "Tu ubicación"; la tarjeta de un lugar dice "A … de tu ubicación" | ✅ Cumple. "A 2.6 km de tu ubicación (en línea recta)" [evidencia](evidencias/06-permiso-concedido.png) [evidencia](evidencias/07-punto-seleccionado.png) |
+| 4 | Apagar la ubicación del teléfono y tocar "Actualizar" | "La ubicación del teléfono está apagada…" | ✅ Cumple [evidencia](evidencias/24-ubicacion-apagada.png) |
+| 5 | Tocar un punto y luego "Ver ficha" | Se abre la ficha de ese lugar | ✅ Cumple [evidencia](evidencias/25-ver-ficha-desde-mapa.png) |
+| 6 | Tocar "Ver lista" | Lista con distancia, legible con TalkBack | ✅ Cumple. Lista ordenada por distancia (340 m, 531 m…); TalkBack no se probó [evidencia](evidencias/08-mapa-lista.png) |
 
 ## CA-04 a mano
 
 | Paso | Qué hacer | Qué se debe ver | Resultado |
 |---|---|---|---|
-| 1 | Sin sesión, abrir Itinerarios | Invitación a iniciar sesión | _anotar_ |
-| 2 | Entrar como `turista@explorepuno.pe` y abrir Itinerarios | Agenda con "Fin de semana en Puno (demo)" | _anotar_ |
-| 3 | "Nuevo itinerario", nombre y fecha | Se abre el itinerario vacío | _anotar_ |
-| 4 | En la ficha de dos lugares, "Agregar a itinerario" | "Agregado a «…»"; repetir el mismo lugar da el aviso de repetido | _anotar_ |
-| 5 | En el itinerario, "↓ Bajar" la primera parada, cerrar la app y volver | El orden nuevo se mantiene (está en el servidor) | _anotar_ |
-| 6 | Marcar una parada como visitada, quitar otra, eliminar el itinerario | Contador "x de n visitadas"; renumeración; vuelve a la agenda | _anotar_ |
+| 1 | Sin sesión, abrir Itinerarios | Invitación a iniciar sesión | ✅ Cumple [evidencia](evidencias/09-itinerarios-visitante.png) |
+| 2 | Entrar como `turista@explorepuno.pe` y abrir Itinerarios | Agenda con "Fin de semana en Puno (demo)" | ✅ Cumple [evidencia](evidencias/11-agenda.png) |
+| 3 | "Nuevo itinerario", nombre y fecha | Se abre el itinerario vacío | ✅ Cumple [evidencia](evidencias/27-nuevo-itinerario-creado.png) |
+| 4 | En la ficha de dos lugares, "Agregar a itinerario" | "Agregado a «…»"; repetir el mismo lugar da el aviso de repetido | ✅ Cumple. "Agregado a «Fin de semana en Puno (demo)»" [evidencia](evidencias/17-favorito-y-agregado.png); el aviso de repetido lo cubren las pruebas unitarias |
+| 5 | En el itinerario, "↓ Bajar" la primera parada, cerrar la app y volver | El orden nuevo se mantiene (está en el servidor) | ✅ Cumple. Tras cerrar la app (force-stop) el orden nuevo sigue [evidencia](evidencias/13-itinerario-reordenado.png) [evidencia](evidencias/14-itinerario-tras-reiniciar.png) |
+| 6 | Marcar una parada como visitada, quitar otra, eliminar el itinerario | Contador "x de n visitadas"; renumeración; vuelve a la agenda | ✅ Cumple tras corregir un error: al volver de eliminar, la agenda mostraba el itinerario borrado. Se agregó la recarga al volver a la pantalla (TripsRoute/TripsViewModel.refresh) y su prueba unitaria [evidencia](evidencias/29-agenda-tras-eliminar.png) |
 
 ## Privacidad (RNF-06)
 

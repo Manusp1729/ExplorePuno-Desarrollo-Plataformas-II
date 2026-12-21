@@ -5,6 +5,7 @@ import pe.edu.unap.explorepuno.core.network.AuthInterceptor
 import pe.edu.unap.explorepuno.core.network.CatalogApi
 import pe.edu.unap.explorepuno.core.network.ConnectivityNetworkMonitor
 import pe.edu.unap.explorepuno.core.network.DemoCatalogDataSource
+import pe.edu.unap.explorepuno.core.network.CommunityApi
 import pe.edu.unap.explorepuno.core.network.ExplorePunoApi
 import pe.edu.unap.explorepuno.core.network.ItinerariesApi
 import pe.edu.unap.explorepuno.core.network.NetworkMonitor
@@ -64,6 +65,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideItinerariesApi(retrofit: Retrofit): ItinerariesApi = retrofit.create(ItinerariesApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCommunityApi(retrofit: Retrofit): CommunityApi = retrofit.create(CommunityApi::class.java)
 }
 
 @Module
