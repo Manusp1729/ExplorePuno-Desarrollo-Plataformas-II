@@ -6,6 +6,7 @@ import pe.edu.unap.explorepuno.core.network.CatalogApi
 import pe.edu.unap.explorepuno.core.network.ConnectivityNetworkMonitor
 import pe.edu.unap.explorepuno.core.network.DemoCatalogDataSource
 import pe.edu.unap.explorepuno.core.network.ExplorePunoApi
+import pe.edu.unap.explorepuno.core.network.ItinerariesApi
 import pe.edu.unap.explorepuno.core.network.NetworkMonitor
 import pe.edu.unap.explorepuno.core.network.TravelApiService
 import dagger.Binds
@@ -59,6 +60,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideCatalogApi(retrofit: Retrofit): CatalogApi = retrofit.create(CatalogApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideItinerariesApi(retrofit: Retrofit): ItinerariesApi = retrofit.create(ItinerariesApi::class.java)
 }
 
 @Module

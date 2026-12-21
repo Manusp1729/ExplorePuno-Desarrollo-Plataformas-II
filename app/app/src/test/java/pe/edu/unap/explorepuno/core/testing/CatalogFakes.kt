@@ -70,6 +70,8 @@ class FakeCatalogRepository(
 
     override suspend fun getPlace(id: Int): Result<CatalogPlaceDetail> = failOr { placeDetail(id) }
 
+    override suspend fun allPlaces(): Result<List<CatalogPlace>> = failOr { places }
+
     override suspend fun getMyBusinesses(): Result<List<Business>> = failOr { businesses }
 
     override suspend fun sendChangeRequest(businessId: Int, draft: ChangeRequestDraft): Result<ChangeRequest> {
