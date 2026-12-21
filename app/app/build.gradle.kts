@@ -82,6 +82,8 @@ dependencies {
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)
+    // Mapa con teselas de OpenStreetMap, sin clave ni costo (I3).
+    implementation(libs.osmdroid.android)
     ksp(libs.hilt.compiler)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)

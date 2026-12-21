@@ -12,6 +12,7 @@ import pe.edu.unap.explorepuno.core.network.ApiException
 import pe.edu.unap.explorepuno.domain.model.Business
 import pe.edu.unap.explorepuno.domain.model.CatalogFilter
 import pe.edu.unap.explorepuno.domain.model.CatalogPage
+import pe.edu.unap.explorepuno.domain.model.CatalogPlace
 import pe.edu.unap.explorepuno.domain.model.CatalogPlaceDetail
 import pe.edu.unap.explorepuno.domain.model.ChangeRequest
 import pe.edu.unap.explorepuno.domain.model.ChangeRequestDraft
@@ -45,6 +46,20 @@ class CatalogRepositoryImpl @Inject constructor(
         apiCall { api.getPlace(id).toCatalogDetail() }
     }
 
+    override suspend fun allPlaces(): Result<List<CatalogPlace>> = withContext(ioDispatcher) {
+        apiCall {
+            val places = mutableListOf<CatalogPlace>()
+            var page = 1
+            do {
+                val response = api.getPlaces(page = page, size = MAP_PAGE_SIZE).toDomain()
+                places += response.places
+                page += 1
+                // Tope de seguridad: el catálogo de la región no llega a 1000 lugares.
+            } while (response.page * MAP_PAGE_SIZE < response.total && page <= 10)
+            places.distinctBy { it.id }
+        }
+    }
+
     override suspend fun getMyBusinesses(): Result<List<Business>> = withContext(ioDispatcher) {
         apiCall { api.getMyBusinesses() }.map { response -> response.data.orEmpty().mapNotNull { it.toBusinessOrNull() } }
     }
@@ -54,4 +69,9 @@ class CatalogRepositoryImpl @Inject constructor(
             apiCall { api.sendChangeRequest(businessId, draft.toBody()) }
                 .mapCatching { it.toDomainOrNull() ?: throw ApiException.InvalidResponse() }
         }
+
+    private companion object {
+        /** El máximo que acepta el backend por página. */
+        const val MAP_PAGE_SIZE = 100
+    }
 }

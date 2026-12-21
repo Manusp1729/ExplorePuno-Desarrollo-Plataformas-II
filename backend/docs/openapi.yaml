@@ -32,6 +32,8 @@ tags:
     description: Módulos 2 y 3 · I2 · atractivos y negocios publicados, sin sesión
   - name: Negocios
     description: Módulo 3 · I2 · el responsable ve sus negocios y pide cambios
+  - name: Itinerarios
+    description: Módulo 5 · I3 · itinerarios propios con paradas en orden
   - name: Administración del catálogo
     description: Módulo 8 · I2 · lugares, responsables y solicitudes; solo ADMIN, con auditoría
 
@@ -670,6 +672,187 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /itinerarios:
+    get:
+      summary: Mis itinerarios, ordenados por fecha (vista de agenda)
+      tags: [Itinerarios]
+      responses:
+        '200':
+          description: Itinerarios propios, sin las paradas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos: { type: array, items: { $ref: '#/components/schemas/ItinerarioResumen' } }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    post:
+      summary: Crear un itinerario con nombre y fecha
+      tags: [Itinerarios]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, fecha]
+              properties:
+                nombre: { type: string, minLength: 3, maxLength: 100 }
+                fecha: { type: string, format: date, example: '2027-01-16' }
+                notas: { type: string, nullable: true, maxLength: 500 }
+            example: { nombre: 'Fin de semana en Puno', fecha: '2027-01-16' }
+      responses:
+        '201':
+          description: Itinerario creado, sin paradas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Itinerario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /itinerarios/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      summary: Un itinerario propio con sus paradas en orden
+      description: Un itinerario de otro usuario responde 404 (CA-07).
+      tags: [Itinerarios]
+      responses:
+        '200':
+          description: Itinerario con paradas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Itinerario' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    patch:
+      summary: Cambiar nombre, fecha o notas
+      tags: [Itinerarios]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                nombre: { type: string, minLength: 3, maxLength: 100 }
+                fecha: { type: string, format: date }
+                notas: { type: string, nullable: true, maxLength: 500 }
+      responses:
+        '200':
+          description: Itinerario actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Itinerario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    delete:
+      summary: Eliminar un itinerario propio con sus paradas
+      tags: [Itinerarios]
+      responses:
+        '204': { description: Eliminado }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /itinerarios/{id}/paradas:
+    post:
+      summary: Agregar un lugar publicado al final del itinerario
+      tags: [Itinerarios]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lugarId]
+              properties:
+                lugarId: { type: integer }
+                nota: { type: string, nullable: true, maxLength: 300 }
+            example: { lugarId: 2, nota: 'Salida del puerto a las 7:00' }
+      responses:
+        '201':
+          description: Itinerario con la parada nueva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Itinerario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: El lugar ya está en el itinerario
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /itinerarios/{id}/orden:
+    put:
+      summary: Reordenar las paradas
+      description: Se envían todos los ids de las paradas en el nuevo orden, una vez cada uno.
+      tags: [Itinerarios]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [paradas]
+              properties:
+                paradas: { type: array, items: { type: integer } }
+            example: { paradas: [3, 1, 2] }
+      responses:
+        '200':
+          description: Itinerario con el orden nuevo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Itinerario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /itinerarios/{id}/paradas/{paradaId}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+      - { name: paradaId, in: path, required: true, schema: { type: integer } }
+    patch:
+      summary: Marcar una parada como visitada o cambiar su nota
+      tags: [Itinerarios]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                visitado: { type: boolean }
+                nota: { type: string, nullable: true, maxLength: 300 }
+      responses:
+        '200':
+          description: Itinerario actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Itinerario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    delete:
+      summary: Quitar una parada; las demás se renumeran sin huecos
+      tags: [Itinerarios]
+      responses:
+        '200':
+          description: Itinerario sin la parada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Itinerario' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
 security:
   - bearerAuth: []
 
@@ -831,6 +1014,31 @@ components:
         creadoEn: { type: string, format: date-time }
         revisadoEn: { type: string, format: date-time, nullable: true }
 
+    ItinerarioResumen:
+      type: object
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        fecha: { type: string, format: date }
+        notas: { type: string, nullable: true }
+        totalParadas: { type: integer }
+        creadoEn: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }
+    Parada:
+      type: object
+      properties:
+        id: { type: integer }
+        orden: { type: integer, description: 'Empieza en 1, sin huecos' }
+        nota: { type: string, nullable: true }
+        visitado: { type: boolean }
+        publicado: { type: boolean, description: 'false si el administrador ocultó el lugar después de agregarlo' }
+        lugar: { $ref: '#/components/schemas/LugarResumen' }
+    Itinerario:
+      allOf:
+        - { $ref: '#/components/schemas/ItinerarioResumen' }
+        - type: object
+          properties:
+            paradas: { type: array, items: { $ref: '#/components/schemas/Parada' } }
   responses:
     Validacion:
       description: Datos inválidos; `detalles` dice qué campo falló

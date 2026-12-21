@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,7 +32,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -44,17 +47,61 @@ import pe.edu.unap.explorepuno.domain.model.PlaceImage
 import pe.edu.unap.explorepuno.feature.catalog.DemoLabel
 import pe.edu.unap.explorepuno.feature.catalog.ratingDescription
 import pe.edu.unap.explorepuno.feature.catalog.ratingText
+import pe.edu.unap.explorepuno.feature.trips.AddToTripDialog
+import pe.edu.unap.explorepuno.feature.trips.AddToTripViewModel
 
 @Composable
-fun PlaceDetailRoute(viewModel: PlaceDetailViewModel = hiltViewModel()) {
+fun PlaceDetailRoute(
+    onOpenLogin: () -> Unit,
+    viewModel: PlaceDetailViewModel = hiltViewModel(),
+    addToTrip: AddToTripViewModel = hiltViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isSignedIn by viewModel.isSignedIn.collectAsStateWithLifecycle()
+    val tripState by addToTrip.uiState.collectAsStateWithLifecycle()
     UiStateContent(state = uiState, onRetry = viewModel::load, loadingMessage = "Abriendo la ficha…") { place ->
-        PlaceDetailContent(place)
+        PlaceDetailContent(
+            place = place,
+            actions = {
+                // I3: agregar el lugar a un itinerario propio. Sin sesión se invita a entrar.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (isSignedIn) {
+                        Button(onClick = addToTrip::open, modifier = Modifier.testTag("ficha_agregar_itinerario")) {
+                            Text("Agregar a itinerario")
+                        }
+                    } else {
+                        OutlinedButton(onClick = onOpenLogin) { Text("Inicia sesión para guardar este lugar") }
+                    }
+                }
+                tripState.message?.let { message ->
+                    Text(
+                        message,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+            },
+        )
+        AddToTripDialog(
+            state = tripState,
+            onPick = { trip -> addToTrip.add(trip, place.summary.id) },
+            onDismiss = addToTrip::dismiss,
+        )
     }
 }
 
+/**
+ * Ficha del lugar. [actions] va debajo de la calificación (itinerario, favorito) y [extra] al final
+ * (reseñas): así cada integrante agrega lo suyo sin tocar el resto de la ficha.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PlaceDetailContent(place: CatalogPlaceDetail, modifier: Modifier = Modifier) {
+fun PlaceDetailContent(
+    place: CatalogPlaceDetail,
+    modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
+    extra: @Composable () -> Unit = {},
+) {
     val summary = place.summary
     Column(
         modifier = modifier
@@ -84,6 +131,7 @@ fun PlaceDetailContent(place: CatalogPlaceDetail, modifier: Modifier = Modifier)
                 )
                 if (summary.isDemo) DemoLabel()
             }
+            actions()
             if (place.description.isNotBlank()) Text(place.description)
 
             place.recommendations?.let { Section("Recomendaciones", it) }
@@ -108,6 +156,7 @@ fun PlaceDetailContent(place: CatalogPlaceDetail, modifier: Modifier = Modifier)
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            extra()
         }
     }
 }

@@ -53,6 +53,18 @@ const RUTAS = [
     esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 201 },
   },
   { metodo: 'get', ruta: '/admin/solicitudes', esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 200 } },
+  // I3 · itinerarios. El 1 es de turista: para los demás actores no existe (404, no 403).
+  { metodo: 'get', ruta: '/itinerarios', esperado: { visitante: 401, turista2: 200, responsable: 200, admin: 200 } },
+  { metodo: 'get', ruta: '/itinerarios/1', esperado: { visitante: 401, turista2: 404, responsable: 404, admin: 404 } },
+  {
+    metodo: 'patch', ruta: '/itinerarios/1', cuerpo: { nombre: 'Intruso CA-07' },
+    esperado: { visitante: 401, turista2: 404, responsable: 404, admin: 404 },
+  },
+  {
+    metodo: 'post', ruta: '/itinerarios/1/paradas', cuerpo: { lugarId: 2 },
+    esperado: { visitante: 401, turista2: 404, responsable: 404, admin: 404 },
+  },
+  { metodo: 'delete', ruta: '/itinerarios/1', esperado: { visitante: 401, turista2: 404, responsable: 404, admin: 404 } },
 ];
 
 const CUENTAS = {
@@ -61,7 +73,7 @@ const CUENTAS = {
   admin: 'admin@explorepuno.pe',
 };
 
-pruebaBd('CA-07: cada ruta de I1 e I2 responde 401, 403 o éxito según el actor', async ({ api }) => {
+pruebaBd('CA-07: cada ruta de I1, I2, I3 e I4 responde 401, 403 o éxito según el actor', async ({ api }) => {
   const tokens = { visitante: undefined };
   for (const [actor, correo] of Object.entries(CUENTAS)) tokens[actor] = await api.login(correo);
 
@@ -69,7 +81,7 @@ pruebaBd('CA-07: cada ruta de I1 e I2 responde 401, 403 o éxito según el actor
   // El admin va al final: sus cambios (clave temporal de turista) no afectan a los demás actores.
   for (const actor of ['visitante', 'turista2', 'responsable', 'admin']) {
     for (const { metodo, ruta, cuerpo, esperado } of RUTAS) {
-      const r = metodo === 'get' ? await api.get(ruta, { token: tokens[actor] })
+      const r = metodo === 'get' || metodo === 'delete' ? await api[metodo](ruta, { token: tokens[actor] })
         : await api[metodo](ruta, cuerpo, { token: tokens[actor] });
       if (r.status !== esperado[actor]) {
         fallas.push(`${metodo.toUpperCase()} ${ruta} como ${actor}: esperaba ${esperado[actor]}, llegó ${r.status}`);

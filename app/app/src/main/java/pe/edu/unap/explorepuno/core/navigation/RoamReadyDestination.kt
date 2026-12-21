@@ -30,6 +30,11 @@ sealed class RoamReadyDestination(
     data object PlaceDetail : RoamReadyDestination("lugar/{placeId}", "Ficha del lugar") {
         fun route(placeId: Int) = "lugar/$placeId"
     }
+
+    // Itinerarios (I3).
+    data object TripDetail : RoamReadyDestination("itinerario/{tripId}", "Itinerario") {
+        fun route(tripId: Int) = "itinerario/$tripId"
+    }
 }
 
 data class TopLevelDestination(
@@ -57,6 +62,7 @@ private val allDestinations = topLevelDestinations.map { it.destination } + list
     RoamReadyDestination.CityDetail,
     RoamReadyDestination.Places,
     RoamReadyDestination.PlaceDetail,
+    RoamReadyDestination.TripDetail,
 )
 
 fun titleFor(route: String?): String =
