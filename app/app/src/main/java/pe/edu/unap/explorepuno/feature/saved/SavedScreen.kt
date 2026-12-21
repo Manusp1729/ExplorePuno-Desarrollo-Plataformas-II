@@ -47,10 +47,10 @@ fun SavedScreen(
     Column(modifier = modifier.fillMaxSize()) {
         if (!uiState.isOnline) OfflineBanner()
         when {
-            uiState.isLoading -> LoadingState(message = "Loading saved places…")
+            uiState.isLoading -> LoadingState(message = "Cargando lugares guardados…")
             uiState.groups.isEmpty() -> EmptyState(
-                title = "No saved places yet",
-                message = "Save a place to keep its details available offline.",
+                title = "Todavía no guardaste lugares",
+                message = "Guarda un lugar para tener sus datos sin conexión.",
                 modifier = Modifier.fillMaxSize(),
             )
             else -> LazyColumn(

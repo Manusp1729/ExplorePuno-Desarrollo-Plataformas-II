@@ -39,7 +39,7 @@ class CityDetailScreenTest {
         }
 
         composeRule.onNodeWithText("Lisbon").assertIsDisplayed()
-        composeRule.onNodeWithText("Travel tips").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Consejos de viaje").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Belém Tower").performScrollTo().assertIsDisplayed()
     }
 }

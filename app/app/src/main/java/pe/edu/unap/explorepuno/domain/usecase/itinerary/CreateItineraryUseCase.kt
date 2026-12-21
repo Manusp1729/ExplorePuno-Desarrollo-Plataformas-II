@@ -8,7 +8,7 @@ class CreateItineraryUseCase @Inject constructor(
     private val repository: ItineraryRepository,
 ) {
     suspend operator fun invoke(title: String, cityId: String) {
-        require(title.isNotBlank()) { "Trip title cannot be empty" }
+        require(title.isNotBlank()) { "El título del viaje no puede estar vacío" }
         repository.createItinerary(
             id = "trip-${UUID.randomUUID()}",
             title = title.trim(),

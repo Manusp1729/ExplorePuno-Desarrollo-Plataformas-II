@@ -75,7 +75,7 @@ class ItineraryViewModel @Inject constructor(
                         ItineraryPlaceUiModel(
                             id = item.place.id,
                             name = item.place.name,
-                            categoryText = item.place.category.name.lowercase().replaceFirstChar(Char::uppercase),
+                            categoryText = item.place.category.label,
                             isVisited = item.isVisited,
                         )
                     },
@@ -104,7 +104,7 @@ class ItineraryViewModel @Inject constructor(
     fun create() {
         val cityId = selectedCityId.value
         if (tripTitle.value.isBlank() || cityId == null) {
-            errorMessage.value = "Enter a trip title and choose a city with saved places."
+            errorMessage.value = "Escribe un título y elige una ciudad con lugares guardados."
             return
         }
         mutate {
@@ -137,7 +137,7 @@ class ItineraryViewModel @Inject constructor(
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (throwable: Throwable) {
-                errorMessage.value = throwable.message ?: "Unable to update itinerary."
+                errorMessage.value = throwable.message ?: "No se pudo actualizar el itinerario."
             }
         }
     }

@@ -25,7 +25,7 @@ class SavedScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("No saved places yet").assertIsDisplayed()
+        composeRule.onNodeWithText("Todavía no guardaste lugares").assertIsDisplayed()
     }
 
     @Test

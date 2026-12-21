@@ -33,7 +33,7 @@ fun CategoryFilterChips(
             FilterChip(
                 selected = selectedCategory == category,
                 onClick = { onCategorySelected(category) },
-                label = { Text(category.name.lowercase().replaceFirstChar(Char::uppercase)) },
+                label = { Text(category.label) },
             )
         }
     }

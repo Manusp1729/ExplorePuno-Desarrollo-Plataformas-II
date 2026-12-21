@@ -31,9 +31,9 @@ class ItineraryScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Plan a new trip").assertIsDisplayed()
+        composeRule.onNodeWithText("Planea un viaje nuevo").assertIsDisplayed()
         composeRule.onNodeWithText("Lisbon").assertIsDisplayed()
-        composeRule.onNodeWithText("No trips planned yet").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Todavía no planeaste viajes").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -70,7 +70,7 @@ class ItineraryScreenTest {
         }
 
         composeRule.onNodeWithText("Cape Town weekend").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Cape Town · 1/1 visited").assertIsDisplayed()
+        composeRule.onNodeWithText("Cape Town · 1/1 visitados").assertIsDisplayed()
         composeRule.onNodeWithText("Table Mountain").assertIsDisplayed()
         composeRule.onNodeWithText("Zeitz MOCAA").assertIsDisplayed()
     }

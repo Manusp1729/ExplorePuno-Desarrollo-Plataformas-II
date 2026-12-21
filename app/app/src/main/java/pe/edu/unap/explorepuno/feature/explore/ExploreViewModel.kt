@@ -72,5 +72,5 @@ class ExploreViewModel @Inject constructor(
     }
 
     private fun Throwable.toUserMessage(): String =
-        message?.takeIf { it.isNotBlank() } ?: "Unable to refresh cities. Cached guides are still available."
+        message?.takeIf { it.isNotBlank() } ?: "No se pudieron actualizar las ciudades. Las guías descargadas siguen disponibles."
 }

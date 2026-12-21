@@ -11,11 +11,11 @@ data class Place(
     val isSaved: Boolean,
 )
 
-enum class PlaceCategory {
-    LANDMARK,
-    MUSEUM,
-    FOOD,
-    NATURE,
-    SHOPPING,
-    CULTURE,
+enum class PlaceCategory(val label: String) {
+    LANDMARK("Monumento"),
+    MUSEUM("Museo"),
+    FOOD("Gastronomía"),
+    NATURE("Naturaleza"),
+    SHOPPING("Compras"),
+    CULTURE("Cultura"),
 }

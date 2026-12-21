@@ -93,7 +93,7 @@ class PlacesViewModel @Inject constructor(
             isRefreshing.value = true
             errorMessage.value = null
             refreshPlaces(cityId).onFailure {
-                errorMessage.value = it.message ?: "Unable to refresh places."
+                errorMessage.value = it.message ?: "No se pudieron actualizar los lugares."
             }
             isRefreshing.value = false
         }
@@ -106,7 +106,7 @@ class PlacesViewModel @Inject constructor(
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (throwable: Throwable) {
-                errorMessage.value = throwable.message ?: "Unable to update saved places."
+                errorMessage.value = throwable.message ?: "No se pudieron actualizar tus lugares guardados."
             }
         }
     }

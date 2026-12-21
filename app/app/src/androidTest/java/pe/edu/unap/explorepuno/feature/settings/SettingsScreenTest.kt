@@ -19,7 +19,7 @@ class SettingsScreenTest {
 
         composeRule.onNodeWithText("Modo oscuro").assertIsDisplayed()
         composeRule.onNodeWithText("Sincronizar al abrir").assertIsDisplayed()
-        composeRule.onNodeWithText("24 hours").assertIsDisplayed()
+        composeRule.onNodeWithText("24 horas").assertIsDisplayed()
         composeRule.onNodeWithText("Restablecer datos de muestra").performScrollTo().assertIsDisplayed()
     }
 

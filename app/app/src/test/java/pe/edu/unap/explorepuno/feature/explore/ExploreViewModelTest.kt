@@ -49,7 +49,7 @@ class ExploreViewModelTest {
 
         assertFalse(viewModel.uiState.value.isLoading)
         assertEquals("Lisbon", viewModel.uiState.value.cities.single().name)
-        assertEquals("Just now", viewModel.uiState.value.cities.single().lastUpdatedText)
+        assertEquals("Justo ahora", viewModel.uiState.value.cities.single().lastUpdatedText)
     }
 
     @Test

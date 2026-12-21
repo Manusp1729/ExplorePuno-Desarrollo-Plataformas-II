@@ -50,7 +50,7 @@ fun PlaceCard(
         ) {
             AsyncImage(
                 model = imageUrl,
-                contentDescription = "$name place view",
+                contentDescription = "Foto de $name",
                 modifier = Modifier.fillMaxWidth().height(130.dp),
                 contentScale = ContentScale.Crop,
             )
@@ -69,7 +69,7 @@ fun PlaceCard(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "✓ Available offline",
+                    text = "✓ Disponible sin conexión",
                     modifier = Modifier.weight(1f).padding(top = 12.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,

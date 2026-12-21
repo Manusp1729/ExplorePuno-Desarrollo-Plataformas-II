@@ -53,7 +53,7 @@ class SyncCenterScreenTest {
 
         composeRule.onNodeWithText("¿Borrar la caché descargada?").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "Cached cities and places will be removed. Saved places and itinerary data will stay on this device.",
+            "Se borrarán los lugares guardados en caché. Tus lugares guardados e itinerarios se conservan en este dispositivo.",
         ).assertIsDisplayed()
     }
 

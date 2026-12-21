@@ -26,7 +26,7 @@ class ExploreScreenTest {
         }
 
         composeRule.onNodeWithText("Lisbon").assertIsDisplayed()
-        composeRule.onNodeWithText("✓ Offline ready · Updated Just now").assertIsDisplayed()
+        composeRule.onNodeWithText("✓ Disponible sin conexión · Actualizado: Justo ahora").assertIsDisplayed()
     }
 
     @Test

@@ -28,7 +28,7 @@ class PlacesScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Landmark").assertIsDisplayed()
+        composeRule.onNodeWithText("Monumento").assertIsDisplayed()
         composeRule.onNodeWithText("Belém Tower").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Guardar").performScrollTo().assertIsDisplayed()
     }

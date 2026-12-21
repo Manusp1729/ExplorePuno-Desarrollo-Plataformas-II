@@ -49,7 +49,7 @@ fun CityCard(
         ) {
             AsyncImage(
                 model = imageUrl,
-                contentDescription = "$name city view",
+                contentDescription = "Vista de $name",
                 modifier = Modifier.fillMaxWidth().height(150.dp),
                 contentScale = ContentScale.Crop,
             )
@@ -75,7 +75,7 @@ fun CityCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "✓ Offline ready · Updated $lastUpdatedText",
+                text = "✓ Disponible sin conexión · Actualizado: $lastUpdatedText",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
