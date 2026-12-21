@@ -1,0 +1,192 @@
+package pe.edu.unap.explorepuno.feature.placedetail
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import pe.edu.unap.explorepuno.core.designsystem.component.UiStateContent
+import pe.edu.unap.explorepuno.domain.model.CatalogPlaceDetail
+import pe.edu.unap.explorepuno.domain.model.PlaceImage
+import pe.edu.unap.explorepuno.feature.catalog.DemoLabel
+import pe.edu.unap.explorepuno.feature.catalog.ratingDescription
+import pe.edu.unap.explorepuno.feature.catalog.ratingText
+
+@Composable
+fun PlaceDetailRoute(viewModel: PlaceDetailViewModel = hiltViewModel()) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    UiStateContent(state = uiState, onRetry = viewModel::load, loadingMessage = "Abriendo la ficha…") { place ->
+        PlaceDetailContent(place)
+    }
+}
+
+@Composable
+fun PlaceDetailContent(place: CatalogPlaceDetail, modifier: Modifier = Modifier) {
+    val summary = place.summary
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .testTag("ficha_${summary.id}"),
+    ) {
+        ImageGallery(images = place.images, placeName = summary.name)
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                summary.name,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                listOfNotNull(summary.type.label, summary.category?.name, summary.district).joinToString(" · "),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    ratingText(summary.rating, summary.reviewCount),
+                    modifier = Modifier.semantics {
+                        this.contentDescription = ratingDescription(summary.rating, summary.reviewCount)
+                    },
+                )
+                if (summary.isDemo) DemoLabel()
+            }
+            if (place.description.isNotBlank()) Text(place.description)
+
+            place.recommendations?.let { Section("Recomendaciones", it) }
+
+            HorizontalDivider()
+            InfoRow("Horario", place.schedule)
+            InfoRow("Dirección", place.address)
+            InfoRow("Precio referencial", place.referencePrice)
+            InfoRow("Teléfono", place.phone)
+            InfoRow("Sitio web", place.website)
+            ContactButtons(
+                phone = place.phone,
+                website = place.website,
+                location = summary.latitude?.let { lat -> summary.longitude?.let { lon -> lat to lon } },
+                placeName = summary.name,
+            )
+
+            place.source?.let {
+                Text(
+                    "Fuente: $it",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ImageGallery(images: List<PlaceImage>, placeName: String) {
+    if (images.isEmpty()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .background(MaterialTheme.colorScheme.secondaryContainer),
+        )
+        return
+    }
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(images, key = { it.url }) { image ->
+            Column(modifier = Modifier.width(if (images.size == 1) 340.dp else 280.dp)) {
+                AsyncImage(
+                    model = image.url,
+                    contentDescription = image.description.ifBlank { "Foto de $placeName" },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                    contentScale = ContentScale.Crop,
+                )
+                image.credit?.let {
+                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Section(title: String, body: String) {
+    Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+    Text(body)
+}
+
+@Composable
+private fun InfoRow(label: String, value: String?) {
+    if (value == null) return
+    Column {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value)
+    }
+}
+
+/**
+ * Llamar, abrir la web o ver la ubicación con las apps del teléfono. Si no hay app para eso, no pasa
+ * nada. La ubicación del lugar es pública; la del usuario no se usa aquí (el mapa con GPS es de I3).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ContactButtons(phone: String?, website: String?, location: Pair<Double, Double>?, placeName: String) {
+    if (phone == null && website == null && location == null) return
+    val context = LocalContext.current
+    fun open(uri: String) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: ActivityNotFoundException) {
+            // Sin app de teléfono o navegador (por ejemplo en algunos emuladores).
+        }
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (phone != null) {
+            OutlinedButton(onClick = { open("tel:${phone.filter { it.isDigit() || it == '+' }}") }) { Text("Llamar") }
+        }
+        if (website != null) {
+            OutlinedButton(onClick = { open(website) }) { Text("Sitio web") }
+        }
+        if (location != null) {
+            val (lat, lon) = location
+            OutlinedButton(onClick = { open("geo:$lat,$lon?q=$lat,$lon(${Uri.encode(placeName)})") }) { Text("Ver ubicación") }
+        }
+    }
+}

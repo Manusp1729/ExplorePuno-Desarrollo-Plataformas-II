@@ -12,6 +12,9 @@ const crearRutaSalud = require('./routes/salud');
 const crearRutaAuth = require('./routes/auth');
 const { crearRutaCategorias } = require('./routes/categorias');
 const crearRutaAdminUsuarios = require('./routes/admin-usuarios');
+const crearRutaLugares = require('./routes/lugares');
+const { crearRutaNegocios } = require('./routes/negocios');
+const crearRutaAdminCatalogo = require('./routes/admin-catalogo');
 
 const RUTA_OPENAPI = path.join(__dirname, '..', 'docs', 'openapi.yaml');
 
@@ -42,7 +45,10 @@ function crearApp({ db, verificarBd, jwt = env.jwt, bcryptRondas = env.bcryptRon
   api.use('/auth', crearRutaAuth(dependencias));
   api.use('/categorias', crearRutaCategorias(dependencias));
   api.use('/admin', crearRutaAdminUsuarios(dependencias));
-  // [I2] api.use('/lugares', ...), api.use('/negocios', ...), api.use('/admin', crearRutaAdminCatalogo(dependencias))
+  // I2: catálogo público, negocios del responsable y administración del catálogo.
+  api.use('/lugares', crearRutaLugares(dependencias));
+  api.use('/negocios', crearRutaNegocios(dependencias));
+  api.use('/admin', crearRutaAdminCatalogo(dependencias));
   // [I3] api.use('/itinerarios', ...)
   // [I4] api.use('/lugares', ...resenas), api.use('/favoritos', ...), api.use('/recomendaciones', ...)
   app.use('/api/v1', api);

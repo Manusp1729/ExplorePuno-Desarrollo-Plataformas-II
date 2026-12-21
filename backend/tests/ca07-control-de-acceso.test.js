@@ -35,6 +35,24 @@ const RUTAS = [
     metodo: 'patch', ruta: '/admin/categorias/1', cuerpo: { descripcion: 'Editada en CA-07' },
     esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 200 },
   },
+  // I2 · catálogo. En la base de pruebas el lugar 1 es Uros y el 12 es el hostal demo, que no es del responsable.
+  { metodo: 'get', ruta: '/lugares', esperado: { visitante: 200, turista2: 200, responsable: 200, admin: 200 } },
+  { metodo: 'get', ruta: '/lugares/1', esperado: { visitante: 200, turista2: 200, responsable: 200, admin: 200 } },
+  { metodo: 'get', ruta: '/negocios/mios', esperado: { visitante: 401, turista2: 403, responsable: 200, admin: 403 } },
+  {
+    metodo: 'post', ruta: '/negocios/12/solicitudes', cuerpo: { horario: 'Negocio ajeno' },
+    esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 403 },
+  },
+  { metodo: 'get', ruta: '/admin/lugares', esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 200 } },
+  {
+    metodo: 'patch', ruta: '/admin/lugares/1', cuerpo: { recomendaciones: 'Editada en CA-07' },
+    esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 200 },
+  },
+  {
+    metodo: 'post', ruta: '/admin/lugares/12/responsables', cuerpo: { usuarioId: 4 },
+    esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 201 },
+  },
+  { metodo: 'get', ruta: '/admin/solicitudes', esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 200 } },
 ];
 
 const CUENTAS = {
@@ -43,7 +61,7 @@ const CUENTAS = {
   admin: 'admin@explorepuno.pe',
 };
 
-pruebaBd('CA-07: cada ruta de I1 responde 401, 403 o éxito según el actor', async ({ api }) => {
+pruebaBd('CA-07: cada ruta de I1 e I2 responde 401, 403 o éxito según el actor', async ({ api }) => {
   const tokens = { visitante: undefined };
   for (const [actor, correo] of Object.entries(CUENTAS)) tokens[actor] = await api.login(correo);
 
