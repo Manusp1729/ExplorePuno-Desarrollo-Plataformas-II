@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import pe.edu.unap.explorepuno.core.designsystem.component.PlaceArtwork
 import pe.edu.unap.explorepuno.core.designsystem.component.RoamReadyTextField
 import pe.edu.unap.explorepuno.core.designsystem.component.UiStateContent
 import pe.edu.unap.explorepuno.domain.model.CatalogPlace
@@ -190,16 +191,18 @@ fun CatalogPlaceCard(place: CatalogPlace, onClick: () -> Unit, modifier: Modifie
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(140.dp)
+                .height(170.dp)
                 .background(MaterialTheme.colorScheme.secondaryContainer),
         ) {
             if (place.mainImageUrl != null) {
                 AsyncImage(
                     model = place.mainImageUrl,
                     contentDescription = "Foto de ${place.name}",
-                    modifier = Modifier.fillMaxWidth().height(140.dp),
+                    modifier = Modifier.fillMaxWidth().height(170.dp),
                     contentScale = ContentScale.Crop,
                 )
+            } else {
+                PlaceArtwork(categorySlug = place.category?.slug, modifier = Modifier.fillMaxWidth().height(170.dp))
             }
         }
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

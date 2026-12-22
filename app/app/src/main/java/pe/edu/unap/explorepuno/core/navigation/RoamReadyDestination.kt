@@ -1,5 +1,8 @@
 package pe.edu.unap.explorepuno.core.navigation
 
+import androidx.annotation.DrawableRes
+import pe.edu.unap.explorepuno.R
+
 sealed class RoamReadyDestination(
     val route: String,
     val title: String,
@@ -40,15 +43,15 @@ sealed class RoamReadyDestination(
 
 data class TopLevelDestination(
     val destination: RoamReadyDestination,
-    val iconText: String,
+    @param:DrawableRes val icon: Int,
 )
 
 val topLevelDestinations = listOf(
-    TopLevelDestination(RoamReadyDestination.Explore, "⌂"),
-    TopLevelDestination(RoamReadyDestination.Map, "◎"),
-    TopLevelDestination(RoamReadyDestination.Itinerary, "▤"),
-    TopLevelDestination(RoamReadyDestination.Saved, "★"),
-    TopLevelDestination(RoamReadyDestination.Profile, "☺"),
+    TopLevelDestination(RoamReadyDestination.Explore, R.drawable.ic_nav_explorar),
+    TopLevelDestination(RoamReadyDestination.Map, R.drawable.ic_nav_mapa),
+    TopLevelDestination(RoamReadyDestination.Itinerary, R.drawable.ic_nav_itinerarios),
+    TopLevelDestination(RoamReadyDestination.Saved, R.drawable.ic_nav_favoritos),
+    TopLevelDestination(RoamReadyDestination.Profile, R.drawable.ic_nav_perfil),
 )
 
 /** Pantallas sin barra inferior: el formulario de sesión ocupa toda la pantalla. */

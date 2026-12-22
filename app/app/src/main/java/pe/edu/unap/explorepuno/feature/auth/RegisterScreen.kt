@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import pe.edu.unap.explorepuno.core.designsystem.component.AndeanBand
+import pe.edu.unap.explorepuno.core.designsystem.component.PlaceArtwork
 import pe.edu.unap.explorepuno.domain.model.User
 
 /** P-02 Registro: nombre, correo, contraseña y sus mensajes de validación. */
@@ -68,75 +71,80 @@ fun RegisterScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .imePadding()
-            .padding(horizontal = 24.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .imePadding(),
     ) {
-        Text(
-            text = "Crea tu cuenta para guardar favoritos, armar itinerarios y publicar reseñas.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        FormTextField(
-            value = uiState.name,
-            onValueChange = onNameChange,
-            label = "Nombre",
-            error = uiState.nameError,
-            testTag = "registro_nombre",
-            enabled = !uiState.isLoading,
-        )
-        FormTextField(
-            value = uiState.email,
-            onValueChange = onEmailChange,
-            label = "Correo",
-            error = uiState.emailError,
-            testTag = "registro_correo",
-            keyboardType = KeyboardType.Email,
-            enabled = !uiState.isLoading,
-        )
-        PasswordField(
-            value = uiState.password,
-            onValueChange = onPasswordChange,
-            label = "Contraseña",
-            error = uiState.passwordError,
-            testTag = "registro_clave",
-            imeAction = ImeAction.Next,
-            enabled = !uiState.isLoading,
-        )
-        if (uiState.passwordError == null) {
-            Text(
-                "Mínimo 8 caracteres, con al menos una letra y un número.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        PasswordField(
-            value = uiState.confirmation,
-            onValueChange = onConfirmationChange,
-            label = "Repite la contraseña",
-            error = uiState.confirmationError,
-            testTag = "registro_confirmacion",
-            onImeAction = onSubmit,
-            enabled = !uiState.isLoading,
-        )
-        uiState.error?.let { FormErrorBanner(it) }
-        Button(
-            onClick = onSubmit,
-            enabled = !uiState.isLoading,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("registro_crear"),
+        PlaceArtwork(categorySlug = "naturaleza-y-lago", modifier = Modifier.fillMaxWidth().height(130.dp))
+        AndeanBand()
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (uiState.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-            } else {
-                Text("Crear cuenta")
+            Text(
+                text = "Crea tu cuenta para guardar favoritos, armar itinerarios y publicar reseñas.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FormTextField(
+                value = uiState.name,
+                onValueChange = onNameChange,
+                label = "Nombre",
+                error = uiState.nameError,
+                testTag = "registro_nombre",
+                enabled = !uiState.isLoading,
+            )
+            FormTextField(
+                value = uiState.email,
+                onValueChange = onEmailChange,
+                label = "Correo",
+                error = uiState.emailError,
+                testTag = "registro_correo",
+                keyboardType = KeyboardType.Email,
+                enabled = !uiState.isLoading,
+            )
+            PasswordField(
+                value = uiState.password,
+                onValueChange = onPasswordChange,
+                label = "Contraseña",
+                error = uiState.passwordError,
+                testTag = "registro_clave",
+                imeAction = ImeAction.Next,
+                enabled = !uiState.isLoading,
+            )
+            if (uiState.passwordError == null) {
+                Text(
+                    "Mínimo 8 caracteres, con al menos una letra y un número.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
+            PasswordField(
+                value = uiState.confirmation,
+                onValueChange = onConfirmationChange,
+                label = "Repite la contraseña",
+                error = uiState.confirmationError,
+                testTag = "registro_confirmacion",
+                onImeAction = onSubmit,
+                enabled = !uiState.isLoading,
+            )
+            uiState.error?.let { FormErrorBanner(it) }
+            Button(
+                onClick = onSubmit,
+                enabled = !uiState.isLoading,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("registro_crear"),
+            ) {
+                if (uiState.isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Text("Crear cuenta")
+                }
+            }
+            TextButton(
+                onClick = onOpenLogin,
+                enabled = !uiState.isLoading,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text("Ya tengo cuenta: iniciar sesión") }
         }
-        TextButton(
-            onClick = onOpenLogin,
-            enabled = !uiState.isLoading,
-            modifier = Modifier.heightIn(min = 48.dp),
-        ) { Text("Ya tengo cuenta: iniciar sesión") }
     }
 }

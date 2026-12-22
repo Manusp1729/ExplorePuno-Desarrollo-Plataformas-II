@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import pe.edu.unap.explorepuno.core.designsystem.component.PlaceArtwork
 import pe.edu.unap.explorepuno.core.designsystem.component.UiStateContent
 import pe.edu.unap.explorepuno.domain.model.CatalogPlaceDetail
 import pe.edu.unap.explorepuno.domain.model.PlaceImage
@@ -153,7 +153,7 @@ fun PlaceDetailContent(
             .verticalScroll(rememberScrollState())
             .testTag("ficha_${summary.id}"),
     ) {
-        ImageGallery(images = place.images, placeName = summary.name)
+        ImageGallery(images = place.images, placeName = summary.name, categorySlug = summary.category?.slug)
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 summary.name,
@@ -206,14 +206,9 @@ fun PlaceDetailContent(
 }
 
 @Composable
-private fun ImageGallery(images: List<PlaceImage>, placeName: String) {
+private fun ImageGallery(images: List<PlaceImage>, placeName: String, categorySlug: String?) {
     if (images.isEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .background(MaterialTheme.colorScheme.secondaryContainer),
-        )
+        PlaceArtwork(categorySlug = categorySlug, modifier = Modifier.fillMaxWidth().height(220.dp))
         return
     }
     LazyRow(

@@ -2,7 +2,7 @@ package pe.edu.unap.explorepuno.feature.settings
 
 data class SettingsUiState(
     val darkModeEnabled: Boolean = false,
-    val dynamicColorEnabled: Boolean = true,
+    val dynamicColorEnabled: Boolean = false,
     val autoSyncEnabled: Boolean = true,
     val cacheExpirationMillis: Long = CacheExpirationOption.ONE_DAY.millis,
     val isWorking: Boolean = false,
