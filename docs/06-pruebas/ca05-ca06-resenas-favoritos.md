@@ -45,6 +45,10 @@ Resultado en el entorno de Claude (21/12/2026): 105 de 106 pruebas pasan. La que
 | 7 | En Swagger (`/docs`) como admin: `PATCH /admin/resenas/{id}` con `estado: OCULTA` y un motivo | La reseña desaparece de la ficha y el promedio cambia; su autor ve el motivo (CA-08) | No se hizo a mano; lo cubre resenas-favoritos.test.js (ocultar con motivo, auditoría y promedio) |
 | 8 | Con sesión, abrir Favoritos, entrar a un lugar recomendado, "☆ Guardar en favoritos" y volver atrás | El lugar ya aparece en Mis favoritos, sin reiniciar la app | Pendiente |
 | 9 | Abrir la ficha de Uros y bajar a Reseñas | Bajo "★ 4.5 (2)", cinco barras: 5 ★ con 1, 4 ★ con 1 y el resto en 0 | Pendiente |
+| 10 | En la ficha de Uros, tocar "Peores" y luego "4 ★" | Primero la reseña de 4 estrellas; con el filtro queda solo esa y el promedio sigue en 4.5 | Pendiente |
+| 11 | Mirar las reseñas de Uros | Cada una con la inicial del autor y su fecha; arriba, el promedio grande junto a las barras | Pendiente |
+| 12 | Cerrar sesión con favoritos guardados, activar el modo avión tras entrar con otra cuenta y abrir la ficha de un favorito de la primera | No aparece "★ En favoritos" de la cuenta anterior | Pendiente |
+| 13 | Abrir Favoritos y bajar a Recomendados para ti | Cada tarjeta con su miniatura y la regla como etiqueta, que no responde al toque | Pendiente |
 
 ## Privacidad (RNF-06)
 
