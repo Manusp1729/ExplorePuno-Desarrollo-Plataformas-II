@@ -43,8 +43,11 @@ object Geo {
         String.format(java.util.Locale.forLanguageTag("es-PE"), "%.1f km", meters / 1000)
     }
 
-    /** Centro de la ciudad de Puno: vista inicial del mapa sin ubicación. */
-    val PUNO_CENTER = GeoPoint(-15.8402, -70.0219)
+    /** Más lejos que esto, la persona no está en la región: el mapa se queda en Puno. */
+    const val FAR_FROM_PUNO_METERS = 200_000.0
+
+    /** Plaza Mayor de Puno (OpenStreetMap): vista inicial del mapa sin ubicación. */
+    val PUNO_CENTER = GeoPoint(-15.8406, -70.0279)
 }
 
 fun CatalogPlace.geoPointOrNull(): GeoPoint? {

@@ -74,7 +74,10 @@ fun RoamReadyNavHost(
             PlacesRoute()
         }
         composable(RoamReadyDestination.Map.route) {
-            MapRoute(onOpenPlace = { placeId -> navController.navigate(RoamReadyDestination.PlaceDetail.route(placeId)) })
+            MapRoute(
+                onOpenPlace = { placeId -> navController.navigate(RoamReadyDestination.PlaceDetail.route(placeId)) },
+                onOpenLogin = { navController.navigate(RoamReadyDestination.Login.route) },
+            )
         }
         // Favoritos y recomendaciones de I4 desde el servidor (CA-05).
         composable(RoamReadyDestination.Saved.route) {
