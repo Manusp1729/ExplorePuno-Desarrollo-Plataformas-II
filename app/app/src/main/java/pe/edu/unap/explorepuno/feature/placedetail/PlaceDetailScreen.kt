@@ -53,7 +53,7 @@ import pe.edu.unap.explorepuno.feature.reviews.DeleteReviewDialog
 import pe.edu.unap.explorepuno.feature.reviews.PlaceReviewsViewModel
 import pe.edu.unap.explorepuno.feature.reviews.ReviewFormDialog
 import pe.edu.unap.explorepuno.feature.reviews.ReviewsSection
-import pe.edu.unap.explorepuno.feature.trips.AddToTripDialog
+import pe.edu.unap.explorepuno.feature.trips.AddToTripSheet
 import pe.edu.unap.explorepuno.feature.trips.AddToTripViewModel
 
 @Composable
@@ -126,11 +126,7 @@ fun PlaceDetailRoute(
             )
         }
         if (reviewState.confirmDelete) DeleteReviewDialog(onConfirm = reviews::delete, onDismiss = reviews::dismissDelete)
-        AddToTripDialog(
-            state = tripState,
-            onPick = { trip -> addToTrip.add(trip, place.summary.id) },
-            onDismiss = addToTrip::dismiss,
-        )
+        AddToTripSheet(viewModel = addToTrip, place = place.summary, onOpenLogin = onOpenLogin)
     }
 }
 

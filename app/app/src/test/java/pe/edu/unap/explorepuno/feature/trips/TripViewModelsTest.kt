@@ -35,6 +35,8 @@ class TripViewModelsTest {
 
     private fun detail(id: String = "1") = TripDetailViewModel(SavedStateHandle(mapOf(TripDetailViewModel.TRIP_ID_ARG to id)), repo, clock)
 
+    private fun addToTrip(session: SessionState = signedIn) = AddToTripViewModel(repo, FakeAuthRepository(session), clock)
+
     private val TripDetailViewModel.shown get() = (uiState.value.trip as UiState.Success).data
 
     @Test
@@ -140,7 +142,7 @@ class TripViewModelsTest {
 
     @Test
     fun `agregar desde la ficha avisa si el lugar ya estaba`() = runTest(mainDispatcherRule.dispatcher) {
-        val vm = AddToTripViewModel(repo)
+        val vm = addToTrip()
         vm.open()
         advanceUntilIdle()
         val trip = (vm.uiState.value.trips as UiState.Success).data.first()
@@ -233,5 +235,44 @@ class TripViewModelsTest {
         vm.refresh()
         advanceUntilIdle()
         assertEquals(listOf(10, 20, 30, 999), vm.shown.stops.map { it.place.id })
+    }
+
+    @Test
+    fun `agregar sin sesion invita a entrar y no consulta el servidor`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = addToTrip(SessionState.Guest)
+        vm.open()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.isOpen)
+        assertTrue(vm.uiState.value.needsLogin)
+        assertTrue(vm.uiState.value.trips is UiState.Loading)
+    }
+
+    @Test
+    fun `reintentar vuelve a pedir los itinerarios`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = addToTrip()
+        repo.failNext = ApiException.Network()
+        vm.open()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.trips is UiState.Error)
+        vm.load()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.trips is UiState.Success)
+    }
+
+    @Test
+    fun `desde un lugar se puede crear un itinerario nuevo que ya lo incluye`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = addToTrip()
+        vm.open()
+        advanceUntilIdle()
+        vm.openCreate()
+        vm.createAndAdd(placeId = 999)
+        assertEquals("El nombre debe tener al menos 3 caracteres", vm.uiState.value.form!!.nameError)
+
+        vm.onNameChange("Islas del lago")
+        vm.createAndAdd(placeId = 999)
+        advanceUntilIdle()
+        assertEquals("Agregado a «Islas del lago».", vm.uiState.value.message)
+        assertFalse(vm.uiState.value.isOpen)
+        assertEquals(listOf(999), repo.trips.getValue(2).stops.map { it.place.id })
     }
 }

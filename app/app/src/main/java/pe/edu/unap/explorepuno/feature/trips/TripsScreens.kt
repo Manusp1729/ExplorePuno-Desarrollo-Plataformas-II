@@ -44,18 +44,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import pe.edu.unap.explorepuno.core.designsystem.component.EmptyState
 import pe.edu.unap.explorepuno.core.designsystem.component.InlineError
 import pe.edu.unap.explorepuno.core.designsystem.component.UiStateContent
 import pe.edu.unap.explorepuno.domain.model.Trip
 import pe.edu.unap.explorepuno.domain.model.TripStop
 import pe.edu.unap.explorepuno.feature.auth.FormTextField
-
-private val DATE_FORMAT = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-PE"))
-
-fun LocalDate.toSpanishText(): String = format(DATE_FORMAT).replaceFirstChar { it.uppercase() }
 
 /** Pestaña Itinerarios (I3, boceto P-04): agenda por fecha. */
 @Composable
@@ -325,33 +319,4 @@ fun TripFormDialog(
             dismissButton = { TextButton(onClick = { pickingDate = false }) { Text("Cancelar") } },
         ) { DatePicker(state = state) }
     }
-}
-
-/** Diálogo de la ficha para elegir a qué itinerario agregar el lugar. */
-@Composable
-fun AddToTripDialog(state: AddToTripUiState, onPick: (Trip) -> Unit, onDismiss: () -> Unit) {
-    if (!state.isOpen) return
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Agregar a itinerario") },
-        text = {
-            Column {
-                UiStateContent(state = state.trips, onRetry = {}, loadingMessage = "Cargando…") { trips ->
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        trips.forEach { trip ->
-                            OutlinedButton(
-                                onClick = { onPick(trip) },
-                                enabled = state.sendingTripId == null,
-                                modifier = Modifier.fillMaxWidth().testTag("agregar_a_${trip.id}"),
-                            ) {
-                                Text(if (state.sendingTripId == trip.id) "Agregando…" else "${trip.name} · ${trip.date}")
-                            }
-                        }
-                    }
-                }
-                state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp)) }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cerrar") } },
-    )
 }
