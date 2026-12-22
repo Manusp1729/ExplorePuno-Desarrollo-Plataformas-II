@@ -30,7 +30,7 @@ class PlaceReviewsViewModelTest {
     private val signedIn = SessionState.SignedIn(User(3, "Turista Dos", "turista2@explorepuno.pe", Role.USUARIO, false))
 
     private fun viewModel(session: SessionState = signedIn) =
-        PlaceReviewsViewModel(SavedStateHandle(mapOf(PlaceReviewsViewModel.PLACE_ID_ARG to "7")), repo, FakeAuthRepository(session))
+        PlaceReviewsViewModel(SavedStateHandle(mapOf(PlaceReviewsViewModel.PLACE_ID_ARG to 7)), repo, FakeAuthRepository(session))
 
     private val PlaceReviewsUiState.data: PlaceReviews get() = (reviews as UiState.Success).data
 

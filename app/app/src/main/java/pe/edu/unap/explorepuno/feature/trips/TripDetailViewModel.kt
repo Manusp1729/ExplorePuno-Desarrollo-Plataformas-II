@@ -33,7 +33,7 @@ class TripDetailViewModel @Inject constructor(
     private val trips: TripRepository,
     private val clock: Clock,
 ) : ViewModel() {
-    private val tripId: Int? = savedStateHandle.get<String>(TRIP_ID_ARG)?.toIntOrNull()
+    private val tripId: Int? = savedStateHandle.get<Int>(TRIP_ID_ARG)
 
     private val _uiState = MutableStateFlow(TripDetailUiState())
     val uiState: StateFlow<TripDetailUiState> = _uiState.asStateFlow()
@@ -141,6 +141,7 @@ class TripDetailViewModel @Inject constructor(
     }
 
     companion object {
-        const val TRIP_ID_ARG = "tripId"
+        /** Igual que la propiedad de la ruta `DetalleItinerario(itinerarioId)` en Rutas.kt. */
+        const val TRIP_ID_ARG = "itinerarioId"
     }
 }

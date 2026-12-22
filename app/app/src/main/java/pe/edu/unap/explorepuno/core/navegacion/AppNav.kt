@@ -1,0 +1,178 @@
+package pe.edu.unap.explorepuno.core.navegacion
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import pe.edu.unap.explorepuno.core.designsystem.component.LoadingState
+import pe.edu.unap.explorepuno.domain.model.SessionState
+import pe.edu.unap.explorepuno.domain.model.User
+import pe.edu.unap.explorepuno.feature.admin.AdminRoute
+import pe.edu.unap.explorepuno.feature.auth.LoginRoute
+import pe.edu.unap.explorepuno.feature.auth.RegisterRoute
+import pe.edu.unap.explorepuno.feature.business.MyBusinessesRoute
+import pe.edu.unap.explorepuno.feature.catalog.CatalogRoute
+import pe.edu.unap.explorepuno.feature.favorites.FavoritesRoute
+import pe.edu.unap.explorepuno.feature.map.MapRoute
+import pe.edu.unap.explorepuno.feature.placedetail.PlaceDetailRoute
+import pe.edu.unap.explorepuno.feature.profile.ProfileRoute
+import pe.edu.unap.explorepuno.feature.trips.TripDetailRoute
+import pe.edu.unap.explorepuno.feature.trips.TripsRoute
+
+/**
+ * Navegación de toda la app (patrón del curso: MainActivity → AppNav → NavHost → pantallas).
+ *
+ * - `navController` cambia de pantalla (`navigate`, `popBackStack`).
+ * - `NavHost` muestra la pantalla de la ruta actual; cada `composable<Ruta>` dice qué dibujar.
+ * - Las rutas están en `Rutas.kt`. El ViewModel de cada pantalla lee el ID de su ruta
+ *   (`lugarId`, `itinerarioId`) desde su `SavedStateHandle`.
+ *
+ * Explorar es el inicio: un visitante puede ver el catálogo y el mapa sin cuenta (guía §5).
+ * Si al abrir no hay sesión guardada se muestra Iniciar sesión encima, con "Seguir como visitante".
+ */
+@Composable
+fun AppNav(
+    sesion: SessionState,
+    navController: NavHostController = rememberNavController(),
+) {
+    if (sesion == SessionState.Loading) {
+        LoadingState(modifier = Modifier.fillMaxSize(), message = "Abriendo ExplorePuno…")
+        return
+    }
+
+    // Solo al abrir la app: sin sesión guardada se ofrece entrar (una sola vez, no al girar la pantalla).
+    var loginOfrecido by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!loginOfrecido && sesion is SessionState.Guest) navController.navigate(IniciarSesion)
+        loginOfrecido = true
+    }
+
+    val entradaActual by navController.currentBackStackEntryAsState()
+    val destino = entradaActual?.destination
+    val pestanaActual = pestanaDe(destino)
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            BarraSuperior(
+                titulo = tituloDe(destino),
+                puedeVolver = pestanaActual == null && navController.previousBackStackEntry != null,
+                alVolver = navController::navigateUp,
+            )
+        },
+        bottomBar = {
+            if (!esPantallaDeSesion(destino)) {
+                BarraNavegacion(pestanaActual = pestanaActual, alElegir = navController::irAPestana)
+            }
+        },
+    ) { margenes ->
+        NavHost(
+            navController = navController,
+            startDestination = Explorar,
+            modifier = Modifier.padding(margenes),
+        ) {
+            // ---------- Sesión (I1)
+            composable<IniciarSesion> {
+                LoginRoute(
+                    onSignedIn = navController::terminarIngreso,
+                    onContinueAsGuest = { navController.volverAlInicio(Explorar) },
+                    onOpenRegister = { navController.navigate(Registro) },
+                )
+            }
+            composable<Registro> {
+                RegisterRoute(
+                    onRegistered = navController::terminarIngreso,
+                    onOpenLogin = {
+                        if (!navController.popBackStack(IniciarSesion, inclusive = false)) {
+                            navController.navigate(IniciarSesion)
+                        }
+                    },
+                )
+            }
+
+            // ---------- Catálogo y negocios (I2)
+            composable<Explorar> {
+                CatalogRoute(onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) })
+            }
+            composable<DetalleLugar> {
+                PlaceDetailRoute(onOpenLogin = { navController.navigate(IniciarSesion) })
+            }
+            composable<MisNegocios> { MyBusinessesRoute() }
+
+            // ---------- Mapa e itinerarios (I3)
+            composable<Mapa> {
+                MapRoute(onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) })
+            }
+            composable<Itinerarios> {
+                TripsRoute(
+                    onOpenTrip = { itinerarioId -> navController.navigate(DetalleItinerario(itinerarioId)) },
+                    onOpenLogin = { navController.navigate(IniciarSesion) },
+                )
+            }
+            composable<DetalleItinerario> {
+                TripDetailRoute(
+                    onDeleted = { navController.popBackStack() },
+                    onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) },
+                )
+            }
+
+            // ---------- Favoritos y recomendaciones (I4)
+            composable<Favoritos> {
+                FavoritesRoute(
+                    onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) },
+                    onOpenLogin = { navController.navigate(IniciarSesion) },
+                )
+            }
+
+            // ---------- Perfil (I1) y administración (módulo 8)
+            composable<Perfil> {
+                ProfileRoute(
+                    onOpenLogin = { navController.navigate(IniciarSesion) },
+                    onOpenRegister = { navController.navigate(Registro) },
+                    onOpenMyBusinesses = { navController.navigate(MisNegocios) },
+                    onOpenAdmin = { navController.navigate(Administracion) },
+                    onLoggedOut = { navController.volverAlInicio(IniciarSesion) },
+                )
+            }
+            composable<Administracion> { AdminRoute() }
+        }
+    }
+}
+
+/**
+ * Cambia de pestaña sin apilar pantallas repetidas. Si la pestaña ya está en la pila
+ * (por ejemplo, Perfil debajo de Administración), vuelve a ella en lugar de abrirla otra vez.
+ */
+private fun NavHostController.irAPestana(pestana: Pestana) {
+    if (popBackStack(pestana.ruta, inclusive = false)) return
+    navigate(pestana.ruta) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+/** Deja solo Explorar en la pila y abre [ruta] encima (o Explorar mismo). */
+private fun NavHostController.volverAlInicio(ruta: Any) {
+    navigate(ruta) {
+        popUpTo(graph.findStartDestination().id) { inclusive = ruta == Explorar }
+        launchSingleTop = true
+    }
+}
+
+/** Al entrar: a Explorar, o a Perfil si hay que cambiar una clave temporal. */
+private fun NavHostController.terminarIngreso(usuario: User) {
+    volverAlInicio(if (usuario.mustChangePassword) Perfil else Explorar)
+}

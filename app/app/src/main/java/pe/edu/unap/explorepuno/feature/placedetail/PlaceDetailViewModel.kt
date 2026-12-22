@@ -30,7 +30,7 @@ class PlaceDetailViewModel @Inject constructor(
         .map { it is SessionState.SignedIn }
         .stateIn(viewModelScope, SharingStarted.Eagerly, auth.session.value is SessionState.SignedIn)
 
-    private val placeId: Int? = savedStateHandle.get<String>(PLACE_ID_ARG)?.toIntOrNull()
+    private val placeId: Int? = savedStateHandle.get<Int>(PLACE_ID_ARG)
 
     private val _uiState = MutableStateFlow<UiState<CatalogPlaceDetail>>(UiState.Loading)
     val uiState: StateFlow<UiState<CatalogPlaceDetail>> = _uiState.asStateFlow()
@@ -55,6 +55,7 @@ class PlaceDetailViewModel @Inject constructor(
     }
 
     companion object {
-        const val PLACE_ID_ARG = "placeId"
+        /** Igual que la propiedad de la ruta `DetalleLugar(lugarId)` en Rutas.kt. */
+        const val PLACE_ID_ARG = "lugarId"
     }
 }

@@ -33,7 +33,7 @@ class TripViewModelsTest {
     private val clock = FakeClock(today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() + 3_600_000)
     private val signedIn = SessionState.SignedIn(User(2, "Turista", "turista@explorepuno.pe", Role.USUARIO, false))
 
-    private fun detail(id: String = "1") = TripDetailViewModel(SavedStateHandle(mapOf(TripDetailViewModel.TRIP_ID_ARG to id)), repo, clock)
+    private fun detail(id: Int = 1) = TripDetailViewModel(SavedStateHandle(mapOf(TripDetailViewModel.TRIP_ID_ARG to id)), repo, clock)
 
     @Test
     fun `sin sesion la agenda no consulta el servidor`() = runTest(mainDispatcherRule.dispatcher) {
@@ -123,7 +123,7 @@ class TripViewModelsTest {
 
     @Test
     fun `un itinerario ajeno o inexistente muestra error y eliminar avisa para volver`() = runTest(mainDispatcherRule.dispatcher) {
-        val ajeno = detail("99")
+        val ajeno = detail(99)
         advanceUntilIdle()
         assertEquals("Itinerario no encontrado", (ajeno.uiState.value.trip as UiState.Error).message)
 

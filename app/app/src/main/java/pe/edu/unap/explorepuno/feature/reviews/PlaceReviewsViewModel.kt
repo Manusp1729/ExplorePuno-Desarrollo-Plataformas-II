@@ -57,7 +57,7 @@ class PlaceReviewsViewModel @Inject constructor(
     private val community: CommunityRepository,
     auth: AuthRepository,
 ) : ViewModel() {
-    private val placeId: Int? = savedStateHandle.get<String>(PLACE_ID_ARG)?.toIntOrNull()
+    private val placeId: Int? = savedStateHandle.get<Int>(PLACE_ID_ARG)
 
     private val _uiState = MutableStateFlow(PlaceReviewsUiState())
     val uiState: StateFlow<PlaceReviewsUiState> = _uiState.asStateFlow()
@@ -180,6 +180,7 @@ class PlaceReviewsViewModel @Inject constructor(
     }
 
     companion object {
-        const val PLACE_ID_ARG = "placeId"
+        /** Igual que la propiedad de la ruta `DetalleLugar(lugarId)` en Rutas.kt. */
+        const val PLACE_ID_ARG = "lugarId"
     }
 }
