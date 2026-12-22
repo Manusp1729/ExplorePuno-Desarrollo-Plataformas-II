@@ -1,6 +1,6 @@
 # Verificación final después de integrar los PR #10, #12 y #13
 
-Fecha: 22/12/2026. La hizo Manuel (I2) con ayuda de un asistente de IA (Claude Code), sobre la rama `cierre/requisitos` (main + fotos, color dinámico y estas pruebas).
+Fecha: 22/12/2026. La hizo Manuel (I2), sobre la rama `cierre/requisitos` (main + fotos, color dinámico y estas pruebas).
 
 Esta verificación no reemplaza las evidencias por criterio de cada módulo, que siguen en esta carpeta. Repite los flujos completos con el código ya reorganizado y el diseño del PR #12 integrado. Así se comprueba que la reorganización no rompió nada.
 
