@@ -35,9 +35,8 @@ import androidx.compose.ui.unit.dp
 import pe.edu.unap.explorepuno.core.ui.UiState
 import pe.edu.unap.explorepuno.domain.model.PlaceReviews
 import pe.edu.unap.explorepuno.domain.model.Review
-import pe.edu.unap.explorepuno.feature.catalogo.ratingDescription
-import pe.edu.unap.explorepuno.feature.catalogo.ratingText
-
+import pe.edu.unap.explorepuno.core.designsystem.component.ratingDescription
+import pe.edu.unap.explorepuno.core.designsystem.component.ratingText
 fun stars(rating: Int): String = "★".repeat(rating) + "☆".repeat(5 - rating)
 
 /** Sección de reseñas al final de la ficha (I4, boceto P-02). Va dentro del scroll de la ficha. */

@@ -45,9 +45,9 @@ import coil.compose.AsyncImage
 import pe.edu.unap.explorepuno.core.designsystem.component.UiStateContent
 import pe.edu.unap.explorepuno.domain.model.CatalogPlaceDetail
 import pe.edu.unap.explorepuno.domain.model.PlaceImage
-import pe.edu.unap.explorepuno.feature.catalogo.DemoLabel
-import pe.edu.unap.explorepuno.feature.catalogo.ratingDescription
-import pe.edu.unap.explorepuno.feature.catalogo.ratingText
+import pe.edu.unap.explorepuno.core.designsystem.component.DemoLabel
+import pe.edu.unap.explorepuno.core.designsystem.component.ratingDescription
+import pe.edu.unap.explorepuno.core.designsystem.component.ratingText
 import pe.edu.unap.explorepuno.feature.favoritos.FavoriteToggleViewModel
 import pe.edu.unap.explorepuno.feature.resenas.DeleteReviewDialog
 import pe.edu.unap.explorepuno.feature.resenas.PlaceReviewsViewModel

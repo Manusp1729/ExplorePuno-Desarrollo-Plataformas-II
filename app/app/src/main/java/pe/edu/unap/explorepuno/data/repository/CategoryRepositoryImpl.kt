@@ -3,9 +3,9 @@ package pe.edu.unap.explorepuno.data.repository
 import androidx.room.withTransaction
 import pe.edu.unap.explorepuno.core.common.dispatcher.IoDispatcher
 import pe.edu.unap.explorepuno.core.common.time.Clock
-import pe.edu.unap.explorepuno.core.database.ExplorePunoDatabase
-import pe.edu.unap.explorepuno.core.database.dao.CategoryDao
-import pe.edu.unap.explorepuno.core.network.ExplorePunoApi
+import pe.edu.unap.explorepuno.data.local.ExplorePunoDatabase
+import pe.edu.unap.explorepuno.data.local.dao.CategoryDao
+import pe.edu.unap.explorepuno.data.remote.api.CategoryApi
 import pe.edu.unap.explorepuno.core.network.apiCall
 import pe.edu.unap.explorepuno.data.mapper.toDomain
 import pe.edu.unap.explorepuno.data.mapper.toEntityOrNull
@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
  * caché. Sin red, la pantalla sigue mostrando lo último que llegó y refresh() devuelve el error.
  */
 class CategoryRepositoryImpl @Inject constructor(
-    private val api: ExplorePunoApi,
+    private val api: CategoryApi,
     private val database: ExplorePunoDatabase,
     private val categoryDao: CategoryDao,
     private val clock: Clock,

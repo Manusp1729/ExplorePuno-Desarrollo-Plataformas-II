@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import pe.edu.unap.explorepuno.core.common.dispatcher.IoDispatcher
 import pe.edu.unap.explorepuno.core.network.ApiException
-import pe.edu.unap.explorepuno.core.network.CommunityApi
-import pe.edu.unap.explorepuno.core.network.ReviewBody
-import pe.edu.unap.explorepuno.core.network.ReviewDto
-import pe.edu.unap.explorepuno.core.network.ReviewResultDto
+import pe.edu.unap.explorepuno.data.remote.api.CommunityApi
+import pe.edu.unap.explorepuno.data.remote.dto.ReviewBody
+import pe.edu.unap.explorepuno.data.remote.dto.ReviewDto
+import pe.edu.unap.explorepuno.data.remote.dto.ReviewResultDto
 import pe.edu.unap.explorepuno.core.network.apiCall
 import pe.edu.unap.explorepuno.data.mapper.toCatalogPlaceOrNull
 import pe.edu.unap.explorepuno.domain.model.CatalogPlace

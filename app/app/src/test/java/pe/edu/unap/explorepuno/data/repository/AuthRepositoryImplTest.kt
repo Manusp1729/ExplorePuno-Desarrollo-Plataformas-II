@@ -2,7 +2,7 @@ package pe.edu.unap.explorepuno.data.repository
 
 import pe.edu.unap.explorepuno.core.network.ApiException
 import pe.edu.unap.explorepuno.core.network.AuthInterceptor
-import pe.edu.unap.explorepuno.core.network.ExplorePunoApi
+import pe.edu.unap.explorepuno.data.remote.api.AuthApi
 import pe.edu.unap.explorepuno.core.session.SessionManager
 import pe.edu.unap.explorepuno.core.testing.InMemorySessionStorage
 import pe.edu.unap.explorepuno.domain.model.Role
@@ -42,7 +42,7 @@ class AuthRepositoryImplTest {
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(ExplorePunoApi::class.java)
+            .create(AuthApi::class.java)
         sessionManager.restore()
         repository = AuthRepositoryImpl(api, sessionManager, Dispatchers.IO)
     }

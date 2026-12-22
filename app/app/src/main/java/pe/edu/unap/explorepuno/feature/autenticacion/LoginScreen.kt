@@ -1,5 +1,9 @@
 package pe.edu.unap.explorepuno.feature.autenticacion
 
+import androidx.compose.runtime.getValue
+import pe.edu.unap.explorepuno.core.designsystem.component.FormErrorBanner
+import pe.edu.unap.explorepuno.core.designsystem.component.FormTextField
+import pe.edu.unap.explorepuno.core.designsystem.component.PasswordField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,18 +18,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -34,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pe.edu.unap.explorepuno.domain.model.User
-
 /** P-01 Login: correo, contraseña, ingresar, seguir como visitante e ir a registro. */
 @Composable
 fun LoginRoute(
@@ -132,21 +130,5 @@ fun LoginScreen(
             enabled = !uiState.isLoading,
             modifier = Modifier.heightIn(min = 48.dp).testTag("login_ir_registro"),
         ) { Text("¿No tienes cuenta? Crear una cuenta") }
-    }
-}
-
-/** Mensaje de error del formulario; el lector de pantalla lo anuncia al aparecer. */
-@Composable
-fun FormErrorBanner(message: String, modifier: Modifier = Modifier) {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("form_error")
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        Text(message, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
     }
 }

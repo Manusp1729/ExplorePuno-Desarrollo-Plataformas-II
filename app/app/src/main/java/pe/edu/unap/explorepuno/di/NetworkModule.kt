@@ -2,11 +2,12 @@ package pe.edu.unap.explorepuno.di
 
 import pe.edu.unap.explorepuno.BuildConfig
 import pe.edu.unap.explorepuno.core.network.AuthInterceptor
-import pe.edu.unap.explorepuno.core.network.CatalogApi
-import pe.edu.unap.explorepuno.core.network.AdminApi
-import pe.edu.unap.explorepuno.core.network.CommunityApi
-import pe.edu.unap.explorepuno.core.network.ExplorePunoApi
-import pe.edu.unap.explorepuno.core.network.ItinerariesApi
+import pe.edu.unap.explorepuno.data.remote.api.CatalogApi
+import pe.edu.unap.explorepuno.data.remote.api.AdminApi
+import pe.edu.unap.explorepuno.data.remote.api.CommunityApi
+import pe.edu.unap.explorepuno.data.remote.api.AuthApi
+import pe.edu.unap.explorepuno.data.remote.api.CategoryApi
+import pe.edu.unap.explorepuno.data.remote.api.ItinerariesApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -52,7 +53,11 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideExplorePunoApi(retrofit: Retrofit): ExplorePunoApi = retrofit.create(ExplorePunoApi::class.java)
+    fun provideAuthApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCategoryApi(retrofit: Retrofit): CategoryApi = retrofit.create(CategoryApi::class.java)
 
     @Provides
     @Singleton

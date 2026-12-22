@@ -40,9 +40,9 @@ import pe.edu.unap.explorepuno.core.designsystem.component.LoadingState
 import pe.edu.unap.explorepuno.domain.model.Role
 import pe.edu.unap.explorepuno.domain.model.SessionState
 import pe.edu.unap.explorepuno.domain.model.User
-import pe.edu.unap.explorepuno.feature.autenticacion.FormErrorBanner
-import pe.edu.unap.explorepuno.feature.autenticacion.FormTextField
-import pe.edu.unap.explorepuno.feature.autenticacion.PasswordField
+import pe.edu.unap.explorepuno.core.designsystem.component.FormErrorBanner
+import pe.edu.unap.explorepuno.core.designsystem.component.FormTextField
+import pe.edu.unap.explorepuno.core.designsystem.component.PasswordField
 import kotlinx.coroutines.delay
 
 @Composable

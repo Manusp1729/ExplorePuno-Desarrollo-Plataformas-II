@@ -2,14 +2,14 @@ package pe.edu.unap.explorepuno.data.repository
 
 import pe.edu.unap.explorepuno.core.common.dispatcher.IoDispatcher
 import pe.edu.unap.explorepuno.core.network.ApiException
-import pe.edu.unap.explorepuno.core.network.ExplorePunoApi
+import pe.edu.unap.explorepuno.data.remote.api.AuthApi
 import pe.edu.unap.explorepuno.core.network.apiCall
 import pe.edu.unap.explorepuno.core.session.SessionManager
-import pe.edu.unap.explorepuno.data.auth.remote.ChangePasswordRequest
-import pe.edu.unap.explorepuno.data.auth.remote.LoginRequest
-import pe.edu.unap.explorepuno.data.auth.remote.RegisterRequest
-import pe.edu.unap.explorepuno.data.auth.remote.SessionDto
-import pe.edu.unap.explorepuno.data.auth.remote.UpdateProfileRequest
+import pe.edu.unap.explorepuno.data.remote.dto.ChangePasswordRequest
+import pe.edu.unap.explorepuno.data.remote.dto.LoginRequest
+import pe.edu.unap.explorepuno.data.remote.dto.RegisterRequest
+import pe.edu.unap.explorepuno.data.remote.dto.SessionDto
+import pe.edu.unap.explorepuno.data.remote.dto.UpdateProfileRequest
 import pe.edu.unap.explorepuno.data.mapper.toDomain
 import pe.edu.unap.explorepuno.domain.model.SessionState
 import pe.edu.unap.explorepuno.domain.model.User
@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
 class AuthRepositoryImpl @Inject constructor(
-    private val api: ExplorePunoApi,
+    private val api: AuthApi,
     private val sessionManager: SessionManager,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : AuthRepository {

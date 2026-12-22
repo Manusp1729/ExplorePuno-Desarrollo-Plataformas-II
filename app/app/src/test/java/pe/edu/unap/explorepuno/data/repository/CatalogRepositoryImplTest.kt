@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import pe.edu.unap.explorepuno.core.network.ApiException
-import pe.edu.unap.explorepuno.core.network.CatalogApi
+import pe.edu.unap.explorepuno.data.remote.api.CatalogApi
 import pe.edu.unap.explorepuno.domain.model.CatalogFilter
 import pe.edu.unap.explorepuno.domain.model.ChangeRequestDraft
 import pe.edu.unap.explorepuno.domain.model.ChangeRequestStatus

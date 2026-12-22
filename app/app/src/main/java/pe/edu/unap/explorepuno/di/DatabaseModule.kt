@@ -2,7 +2,7 @@ package pe.edu.unap.explorepuno.di
 
 import android.content.Context
 import androidx.room.Room
-import pe.edu.unap.explorepuno.core.database.ExplorePunoDatabase
+import pe.edu.unap.explorepuno.data.local.ExplorePunoDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

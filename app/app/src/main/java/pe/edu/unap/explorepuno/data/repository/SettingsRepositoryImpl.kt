@@ -2,7 +2,7 @@ package pe.edu.unap.explorepuno.data.repository
 
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
-import pe.edu.unap.explorepuno.core.datastore.PreferencesDataSource
+import pe.edu.unap.explorepuno.data.local.PreferencesDataSource
 import pe.edu.unap.explorepuno.domain.model.AppSettings
 import pe.edu.unap.explorepuno.domain.repository.SettingsRepository
 

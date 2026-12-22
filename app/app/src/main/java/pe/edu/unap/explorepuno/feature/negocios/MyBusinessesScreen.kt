@@ -40,8 +40,7 @@ import pe.edu.unap.explorepuno.core.designsystem.component.UiStateContent
 import pe.edu.unap.explorepuno.domain.model.Business
 import pe.edu.unap.explorepuno.domain.model.ChangeRequest
 import pe.edu.unap.explorepuno.domain.model.ChangeRequestStatus
-import pe.edu.unap.explorepuno.feature.autenticacion.FormTextField
-
+import pe.edu.unap.explorepuno.core.designsystem.component.FormTextField
 /** Mis negocios (I2, RF-13, boceto P-06). Solo se muestra al RESPONSABLE. */
 @Composable
 fun MyBusinessesRoute(viewModel: MyBusinessesViewModel = hiltViewModel()) {
