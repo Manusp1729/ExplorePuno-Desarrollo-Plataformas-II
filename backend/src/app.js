@@ -17,7 +17,8 @@ const { crearRutaNegocios } = require('./routes/negocios');
 const crearRutaAdminCatalogo = require('./routes/admin-catalogo');
 const crearRutaItinerarios = require('./routes/itinerarios');
 const { crearRutaResenasLugar, crearRutaResenas, crearRutaAdminResenas } = require('./routes/resenas');
-const { crearRutaFavoritos, crearRutaRecomendaciones } = require('./routes/favoritos');
+const { crearRutaFavoritos } = require('./routes/favoritos');
+const { crearRutaRecomendaciones } = require('./routes/recomendaciones');
 
 const RUTA_OPENAPI = path.join(__dirname, '..', 'docs', 'openapi.yaml');
 
