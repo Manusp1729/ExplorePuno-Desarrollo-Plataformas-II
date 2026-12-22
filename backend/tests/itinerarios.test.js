@@ -80,6 +80,51 @@ pruebaBd('RF-07: validar, editar, marcar visitado, quitar paradas sin huecos y e
   assert.equal((await api.get(`/itinerarios/${id}`, { token })).status, 404);
 });
 
+pruebaBd('RF-07: las notas del itinerario y de cada parada se editan, se limitan y se borran', async ({ api, pool }) => {
+  const token = await api.login('turista@explorepuno.pe');
+  const creado = await api.post('/itinerarios', { nombre: 'Con notas', fecha: '2027-03-10', notas: '  Llevar abrigo ' }, { token });
+  assert.equal(creado.cuerpo.notas, 'Llevar abrigo');
+  const id = creado.cuerpo.id;
+  const con = await api.post(`/itinerarios/${id}/paradas`, { lugarId: await idPorSlug(pool, 'isla-taquile') }, { token });
+  const parada = con.cuerpo.paradas[0].id;
+
+  const nota = await api.patch(`/itinerarios/${id}/paradas/${parada}`, { nota: 'Lancha a las 7:00' }, { token });
+  assert.equal(nota.cuerpo.paradas[0].nota, 'Lancha a las 7:00');
+  assert.equal(nota.cuerpo.paradas[0].visitado, false, 'cambiar la nota no toca lo demás');
+  assert.equal((await api.patch(`/itinerarios/${id}/paradas/${parada}`, { nota: 'x'.repeat(301) }, { token })).status, 400);
+  assert.equal((await api.patch(`/itinerarios/${id}`, { notas: 'x'.repeat(501) }, { token })).status, 400);
+
+  // Un texto vacío borra la nota.
+  assert.equal((await api.patch(`/itinerarios/${id}/paradas/${parada}`, { nota: '' }, { token })).cuerpo.paradas[0].nota, null);
+  const sinNotas = await api.patch(`/itinerarios/${id}`, { notas: '  ' }, { token });
+  assert.equal(sinNotas.cuerpo.notas, null);
+  assert.equal(sinNotas.cuerpo.nombre, 'Con notas');
+});
+
+pruebaBd('Agenda: cada itinerario trae su avance y la foto de la primera parada que tenga una', async ({ api, pool }) => {
+  const token = await api.login('turista@explorepuno.pe');
+  const { cuerpo } = await api.post('/itinerarios', { nombre: 'Con portada', fecha: '2027-03-11' }, { token });
+  assert.equal(cuerpo.portada, null);
+  assert.equal(cuerpo.totalVisitadas, 0);
+
+  const sinFoto = await idPorSlug(pool, 'demo-hostal-lago-azul');
+  const conFoto = await idPorSlug(pool, 'isla-amantani');
+  await pool.query('DELETE FROM imagenes_lugar WHERE lugar_id = ANY($1)', [[sinFoto, conFoto]]);
+  await pool.query(
+    "INSERT INTO imagenes_lugar (lugar_id, url, descripcion) VALUES ($1, 'https://example.com/amantani.jpg', 'Isla Amantaní')",
+    [conFoto],
+  );
+  await api.post(`/itinerarios/${cuerpo.id}/paradas`, { lugarId: sinFoto }, { token });
+  const dos = await api.post(`/itinerarios/${cuerpo.id}/paradas`, { lugarId: conFoto }, { token });
+  await api.patch(`/itinerarios/${cuerpo.id}/paradas/${dos.cuerpo.paradas[0].id}`, { visitado: true }, { token });
+
+  const lista = await api.get('/itinerarios', { token });
+  const enLista = lista.cuerpo.datos.find((i) => i.id === cuerpo.id);
+  assert.equal(enLista.portada, 'https://example.com/amantani.jpg');
+  assert.equal(enLista.totalVisitadas, 1);
+  assert.equal(enLista.totalParadas, 2);
+});
+
 pruebaBd('Agenda: la lista sale ordenada por fecha y solo con los itinerarios propios', async ({ api }) => {
   const token = await api.login('turista2@explorepuno.pe');
   await api.post('/itinerarios', { nombre: 'Antes', fecha: '2027-01-05' }, { token });
