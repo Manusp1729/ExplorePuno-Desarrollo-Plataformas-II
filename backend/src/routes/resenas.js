@@ -31,7 +31,16 @@ const esquemaCambio = z
 const esquemaListado = z.object({
   pagina: paginacion.pagina,
   tamano: z.coerce.number().int().min(1).max(50, 'Como máximo 50 por página').default(10),
+  orden: z.enum(['recientes', 'mejores', 'peores'], { error: 'El orden debe ser recientes, mejores o peores' }).default('recientes'),
+  calificacion: calificacion.optional(),
 });
+
+// El texto del ORDER BY sale siempre de esta lista, nunca de la solicitud.
+const ORDEN_SQL = {
+  recientes: 'r.creado_en DESC, r.id DESC',
+  mejores: 'r.calificacion DESC, r.creado_en DESC, r.id DESC',
+  peores: 'r.calificacion ASC, r.creado_en DESC, r.id DESC',
+};
 
 const ESTADOS_RESENA = ['VISIBLE', 'OCULTA'];
 
@@ -111,6 +120,7 @@ function crearRutaResenasLugar({ db, sesion }) {
   const router = express.Router();
 
   // GET /lugares/{id}/resenas: las visibles, la más nueva primero, con el promedio.
+  // Se puede cambiar el orden y pedir solo una calificación; el promedio y el desglose siguen siendo de todas.
   // Con sesión trae además la reseña propia aunque esté oculta, para poder editarla.
   router.get(
     '/:id/resenas',
@@ -119,16 +129,16 @@ function crearRutaResenasLugar({ db, sesion }) {
     validar(esquemaListado, 'query'),
     ruta(async (req, res) => {
       const lugarId = req.params.id;
-      const { pagina, tamano } = req.consulta;
+      const { pagina, tamano, orden, calificacion: soloCalificacion } = req.consulta;
       const lugar = await db.query("SELECT 1 FROM lugares WHERE id = $1 AND estado = 'PUBLICADO'", [lugarId]);
       if (!lugar.rows[0]) throw errores.noEncontrado('Lugar no encontrado');
 
       const usuarioId = req.usuario?.id ?? null;
       const { rows } = await db.query(
         `SELECT ${COLUMNAS_RESENA} ${DESDE_RESENA}
-          WHERE r.lugar_id = $1 AND r.estado = 'VISIBLE'
-          ORDER BY r.creado_en DESC, r.id DESC LIMIT $2 OFFSET $3`,
-        [lugarId, tamano, (pagina - 1) * tamano],
+          WHERE r.lugar_id = $1 AND r.estado = 'VISIBLE' AND ($4::int IS NULL OR r.calificacion = $4)
+          ORDER BY ${ORDEN_SQL[orden]} LIMIT $2 OFFSET $3`,
+        [lugarId, tamano, (pagina - 1) * tamano, soloCalificacion ?? null],
       );
       let miResena = null;
       if (usuarioId) {
@@ -139,13 +149,14 @@ function crearRutaResenasLugar({ db, sesion }) {
         if (propia.rows[0]) miResena = resenaPublica(propia.rows[0], usuarioId);
       }
       const resumen = await promedioDe(db, lugarId);
+      const distribucion = await distribucionDe(db, lugarId);
       res.json({
         datos: rows.map((f) => resenaPublica(f, usuarioId)),
         pagina,
         tamano,
-        total: resumen.totalResenas,
+        total: soloCalificacion ? distribucion[soloCalificacion] : resumen.totalResenas,
         ...resumen,
-        distribucion: await distribucionDe(db, lugarId),
+        distribucion,
         miResena,
       });
     }),

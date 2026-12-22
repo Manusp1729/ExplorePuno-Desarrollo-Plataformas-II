@@ -60,6 +60,23 @@ pruebaBd('CA-06: una reseña válida se guarda y se refleja en el promedio; una 
   assert.ok(!JSON.stringify(uros.cuerpo).includes('@'), 'nunca se publica el correo del autor');
 });
 
+pruebaBd('RF-11: las reseñas se ordenan y se filtran por estrellas sin cambiar el promedio', async ({ api, pool }) => {
+  const base = `/lugares/${await idPorSlug(pool, 'islas-flotantes-de-los-uros')}/resenas`;
+  const notas = async (consulta) => (await api.get(base + consulta)).cuerpo.datos.map((r) => r.calificacion);
+  assert.deepEqual(await notas('?orden=mejores'), [5, 4]);
+  assert.deepEqual(await notas('?orden=peores'), [4, 5]);
+  assert.deepEqual(await notas('?orden=peores&tamano=1&pagina=2'), [5], 'el orden se respeta entre páginas');
+
+  const cuatro = (await api.get(`${base}?calificacion=4`)).cuerpo;
+  assert.deepEqual(cuatro.datos.map((r) => r.calificacion), [4]);
+  assert.deepEqual([cuatro.total, cuatro.totalResenas, cuatro.promedio], [1, 2, 4.5]);
+  assert.equal((await api.get(`${base}?calificacion=1`)).cuerpo.total, 0);
+
+  for (const consulta of ['?orden=creado_en;--', '?calificacion=6', '?calificacion=0']) {
+    assert.equal((await api.get(base + consulta)).status, 400, consulta);
+  }
+});
+
 pruebaBd('RF-10: editar y borrar la reseña propia actualiza el promedio; la ajena responde 403 (CA-07)', async ({ api, pool }) => {
   const turista2 = await api.login('turista2@explorepuno.pe');
   const turista = await api.login('turista@explorepuno.pe');

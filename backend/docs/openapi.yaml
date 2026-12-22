@@ -888,9 +888,11 @@ paths:
         - { $ref: '#/components/parameters/Id' }
         - { $ref: '#/components/parameters/Pagina' }
         - { name: tamano, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+        - { name: orden, in: query, schema: { type: string, enum: [recientes, mejores, peores], default: recientes } }
+        - { name: calificacion, in: query, description: Solo las reseñas con esas estrellas, schema: { type: integer, minimum: 1, maximum: 5 } }
       responses:
         '200':
-          description: Página de reseñas
+          description: Página de reseñas. Con `calificacion`, `total` cuenta solo las filtradas; el promedio y el desglose son de todas.
           content:
             application/json:
               schema:
@@ -908,6 +910,7 @@ paths:
                     additionalProperties: { type: integer }
                     example: { '1': 0, '2': 0, '3': 0, '4': 1, '5': 1 }
                   miResena: { allOf: [{ $ref: '#/components/schemas/Resena' }], nullable: true }
+        '400': { $ref: '#/components/responses/Validacion' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
     post:
       summary: Calificar un lugar (una reseña por persona y lugar)
