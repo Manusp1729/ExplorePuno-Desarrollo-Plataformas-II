@@ -181,6 +181,24 @@ const ATRACTIVOS = [
   },
   {
     slug: 'mirador-kuntur-wasi',
+    // Fotos del «Registro fotográfico de Puno, noviembre 2023» de Wikimedia Perú (ver docs/datos-demo.md).
+    imagenes: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Mirador_Kuntur_Wasi%2C_Puno_05.jpg/1280px-Mirador_Kuntur_Wasi%2C_Puno_05.jpg',
+        descripcion: 'Escultura del cóndor del mirador Kuntur Wasi con la ciudad y el lago Titicaca al fondo',
+        credito: 'Ordzonhyd Rudyard Tarco Palomino (Wikimedia Perú), CC BY 4.0, vía Wikimedia Commons',
+      },
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Mirador_Kuntur_Wasi%2C_Puno_04.jpg/1280px-Mirador_Kuntur_Wasi%2C_Puno_04.jpg',
+        descripcion: 'El cóndor de Kuntur Wasi sobre su torre',
+        credito: 'Ordzonhyd Rudyard Tarco Palomino (Wikimedia Perú), CC BY 4.0, vía Wikimedia Commons',
+      },
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Mirador_Kuntur_Wasi%2C_Puno_09.jpg/1280px-Mirador_Kuntur_Wasi%2C_Puno_09.jpg',
+        descripcion: 'La ciudad de Puno y la bahía vistas desde el mirador Kuntur Wasi',
+        credito: 'Ordzonhyd Rudyard Tarco Palomino (Wikimedia Perú), CC BY 4.0, vía Wikimedia Commons',
+      },
+    ],
     nombre: 'Mirador Kuntur Wasi',
     categoria: 'miradores',
     distrito: 'Puno',
