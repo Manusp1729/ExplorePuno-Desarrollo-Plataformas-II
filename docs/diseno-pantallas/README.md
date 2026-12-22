@@ -2,7 +2,7 @@
 
 Capturas reales tomadas el 22/12/2026 en el emulador Pixel 7 (Android 15, API 35) con la app de la rama `cierre/requisitos` conectada al backend local y PostgreSQL con los datos demo. No son maquetas.
 
-El diseño visual (portada del lago, íconos de la barra inferior, ilustraciones por categoría, colores de Puno y la franja andina) es el aporte del PR #12. Las fotos de los atractivos vienen de Wikimedia Commons; sus créditos están en [`../datos-demo.md`](../datos-demo.md).
+El diseño visual (íconos de la barra inferior, ilustraciones por categoría, colores de Puno y la franja andina) es el aporte del PR #12. La portada de inicio de sesión es ahora una foto de la Catedral de Puno (Omar Vega Ramos, CC BY-SA 4.0); ver [`../licencias/creditos.md`](../licencias/creditos.md). Las fotos de los atractivos vienen de Wikimedia Commons; sus créditos están en [`../datos-demo.md`](../datos-demo.md).
 
 | # | Pantalla | Quién la ve | Qué muestra |
 |---|---|---|---|

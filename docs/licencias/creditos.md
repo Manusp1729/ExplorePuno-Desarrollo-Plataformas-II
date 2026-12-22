@@ -17,6 +17,10 @@ Las imágenes de `docs/diseno-pantallas/pantallas/` usan estas cuatro:
 | Arco Deustua | [Arco Deustua.jpg](https://commons.wikimedia.org/wiki/File:Arco_Deustua.jpg) | Yoshua29.ydsr, CC BY-SA 4.0 |
 | Museo Carlos Dreyer | [Museo Carlos Dreyer en Puno 02.jpg](https://commons.wikimedia.org/wiki/File:Museo_Carlos_Dreyer_en_Puno_02.jpg) | Omar Vega Ramos, CC BY-SA 4.0 |
 
+## Portada de inicio de sesión
+
+`app/app/src/main/res/drawable-nodpi/img_puno_portada.jpg`: [Basílica Catedral de Puno 01.jpg](https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_Catedral_de_Puno_01.jpg), Omar Vega Ramos, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Copia de 1280 px sin cambios; en pantalla se ve recortada y con un velo oscuro arriba. El crédito se muestra sobre la foto. Reemplaza la ilustración vectorial del lago con el bote.
+
 ## Letra
 
 [Alegreya](https://github.com/huertatipografica/Alegreya), The Alegreya Project Authors, licencia SIL OFL 1.1. Texto completo en [`Alegreya-OFL.txt`](Alegreya-OFL.txt).
