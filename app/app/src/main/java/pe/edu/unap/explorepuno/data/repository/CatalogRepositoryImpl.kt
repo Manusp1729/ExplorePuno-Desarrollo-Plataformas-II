@@ -1,7 +1,7 @@
 package pe.edu.unap.explorepuno.data.repository
 
 import pe.edu.unap.explorepuno.core.common.dispatcher.IoDispatcher
-import pe.edu.unap.explorepuno.core.network.CatalogApi
+import pe.edu.unap.explorepuno.data.remote.api.CatalogApi
 import pe.edu.unap.explorepuno.core.network.apiCall
 import pe.edu.unap.explorepuno.data.mapper.toBody
 import pe.edu.unap.explorepuno.data.mapper.toBusinessOrNull

@@ -1,7 +1,7 @@
 package pe.edu.unap.explorepuno.data.mapper
 
-import pe.edu.unap.explorepuno.core.database.entity.CategoryEntity
-import pe.edu.unap.explorepuno.data.category.remote.CategoryDto
+import pe.edu.unap.explorepuno.data.local.entity.CategoryEntity
+import pe.edu.unap.explorepuno.data.remote.dto.CategoryDto
 import pe.edu.unap.explorepuno.domain.model.Category
 import pe.edu.unap.explorepuno.domain.model.CategoryType
 

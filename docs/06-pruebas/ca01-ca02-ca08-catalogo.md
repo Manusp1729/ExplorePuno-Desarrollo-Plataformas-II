@@ -62,7 +62,7 @@ Faltan las capturas de Explorar con un filtro, la Ficha de un negocio demo y Mis
 
 ## CA-08 desde la app: panel de administración
 
-Desde el 22/12/2026 el administrador ya no necesita `/docs`: en **Perfil → Administración** (solo aparece con rol ADMIN) hay cuatro pestañas que usan las rutas `/admin/*` que ya existían. Código en `app/.../feature/admin/` (`AdminScreen.kt`, `AdminViewModels.kt`), `core/network/AdminApi.kt` y `data/repository/AdminRepositoryImpl.kt`. Pruebas unitarias: `AdminViewModelsTest` (14).
+Desde el 22/12/2026 el administrador ya no necesita `/docs`: en **Perfil → Administración** (solo aparece con rol ADMIN) hay cuatro pestañas que usan las rutas `/admin/*` que ya existían. Código en `app/.../feature/administracion/` (`AdminScreen.kt`, `AdminViewModels.kt`), `core/network/AdminApi.kt` y `data/repository/AdminRepositoryImpl.kt`. Pruebas unitarias: `AdminViewModelsTest` (14).
 
 Prueba manual del 22/12/2026, emulador Pixel 7 con el backend local y los datos demo recién cargados:
 

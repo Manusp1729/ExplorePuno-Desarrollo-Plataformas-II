@@ -14,7 +14,7 @@ App Android (Kotlin y Jetpack Compose) con backend propio (Node.js + Express) y 
 │   ├── db/seeds/       datos demo
 │   ├── docs/openapi.yaml  contrato de la API
 │   └── tests/          pruebas automáticas (npm test)
-└── docs/       informe, manuales, evidencias y diseno-pantallas/
+└── docs/       índice en docs/README.md: arquitectura, informe, manuales, evidencias de pruebas
 ```
 
 ## Backend
@@ -68,12 +68,12 @@ Desde la terminal: `cd app` y luego `./gradlew :app:assembleDebug` (en Windows, 
 
 ### Cómo conectar un módulo de la app al backend
 
-1. Crear la interfaz Retrofit del módulo en `core/network/` (como `ExplorePunoApi`) y proveerla en `di/NetworkModule.kt` con `retrofit.create(...)`. El token de sesión se agrega solo.
+1. Crear la interfaz Retrofit del módulo en `data/remote/api/` (como `CatalogApi`), sus DTO en `data/remote/dto/`, y proveerla en `di/NetworkModule.kt` con `retrofit.create(...)`. El token de sesión se agrega solo.
 2. En el repositorio, envolver cada llamada con `apiCall { api.algo() }`: devuelve `Result` y los errores llegan como `ApiException` con mensaje en español (sin red, 4xx/5xx o respuesta inválida), así la pantalla nunca se cierra.
 3. Si el módulo guarda datos en Room, es solo caché: la pantalla observa Room y `refresh()` la reemplaza con lo que llega del servidor (ver `CategoryRepositoryImpl`).
 4. En la pantalla, usar `UiState` y `UiStateContent` para los estados de carga, vacío, error y éxito (RF-15).
 
 ## Créditos y licencias
 
-- **App base: [RoamReady-Android](https://github.com/MuhammadFaheemAkram/RoamReady-Android)**, de RoamReady contributors, con licencia MIT. El código de `app/` parte de ese proyecto (commit [`644a829`](https://github.com/MuhammadFaheemAkram/RoamReady-Android/tree/644a829ff6b4c511c08e4fc2cba5e8d3208b2aa6)), y el grupo lo adapta a ExplorePuno. Su licencia original se conserva en [`app/LICENSE`](app/LICENSE) y su README original en [`app/README.md`](app/README.md).
+- **App base: [RoamReady-Android](https://github.com/MuhammadFaheemAkram/RoamReady-Android)**, de RoamReady contributors, con licencia MIT. El código de `app/` parte de ese proyecto (commit [`644a829`](https://github.com/MuhammadFaheemAkram/RoamReady-Android/tree/644a829ff6b4c511c08e4fc2cba5e8d3208b2aa6)), y el grupo lo adapta a ExplorePuno. Su licencia original se conserva en [`app/LICENSE`](app/LICENSE) y su README original en [`app/README.md`](app/README.md). El 22/12/2026 se retiraron las pantallas, los datos demo y la documentación de la plantilla que ExplorePuno no usaba (ver [`docs/arquitectura/`](docs/arquitectura/)).
 - **Backend de referencia: [tourify-backend](https://github.com/BorhanSaflo/tourify-backend)**, con licencia GPL-3. Solo se consultó cómo resuelve la sesión y las reseñas; no se copió su código, porque la GPL-3 obligaría a publicar todo el proyecto bajo esa misma licencia. El backend de `backend/` lo escribe el grupo.

@@ -10,74 +10,82 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-
+import pe.edu.unap.explorepuno.domain.model.CatalogPlace
 @Composable
-fun PlaceCard(
-    placeId: String,
-    name: String,
-    description: String,
-    categoryText: String,
-    imageUrl: String,
-    ratingText: String,
-    isSaved: Boolean,
-    onSavedToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-) {
+fun CatalogPlaceCard(place: CatalogPlace, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .semantics { testTag = "place_card_$placeId" }
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .testTag("lugar_${place.id}")
+            .clickable(onClickLabel = "Abrir ficha", onClick = onClick),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(130.dp)
+                .height(170.dp)
                 .background(MaterialTheme.colorScheme.secondaryContainer),
         ) {
-            AsyncImage(
-                model = imageUrl,
-                contentDescription = "Foto de $name",
-                modifier = Modifier.fillMaxWidth().height(130.dp),
-                contentScale = ContentScale.Crop,
-            )
+            if (place.mainImageUrl != null) {
+                AsyncImage(
+                    model = place.mainImageUrl,
+                    contentDescription = "Foto de ${place.name}",
+                    modifier = Modifier.fillMaxWidth().height(170.dp),
+                    contentScale = ContentScale.Crop,
+                )
+            } else {
+                PlaceArtwork(categorySlug = place.category?.slug, modifier = Modifier.fillMaxWidth().height(170.dp))
+            }
         }
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp),
-        ) {
-            Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("$categoryText · ★ $ratingText", style = MaterialTheme.typography.labelLarge)
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                description,
+                place.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                listOfNotNull(place.type.label, place.category?.name, place.district).joinToString(" · "),
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "✓ Disponible sin conexión",
-                    modifier = Modifier.weight(1f).padding(top = 12.dp),
+                    ratingText(place.rating, place.reviewCount),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.semantics { contentDescription = ratingDescription(place.rating, place.reviewCount) },
                 )
-                FilledTonalButton(onClick = onSavedToggle) {
-                    Text(if (isSaved) "Quitar" else "Guardar")
-                }
+                if (place.isDemo) DemoLabel()
             }
         }
     }
 }
+
+/** Los datos de demostración deben verse como tales (guía: datos demo identificados). */
+@Composable
+fun DemoLabel() {
+    Text(
+        "Dato de demostración",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.tertiary,
+    )
+}
+
+fun ratingText(rating: Double?, count: Int): String =
+    if (rating == null || count == 0) "Sin reseñas aún" else "★ %.1f (%d)".format(java.util.Locale.ROOT, rating, count)
+
+fun ratingDescription(rating: Double?, count: Int): String =
+    if (rating == null || count == 0) "Sin reseñas aún" else "Calificación %.1f de 5, %d reseñas".format(java.util.Locale.ROOT, rating, count)

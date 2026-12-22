@@ -1,7 +1,7 @@
 package pe.edu.unap.explorepuno.data.mapper
 
 import pe.edu.unap.explorepuno.core.network.ApiException
-import pe.edu.unap.explorepuno.data.auth.remote.UserDto
+import pe.edu.unap.explorepuno.data.remote.dto.UserDto
 import pe.edu.unap.explorepuno.domain.model.Role
 import pe.edu.unap.explorepuno.domain.model.User
 
