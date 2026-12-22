@@ -2,6 +2,7 @@ package pe.edu.unap.explorepuno.core.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -93,6 +94,7 @@ fun RoamReadyNavHost(
             TripDetailRoute(
                 onDeleted = { navController.popBackStack() },
                 onOpenPlace = { placeId -> navController.navigate(RoamReadyDestination.PlaceDetail.route(placeId)) },
+                onExplore = navController::openMapTab,
             )
         }
         composable(RoamReadyDestination.Profile.route) {
@@ -108,6 +110,15 @@ fun RoamReadyNavHost(
         composable(RoamReadyDestination.MyBusinesses.route) { MyBusinessesRoute() }
         composable(RoamReadyDestination.SyncCenter.route) { SyncCenterRoute() }
         composable(RoamReadyDestination.Settings.route) { SettingsRoute() }
+    }
+}
+
+/** Cambia a la pestaña Mapa igual que la barra inferior: el itinerario abierto queda guardado en la suya. */
+private fun NavHostController.openMapTab() {
+    navigate(RoamReadyDestination.Map.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
 
