@@ -11,14 +11,10 @@ import pe.edu.unap.explorepuno.feature.auth.LoginRoute
 import pe.edu.unap.explorepuno.feature.auth.RegisterRoute
 import pe.edu.unap.explorepuno.feature.business.MyBusinessesRoute
 import pe.edu.unap.explorepuno.feature.catalog.CatalogRoute
-import pe.edu.unap.explorepuno.feature.citydetail.CityDetailRoute
 import pe.edu.unap.explorepuno.feature.favorites.FavoritesRoute
 import pe.edu.unap.explorepuno.feature.map.MapRoute
 import pe.edu.unap.explorepuno.feature.placedetail.PlaceDetailRoute
-import pe.edu.unap.explorepuno.feature.places.PlacesRoute
 import pe.edu.unap.explorepuno.feature.profile.ProfileRoute
-import pe.edu.unap.explorepuno.feature.settings.SettingsRoute
-import pe.edu.unap.explorepuno.feature.synccenter.SyncCenterRoute
 import pe.edu.unap.explorepuno.feature.trips.TripDetailRoute
 import pe.edu.unap.explorepuno.feature.trips.TripsRoute
 
@@ -50,8 +46,7 @@ fun RoamReadyNavHost(
                 },
             )
         }
-        // Explorar es el catálogo real de I2 (GET /lugares). Las pantallas de ciudades de RoamReady
-        // quedan solo detrás de Favoritos hasta que I4 los conecte al backend.
+        // Explorar es el catálogo real de I2 (GET /lugares).
         composable(RoamReadyDestination.Explore.route) {
             CatalogRoute(
                 onOpenPlace = { placeId ->
@@ -61,17 +56,6 @@ fun RoamReadyNavHost(
         }
         composable(RoamReadyDestination.PlaceDetail.route) {
             PlaceDetailRoute(onOpenLogin = { navController.navigate(RoamReadyDestination.Login.route) })
-        }
-        composable(RoamReadyDestination.CityDetail.route) { backStackEntry ->
-            val cityId = backStackEntry.arguments?.getString("cityId").orEmpty()
-            CityDetailRoute(
-                onOpenPlaces = {
-                    navController.navigate(RoamReadyDestination.Places.route(cityId))
-                },
-            )
-        }
-        composable(RoamReadyDestination.Places.route) {
-            PlacesRoute()
         }
         composable(RoamReadyDestination.Map.route) {
             MapRoute(onOpenPlace = { placeId -> navController.navigate(RoamReadyDestination.PlaceDetail.route(placeId)) })
@@ -102,15 +86,11 @@ fun RoamReadyNavHost(
                 onOpenRegister = { navController.navigate(RoamReadyDestination.Register.route) },
                 onOpenMyBusinesses = { navController.navigate(RoamReadyDestination.MyBusinesses.route) },
                 onOpenAdmin = { navController.navigate(RoamReadyDestination.Admin.route) },
-                onOpenSettings = { navController.navigate(RoamReadyDestination.Settings.route) },
-                onOpenSyncCenter = { navController.navigate(RoamReadyDestination.SyncCenter.route) },
                 onLoggedOut = { navController.resetTo(RoamReadyDestination.Login.route) },
             )
         }
         composable(RoamReadyDestination.MyBusinesses.route) { MyBusinessesRoute() }
         composable(RoamReadyDestination.Admin.route) { AdminRoute() }
-        composable(RoamReadyDestination.SyncCenter.route) { SyncCenterRoute() }
-        composable(RoamReadyDestination.Settings.route) { SettingsRoute() }
     }
 }
 

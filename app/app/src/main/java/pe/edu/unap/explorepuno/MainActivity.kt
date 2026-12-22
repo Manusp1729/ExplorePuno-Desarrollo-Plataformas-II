@@ -11,7 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pe.edu.unap.explorepuno.core.designsystem.theme.RoamReadyTheme
 import pe.edu.unap.explorepuno.core.navigation.RoamReadyAppShell
 import pe.edu.unap.explorepuno.feature.auth.AppSessionViewModel
-import pe.edu.unap.explorepuno.feature.settings.AppSettingsViewModel
+import pe.edu.unap.explorepuno.feature.profile.AppThemeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun RoamReadyRoot(
-    viewModel: AppSettingsViewModel = hiltViewModel(),
+    viewModel: AppThemeViewModel = hiltViewModel(),
     sessionViewModel: AppSessionViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()

@@ -21,10 +21,5 @@ object DatabaseModule {
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 
-    @Provides fun provideCityDao(database: RoamReadyDatabase) = database.cityDao()
-    @Provides fun providePlaceDao(database: RoamReadyDatabase) = database.placeDao()
-    @Provides fun provideSavedPlaceDao(database: RoamReadyDatabase) = database.savedPlaceDao()
-    @Provides fun provideItineraryDao(database: RoamReadyDatabase) = database.itineraryDao()
-    @Provides fun provideSyncDao(database: RoamReadyDatabase) = database.syncDao()
     @Provides fun provideCategoryDao(database: RoamReadyDatabase) = database.categoryDao()
 }

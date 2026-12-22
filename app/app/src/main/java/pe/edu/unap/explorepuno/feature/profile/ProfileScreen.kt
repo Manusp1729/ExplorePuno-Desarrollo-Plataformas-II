@@ -2,11 +2,13 @@ package pe.edu.unap.explorepuno.feature.profile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -16,14 +18,17 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -46,12 +51,12 @@ fun ProfileRoute(
     onOpenRegister: () -> Unit,
     onOpenMyBusinesses: () -> Unit,
     onOpenAdmin: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onOpenSyncCenter: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
+    themeViewModel: AppThemeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val settings by themeViewModel.settings.collectAsStateWithLifecycle()
     val user = (uiState.session as? SessionState.SignedIn)?.user
 
     // Después de una clave temporal el servidor pide cambiarla: se abre el diálogo solo.
@@ -71,8 +76,8 @@ fun ProfileRoute(
         onOpenRegister = onOpenRegister,
         onOpenMyBusinesses = onOpenMyBusinesses,
         onOpenAdmin = onOpenAdmin,
-        onOpenSettings = onOpenSettings,
-        onOpenSyncCenter = onOpenSyncCenter,
+        darkMode = settings.darkModeEnabled,
+        onDarkModeChange = themeViewModel::setDarkMode,
         onEditName = viewModel::openEditName,
         onChangePassword = viewModel::openChangePassword,
         onLogout = {
@@ -109,8 +114,8 @@ fun ProfileScreen(
     onOpenRegister: () -> Unit,
     onOpenMyBusinesses: () -> Unit,
     onOpenAdmin: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onOpenSyncCenter: () -> Unit,
+    darkMode: Boolean,
+    onDarkModeChange: (Boolean) -> Unit,
     onEditName: () -> Unit,
     onChangePassword: () -> Unit,
     onLogout: () -> Unit,
@@ -148,8 +153,7 @@ fun ProfileScreen(
             ) { Text(message, modifier = Modifier.padding(12.dp)) }
         }
         HorizontalDivider()
-        ProfileAction("Ajustes de la app", onOpenSettings, "perfil_ajustes")
-        ProfileAction("Caché y sincronización", onOpenSyncCenter, "perfil_sincronizacion")
+        DarkModeRow(darkMode = darkMode, onChange = onDarkModeChange)
     }
 }
 
@@ -214,6 +218,23 @@ private fun SignedInProfile(
         enabled = !isLoggingOut,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("perfil_cerrar_sesion"),
     ) { Text(if (isLoggingOut) "Cerrando sesión…" else "Cerrar sesión") }
+}
+
+/** Preferencia local (DataStore): no necesita sesión. */
+@Composable
+private fun DarkModeRow(darkMode: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = darkMode, onValueChange = onChange, role = SemanticsRole.Switch)
+            .padding(horizontal = 12.dp)
+            .testTag("perfil_modo_oscuro"),
+    ) {
+        Text("Modo oscuro", modifier = Modifier.weight(1f))
+        Switch(checked = darkMode, onCheckedChange = null)
+    }
 }
 
 @Composable

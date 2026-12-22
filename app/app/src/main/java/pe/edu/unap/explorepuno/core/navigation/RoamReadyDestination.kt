@@ -18,14 +18,6 @@ sealed class RoamReadyDestination(
     // Otras pantallas.
     data object MyBusinesses : RoamReadyDestination("mis_negocios", "Mis negocios")
     data object Admin : RoamReadyDestination("administracion", "Administración")
-    data object SyncCenter : RoamReadyDestination("sincronizacion", "Caché y sincronización")
-    data object Settings : RoamReadyDestination("ajustes", "Ajustes")
-    data object CityDetail : RoamReadyDestination("city_detail/{cityId}", "Detalle") {
-        fun route(cityId: String) = "city_detail/$cityId"
-    }
-    data object Places : RoamReadyDestination("places/{cityId}", "Lugares") {
-        fun route(cityId: String) = "places/$cityId"
-    }
 
     // Catálogo (I2).
     data object PlaceDetail : RoamReadyDestination("lugar/{placeId}", "Ficha del lugar") {
@@ -59,10 +51,6 @@ private val allDestinations = topLevelDestinations.map { it.destination } + list
     RoamReadyDestination.Register,
     RoamReadyDestination.MyBusinesses,
     RoamReadyDestination.Admin,
-    RoamReadyDestination.SyncCenter,
-    RoamReadyDestination.Settings,
-    RoamReadyDestination.CityDetail,
-    RoamReadyDestination.Places,
     RoamReadyDestination.PlaceDetail,
     RoamReadyDestination.TripDetail,
 )
