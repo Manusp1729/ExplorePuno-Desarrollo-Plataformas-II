@@ -1,9 +1,9 @@
 # Estructura final de ExplorePuno
 
-Fecha: 22/12/2026. Rama `refactor/organizacion-es` (PR #13). Cómo estaba antes: `diagnostico-estructura.md`. Cómo explicarlo en la sustentación: `guia-sustentacion.md`.
+Fecha: 22/12/2026. Integrada en `main` con el PR #13 y actualizada con la rama `cierre/requisitos` (sección 9). Cómo estaba antes: `diagnostico-estructura.md`. Cómo explicarlo en la sustentación: `guia-sustentacion.md`.
 
 **Resumen:**
-- Se quitó la plantilla RoamReady que ExplorePuno no usaba: de 197 a 112 archivos `.kt` en `src/main`, ahora más pequeños y con una sola responsabilidad.
+- Se quitó la plantilla RoamReady que ExplorePuno no usaba: de 198 a 113 archivos `.kt` en `src/main`, ahora más pequeños y con una sola responsabilidad.
 - Cada módulo de la guía del proyecto tiene su carpeta en `feature/`, con nombre en español.
 - Las capas MVVM están separadas: `feature` (View + ViewModel), `domain` (modelos e interfaces), `data` (API, base local, mapeo e implementaciones).
 - La navegación sigue el patrón del curso: `MainActivity → AppNav → NavHost → pantallas`, con rutas `@Serializable` en `Rutas.kt`.
@@ -194,8 +194,8 @@ La evidencia en la app está en `docs/06-pruebas/ca01-ca02-ca08-catalogo.md` (11
 
 ## 8. Pruebas y cómo verificar
 
-- `app/app/src/test/`: 89 pruebas unitarias que corren en la PC sin emulador.
-- `app/app/src/androidTest/`: solo `ExampleInstrumentedTest`. Las pruebas instrumentadas que había eran de pantallas de la plantilla.
+- `app/app/src/test/`: 90 pruebas unitarias que corren en la PC sin emulador.
+- `app/app/src/androidTest/`: `ExampleInstrumentedTest` y `data/local/CategoryDaoTest` (la caché de Room en el dispositivo). Las instrumentadas que había eran de pantallas de la plantilla y se fueron con ella.
 - `backend/tests/`: 56 pruebas de la API contra PostgreSQL.
 
 1. `cd backend && npm test`: todas pasan.
@@ -207,3 +207,17 @@ La evidencia en la app está en `docs/06-pruebas/ca01-ca02-ca08-catalogo.md` (11
    - Itinerarios: crear uno, agregarle un lugar desde la ficha, abrirlo, eliminarlo;
    - entrar como admin → Perfil → Administración → las 4 pestañas → tocar Perfil (vuelve a Perfil);
    - cerrar sesión → Iniciar sesión.
+4. `cd app && gradlew connectedDebugAndroidTest` con el emulador abierto: 3 de 3. Gradle desinstala la app al terminar; vuelve a instalar el APK antes de la demo.
+
+El resultado completo del 22/12/2026, con los criterios CA-01 a CA-10, está en [`../06-pruebas/verificacion-final.md`](../06-pruebas/verificacion-final.md).
+
+## 9. Cambios después de la reorganización (rama `cierre/requisitos`)
+
+| Cambio | Archivos | Por qué |
+|---|---|---|
+| Fotos reales de 9 atractivos | `backend/db/seeds/002_lugares_negocios.js`, `docs/datos-demo.md` | La guía pide imágenes en la ficha. Son fotos de Wikimedia Commons con licencia libre y su crédito se muestra debajo. La semilla solo agrega fotos a los lugares que no tienen. |
+| Encabezado `User-Agent` propio para Coil | `ExplorePunoApp.kt` (`ImageLoaderFactory`) | Wikimedia rechaza con 403 el agente genérico `okhttp`; sin esto las fotos no cargaban en el teléfono. |
+| Ilustración debajo de cada foto | `PlaceCard.kt`, `PlaceDetailScreen.kt` | Si una foto no carga, se ve la ilustración de la categoría del PR #12 en vez de un hueco. |
+| Opción "Colores del teléfono" | `PreferencesDataSource`, `SettingsRepository(Impl)`, `AppThemeViewModel`, `ProfileScreen` | El PR #12 dejó el color dinámico apagado para que se vean los colores de Puno. Sigue apagado por defecto, pero la persona lo puede activar en Perfil (Android 12+), como antes de la reorganización. |
+| "1 reseña" en singular | `PlaceCard.kt` | El lector de pantalla decía "1 reseñas". |
+| Prueba instrumentada de Room | `androidTest/.../CategoryDaoTest.kt` | Solo existía la prueba de plantilla. |

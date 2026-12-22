@@ -11,4 +11,5 @@ class SettingsRepositoryImpl @Inject constructor(
 ) : SettingsRepository {
     override fun observeSettings(): Flow<AppSettings> = preferences.settings
     override suspend fun setDarkMode(enabled: Boolean) = preferences.setDarkMode(enabled)
+    override suspend fun setDynamicColor(enabled: Boolean) = preferences.setDynamicColor(enabled)
 }

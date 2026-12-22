@@ -1,5 +1,6 @@
 package pe.edu.unap.explorepuno.feature.perfil
 
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -78,6 +79,8 @@ fun ProfileRoute(
         onOpenAdmin = onOpenAdmin,
         darkMode = settings.darkModeEnabled,
         onDarkModeChange = themeViewModel::setDarkMode,
+        dynamicColor = settings.dynamicColorEnabled,
+        onDynamicColorChange = themeViewModel::setDynamicColor,
         onEditName = viewModel::openEditName,
         onChangePassword = viewModel::openChangePassword,
         onLogout = {
@@ -116,6 +119,8 @@ fun ProfileScreen(
     onOpenAdmin: () -> Unit,
     darkMode: Boolean,
     onDarkModeChange: (Boolean) -> Unit,
+    dynamicColor: Boolean,
+    onDynamicColorChange: (Boolean) -> Unit,
     onEditName: () -> Unit,
     onChangePassword: () -> Unit,
     onLogout: () -> Unit,
@@ -153,7 +158,17 @@ fun ProfileScreen(
             ) { Text(message, modifier = Modifier.padding(12.dp)) }
         }
         HorizontalDivider()
-        DarkModeRow(darkMode = darkMode, onChange = onDarkModeChange)
+        SettingSwitchRow(label = "Modo oscuro", checked = darkMode, onChange = onDarkModeChange, testTag = "perfil_modo_oscuro")
+        // Los colores del fondo de pantalla solo existen desde Android 12; antes siempre se ven los de Puno.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            SettingSwitchRow(
+                label = "Colores del teléfono",
+                description = "Usa los colores de tu fondo de pantalla en lugar de los de Puno",
+                checked = dynamicColor,
+                onChange = onDynamicColorChange,
+                testTag = "perfil_color_dinamico",
+            )
+        }
     }
 }
 
@@ -222,18 +237,29 @@ private fun SignedInProfile(
 
 /** Preferencia local (DataStore): no necesita sesión. */
 @Composable
-private fun DarkModeRow(darkMode: Boolean, onChange: (Boolean) -> Unit) {
+private fun SettingSwitchRow(
+    label: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    testTag: String,
+    description: String? = null,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .toggleable(value = darkMode, onValueChange = onChange, role = SemanticsRole.Switch)
+            .toggleable(value = checked, onValueChange = onChange, role = SemanticsRole.Switch)
             .padding(horizontal = 12.dp)
-            .testTag("perfil_modo_oscuro"),
+            .testTag(testTag),
     ) {
-        Text("Modo oscuro", modifier = Modifier.weight(1f))
-        Switch(checked = darkMode, onCheckedChange = null)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(label)
+            description?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

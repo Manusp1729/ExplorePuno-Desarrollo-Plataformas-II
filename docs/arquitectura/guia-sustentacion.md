@@ -139,3 +139,16 @@ Módulo 2 (atractivos) y módulo 3 (negocios), más la parte del catálogo en la
 - *¿Qué pasa sin red?* `apiCall` devuelve un `Result` fallido con un mensaje en español; `results` pasa a `UiState.Error` y aparece "Reintentar" (`retry`).
 - *¿Por qué el ViewModel no usa Retrofit?* Solo conoce la interfaz `CatalogRepository`. Así las pruebas (`CatalogViewModelTest`) usan `FakeCatalogRepository` sin servidor.
 - *¿Dónde se decide que un visitante no ve borradores?* En el servidor: `filtroPublico` en `lugares.js` solo devuelve `estado = 'PUBLICADO'`.
+- *¿De dónde salen las fotos de los atractivos?* De Wikimedia Commons, con licencia libre. La semilla guarda la URL, la descripción y el crédito en `imagenes_lugar`; la ficha muestra el crédito debajo de cada foto. Coil las descarga con un `User-Agent` propio (`ExplorePunoApp.kt`), porque Wikimedia rechaza con 403 el agente genérico de OkHttp. Si una foto no carga, se ve la ilustración de la categoría.
+- *Una prueba que hiciste:* el responsable pidió cambiar el horario de "Restaurante La Totora (demo)"; quedó pendiente hasta que el administrador lo aprobó, y recién entonces `GET /lugares/11` devolvió el horario nuevo y la tabla `auditoria` registró `APROBAR_SOLICITUD` (ver `docs/06-pruebas/verificacion-final.md`).
+
+## 10. Números para tener a mano (22/12/2026)
+
+| Qué | Valor |
+|---|---|
+| Pruebas del backend | 56 de 56 (`npm test`) |
+| Pruebas unitarias de la app | 90 de 90 (`gradlew :app:testDebugUnitTest`) |
+| Pruebas instrumentadas | 3 de 3 en el emulador (`gradlew connectedDebugAndroidTest`) |
+| Archivos `.kt` en `src/main` | 113 (198 antes de la reorganización) |
+| Lugares demo | 15: 10 atractivos reales y 5 negocios ficticios (uno oculto para probar la moderación); 9 atractivos con foto |
+| Android mínimo | 8.0 (`minSdk 26`); probado en Pixel 7 con Android 15 |

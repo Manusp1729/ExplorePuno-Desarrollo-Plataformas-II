@@ -38,6 +38,8 @@ fun CatalogPlaceCard(place: CatalogPlace, onClick: () -> Unit, modifier: Modifie
                 .height(170.dp)
                 .background(MaterialTheme.colorScheme.secondaryContainer),
         ) {
+            // La ilustración queda debajo: se ve si no hay foto o si la foto no carga (sin red).
+            PlaceArtwork(categorySlug = place.category?.slug, modifier = Modifier.fillMaxWidth().height(170.dp))
             if (place.mainImageUrl != null) {
                 AsyncImage(
                     model = place.mainImageUrl,
@@ -45,8 +47,6 @@ fun CatalogPlaceCard(place: CatalogPlace, onClick: () -> Unit, modifier: Modifie
                     modifier = Modifier.fillMaxWidth().height(170.dp),
                     contentScale = ContentScale.Crop,
                 )
-            } else {
-                PlaceArtwork(categorySlug = place.category?.slug, modifier = Modifier.fillMaxWidth().height(170.dp))
             }
         }
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -88,4 +88,4 @@ fun ratingText(rating: Double?, count: Int): String =
     if (rating == null || count == 0) "Sin reseñas aún" else "★ %.1f (%d)".format(java.util.Locale.ROOT, rating, count)
 
 fun ratingDescription(rating: Double?, count: Int): String =
-    if (rating == null || count == 0) "Sin reseñas aún" else "Calificación %.1f de 5, %d reseñas".format(java.util.Locale.ROOT, rating, count)
+    if (rating == null || count == 0) "Sin reseñas aún" else "Calificación %.1f de 5, %d %s".format(java.util.Locale.ROOT, rating, count, if (count == 1) "reseña" else "reseñas")

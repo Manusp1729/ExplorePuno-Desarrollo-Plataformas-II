@@ -31,6 +31,10 @@ class PreferencesDataSource @Inject constructor(
         dataStore.edit { preferences -> preferences[Keys.DARK_MODE] = enabled }
     }
 
+    suspend fun setDynamicColor(enabled: Boolean) {
+        dataStore.edit { preferences -> preferences[Keys.DYNAMIC_COLOR] = enabled }
+    }
+
     private object Keys {
         val DARK_MODE = booleanPreferencesKey("dark_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")

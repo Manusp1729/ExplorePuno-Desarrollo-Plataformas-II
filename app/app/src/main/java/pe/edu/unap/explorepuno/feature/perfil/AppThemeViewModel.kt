@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 import pe.edu.unap.explorepuno.domain.model.AppSettings
 import pe.edu.unap.explorepuno.domain.repository.SettingsRepository
 
-/** Tema de la app: lo lee `MainActivity` y el interruptor de modo oscuro de Perfil lo cambia. */
+/** Tema de la app: lo lee `MainActivity` y los interruptores de Perfil (modo oscuro y colores del teléfono) lo cambian. */
 @HiltViewModel
 class AppThemeViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
@@ -24,5 +24,9 @@ class AppThemeViewModel @Inject constructor(
 
     fun setDarkMode(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setDarkMode(enabled) }
+    }
+
+    fun setDynamicColor(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setDynamicColor(enabled) }
     }
 }
