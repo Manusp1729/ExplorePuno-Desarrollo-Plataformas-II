@@ -60,6 +60,8 @@ data class ChangeRequestDto(
     @SerializedName("id") val id: Int?,
     @SerializedName("lugarId") val placeId: Int?,
     @SerializedName("lugarNombre") val placeName: String?,
+    /** Solo en GET /admin/solicitudes: quién pidió el cambio. */
+    @SerializedName("usuarioNombre") val requesterName: String? = null,
     @SerializedName("cambios") val changes: Map<String, Any?>?,
     @SerializedName("estado") val status: String?,
     @SerializedName("motivoRechazo") val rejectionReason: String?,

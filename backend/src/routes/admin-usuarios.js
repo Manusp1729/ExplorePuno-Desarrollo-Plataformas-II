@@ -140,6 +140,15 @@ function crearRutaAdminUsuarios({ db, sesion, bcryptRondas }) {
     }),
   );
 
+  // GET /admin/categorias: todas, también las inactivas, para poder volver a activarlas desde la app.
+  router.get(
+    '/categorias',
+    ruta(async (_req, res) => {
+      const { rows } = await db.query(`SELECT ${COLUMNAS_CATEGORIA} FROM categorias ORDER BY tipo, nombre`);
+      res.json({ datos: rows.map(categoriaPublica) });
+    }),
+  );
+
   // POST /admin/categorias
   router.post(
     '/categorias',

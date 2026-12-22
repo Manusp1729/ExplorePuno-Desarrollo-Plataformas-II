@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import pe.edu.unap.explorepuno.domain.model.User
+import pe.edu.unap.explorepuno.feature.admin.AdminRoute
 import pe.edu.unap.explorepuno.feature.auth.LoginRoute
 import pe.edu.unap.explorepuno.feature.auth.RegisterRoute
 import pe.edu.unap.explorepuno.feature.business.MyBusinessesRoute
@@ -100,12 +101,14 @@ fun RoamReadyNavHost(
                 onOpenLogin = { navController.navigate(RoamReadyDestination.Login.route) },
                 onOpenRegister = { navController.navigate(RoamReadyDestination.Register.route) },
                 onOpenMyBusinesses = { navController.navigate(RoamReadyDestination.MyBusinesses.route) },
+                onOpenAdmin = { navController.navigate(RoamReadyDestination.Admin.route) },
                 onOpenSettings = { navController.navigate(RoamReadyDestination.Settings.route) },
                 onOpenSyncCenter = { navController.navigate(RoamReadyDestination.SyncCenter.route) },
                 onLoggedOut = { navController.resetTo(RoamReadyDestination.Login.route) },
             )
         }
         composable(RoamReadyDestination.MyBusinesses.route) { MyBusinessesRoute() }
+        composable(RoamReadyDestination.Admin.route) { AdminRoute() }
         composable(RoamReadyDestination.SyncCenter.route) { SyncCenterRoute() }
         composable(RoamReadyDestination.Settings.route) { SettingsRoute() }
     }

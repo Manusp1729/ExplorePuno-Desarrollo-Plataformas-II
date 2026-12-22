@@ -292,6 +292,23 @@ paths:
         '404': { $ref: '#/components/responses/NoEncontrado' }
 
   /admin/categorias:
+    get:
+      summary: Todas las categorías, también las inactivas (ADMIN)
+      description: La ruta pública /categorias solo trae las activas; el administrador necesita ver las inactivas para volver a activarlas.
+      tags: [Administración de usuarios y categorías]
+      responses:
+        '200':
+          description: Lista completa ordenada por tipo y nombre
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datos:
+                    type: array
+                    items: { $ref: '#/components/schemas/Categoria' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
     post:
       summary: Crear una categoría (ADMIN, auditado)
       tags: [Administración de usuarios y categorías]

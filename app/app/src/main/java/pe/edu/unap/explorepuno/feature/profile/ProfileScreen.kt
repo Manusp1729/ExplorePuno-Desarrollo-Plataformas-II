@@ -45,6 +45,7 @@ fun ProfileRoute(
     onOpenLogin: () -> Unit,
     onOpenRegister: () -> Unit,
     onOpenMyBusinesses: () -> Unit,
+    onOpenAdmin: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenSyncCenter: () -> Unit,
     onLoggedOut: () -> Unit,
@@ -69,6 +70,7 @@ fun ProfileRoute(
         onOpenLogin = onOpenLogin,
         onOpenRegister = onOpenRegister,
         onOpenMyBusinesses = onOpenMyBusinesses,
+        onOpenAdmin = onOpenAdmin,
         onOpenSettings = onOpenSettings,
         onOpenSyncCenter = onOpenSyncCenter,
         onEditName = viewModel::openEditName,
@@ -106,6 +108,7 @@ fun ProfileScreen(
     onOpenLogin: () -> Unit,
     onOpenRegister: () -> Unit,
     onOpenMyBusinesses: () -> Unit,
+    onOpenAdmin: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenSyncCenter: () -> Unit,
     onEditName: () -> Unit,
@@ -129,6 +132,7 @@ fun ProfileScreen(
                 onEditName = onEditName,
                 onChangePassword = onChangePassword,
                 onOpenMyBusinesses = onOpenMyBusinesses,
+                onOpenAdmin = onOpenAdmin,
                 onLogout = onLogout,
             )
         }
@@ -178,6 +182,7 @@ private fun SignedInProfile(
     onEditName: () -> Unit,
     onChangePassword: () -> Unit,
     onOpenMyBusinesses: () -> Unit,
+    onOpenAdmin: () -> Unit,
     onLogout: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -199,6 +204,10 @@ private fun SignedInProfile(
     ProfileAction("Cambiar contraseña", onChangePassword, "perfil_cambiar_clave")
     if (user.role == Role.RESPONSABLE) {
         ProfileAction("Mis negocios", onOpenMyBusinesses, "perfil_mis_negocios")
+    }
+    // Solo se muestra al administrador; igual el servidor responde 403 a cualquier otro rol (CA-08).
+    if (user.role == Role.ADMIN) {
+        ProfileAction("Administración", onOpenAdmin, "perfil_administracion")
     }
     OutlinedButton(
         onClick = onLogout,
