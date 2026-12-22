@@ -17,7 +17,7 @@ Responsable: Manuel (I2). Prueba automática: `backend/tests/catalogo.test.js` (
 | CA-08 Publicar u ocultar | `PATCH` con `estado: OCULTO` y luego `PUBLICADO` | Sale de Explorar y vuelve; auditoría `ESTADO_LUGAR_OCULTO` |
 | CA-08 Aprobar solicitud | `PATCH /admin/solicitudes/{id}` con APROBAR y con RECHAZAR | Aprobar cambia la ficha en la misma transacción; rechazar sin motivo es 400; con motivo, el responsable lo ve en Mis negocios |
 
-Resultado en el entorno de Claude (21/12/2026): `npm test`, 45 de 45 pruebas pasan, de las cuales 17 son de I2 y la tabla de CA-07 incluye 8 rutas de I2.
+Resultado en el entorno local de pruebas (21/12/2026): `npm test`, 45 de 45 pruebas pasan, de las cuales 17 son de I2 y la tabla de CA-07 incluye 8 rutas de I2.
 
 ## RNF-03 · Tiempo de `GET /lugares`
 
@@ -25,7 +25,7 @@ La meta es menos de 1 s en la red local. La prueba `RNF-03` de `catalogo.test.js
 
 | Dónde | Datos | Medición | Resultado |
 |---|---|---|---|
-| Entorno de Claude, PostgreSQL 16 local, 10 llamadas con `curl` | 14 lugares, página de 20 | mediana 2 ms, máximo 12 ms | Cumple |
+| Entorno local de pruebas, PostgreSQL 16 local, 10 llamadas con `curl` | 14 lugares, página de 20 | mediana 2 ms, máximo 12 ms | Cumple |
 | PC de Manuel por Wi-Fi, desde el celular o el emulador | 14 lugares | _anotar_ | _anotar_ |
 
 Para medir en tu PC (PowerShell, con el backend encendido):

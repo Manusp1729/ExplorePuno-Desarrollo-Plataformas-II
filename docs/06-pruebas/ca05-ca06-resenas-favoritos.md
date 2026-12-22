@@ -18,7 +18,7 @@ Parte de Alain (I4). Prueba automática del backend: `backend/tests/resenas-favo
 | RF-12 Recomendaciones | turista (favoritos demo Sillustani y Taquile) y visitante | Con sesión: Cutimbo y Amantaní por "misma categoría que un favorito", nunca algo ya guardado; sin sesión empieza por la regla POPULAR (Sillustani, "5.0 de 5 con 1 reseña"); nunca un lugar oculto; las cuatro reglas llegan en `reglas` |
 | CA-05 Favoritos | Guardar, repetir, guardar uno oculto, cerrar sesión y volver a entrar | 201, 200, 404; con la sesión nueva siguen los 3 favoritos (están en el servidor); turista2 no ve los de turista; quitar dos veces da 204 |
 
-Resultado en el entorno de Claude (21/12/2026): `npm test`, 56 de 56 pruebas pasan, de las cuales 6 son de I4, y la tabla de CA-07 incluye 7 rutas de I4.
+Resultado en el entorno local de pruebas (21/12/2026): `npm test`, 56 de 56 pruebas pasan, de las cuales 6 son de I4, y la tabla de CA-07 incluye 7 rutas de I4.
 
 ## En la app
 
@@ -30,7 +30,7 @@ Pruebas automáticas (`cd app` y `gradlew.bat :app:testDebugUnitTest`):
 | `FavoritesViewModelTest` (6) | Sin sesión hay recomendaciones pero no favoritos; CA-05: los favoritos vienen del servidor y quitar uno actualiza la lista; al volver a la pestaña aparece lo guardado en la ficha y, sin red, la lista no se pierde; si quitar falla, la lista queda igual; con permiso la cercanía se calcula en el teléfono y se puede ordenar; la estrella de la ficha guarda y quita |
 | `CommunityRepositoryImplTest` (4) | Rutas, métodos y cuerpos de `/lugares/{id}/resenas`, `/resenas`, `/favoritos` y `/recomendaciones`; reseña con calificación inválida descartada; 409 de una repetida; regla desconocida descartada |
 
-Resultado en el entorno de Claude (21/12/2026): 105 de 106 pruebas pasan. La que falla es `RoamReadyPreferencesDataSourceTest`, que ya fallaba antes en Windows (DataStore no puede renombrar su archivo temporal) y pasa en Linux.
+Resultado en el entorno local de pruebas (21/12/2026): 105 de 106 pruebas pasan. La que falla es `RoamReadyPreferencesDataSourceTest`, que ya fallaba antes en Windows (DataStore no puede renombrar su archivo temporal) y pasa en Linux.
 
 ## A mano, en el celular o el emulador
 

@@ -6,7 +6,7 @@ Se cargan con `npm run db:seed` (archivo `backend/db/seeds/002_lugares_negocios.
 
 Son lugares que existen. Por eso van con `es_demo = false`. Las descripciones y recomendaciones las escribió el grupo. Los horarios dicen "(referencial)" cuando no se confirmaron en una fuente oficial.
 
-**Coordenadas: falta comprobarlas.** Se escribieron sin poder abrir OpenStreetMap desde el entorno de Claude. Antes de la demo, Manuel abre cada enlace y revisa que el marcador caiga sobre el lugar. Si no cae, corrige el punto con `PATCH /admin/lugares/{id}` en Swagger (`latitud` y `longitud`) y también en el archivo de datos demo. Después marca la casilla.
+**Coordenadas: falta comprobarlas.** Se escribieron sin poder abrir OpenStreetMap desde el entorno local de pruebas. Antes de la demo, Manuel abre cada enlace y revisa que el marcador caiga sobre el lugar. Si no cae, corrige el punto con `PATCH /admin/lugares/{id}` en Swagger (`latitud` y `longitud`) y también en el archivo de datos demo. Después marca la casilla.
 
 | Lugar | Categoría | Latitud, longitud | Comprobar | Revisado |
 |---|---|---|---|---|

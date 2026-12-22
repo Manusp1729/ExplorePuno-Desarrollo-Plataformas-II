@@ -71,4 +71,4 @@ Resultado de `npm test` (pegar la salida con fecha y PC):
 # fail 0
 ```
 
-Entorno de Claude, 21/12/2026, con I2, I3 e I4 (PostgreSQL 16 local): `npm test` → `tests 56, pass 56, fail 0`. La tabla de CA-07 prueba 29 rutas con 4 actores cada una.
+Entorno local de pruebas, 21/12/2026, con I2, I3 e I4 (PostgreSQL 16 local): `npm test` → `tests 56, pass 56, fail 0`. La tabla de CA-07 prueba 29 rutas con 4 actores cada una.

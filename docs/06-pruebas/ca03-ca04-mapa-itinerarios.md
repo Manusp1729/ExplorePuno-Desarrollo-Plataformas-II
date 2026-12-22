@@ -14,7 +14,7 @@ Parte de Jhonatan (I3). Prueba automática del backend: `backend/tests/itinerari
 | RF-07 Notas | `PATCH` del itinerario y de una parada con texto, con más letras de las permitidas y con texto vacío | Se guardan; 400 si pasan de 500 o 300; vacías quedan en `null` |
 | CA-07 Ajeno | turista2 abre, edita o agrega paradas al itinerario del turista | 404 (no se revela que existe) y no cambia nada |
 
-Resultado en el entorno de Claude (22/12/2026): `npm test`, 58 de 58 pruebas pasan, de las cuales 7 son de itinerarios.
+Resultado en el entorno local de pruebas (22/12/2026): `npm test`, 58 de 58 pruebas pasan, de las cuales 7 son de itinerarios.
 
 ## En la app
 
@@ -27,7 +27,7 @@ Pruebas automáticas (`cd app` y `gradlew.bat :app:testDebugUnitTest`):
 | `TripAgendaTest` (4) | Próximos por mes y anteriores aparte, fechas en español, resumen de lugares y distancia entre paradas |
 | `TripRepositoryImplTest` (6) | Rutas, métodos y cuerpos que la app envía a `/itinerarios`, notas, portada y avance, 204 al eliminar, 404 de un ajeno y fecha inválida como respuesta inválida |
 
-Resultado en el entorno de Claude (22/12/2026): 109 de 109 pruebas pasan y `lintDebug` termina sin errores. Las pantallas se revisaron dibujadas en la PC en claro, en oscuro y con letra al 130 % ([imágenes](../diseno-pantallas/pantallas)), no en un celular.
+Resultado en el entorno local de pruebas (22/12/2026): 109 de 109 pruebas pasan y `lintDebug` termina sin errores. Las pantallas se revisaron dibujadas en la PC en claro, en oscuro y con letra al 130 % ([imágenes](../diseno-pantallas/pantallas)), no en un celular.
 
 ## CA-03 a mano, en el celular o el emulador
 
