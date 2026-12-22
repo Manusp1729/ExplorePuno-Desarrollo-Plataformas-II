@@ -88,4 +88,4 @@ fun ratingText(rating: Double?, count: Int): String =
     if (rating == null || count == 0) "Sin reseñas aún" else "★ %.1f (%d)".format(java.util.Locale.ROOT, rating, count)
 
 fun ratingDescription(rating: Double?, count: Int): String =
-    if (rating == null || count == 0) "Sin reseñas aún" else "Calificación %.1f de 5, %d reseñas".format(java.util.Locale.ROOT, rating, count)
+    if (rating == null || count == 0) "Sin reseñas aún" else "Calificación %.1f de 5, %d %s".format(java.util.Locale.ROOT, rating, count, if (count == 1) "reseña" else "reseñas")
