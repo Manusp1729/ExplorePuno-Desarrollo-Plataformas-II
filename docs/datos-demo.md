@@ -23,7 +23,7 @@ Son lugares que existen. Por eso van con `es_demo = false`. Las descripciones y 
 
 Las coordenadas de Cutimbo, Taquile y Amantaní son las menos seguras. En las islas basta con que el punto caiga sobre la isla.
 
-**Imágenes: faltan.** Los atractivos se cargan sin foto, y la Ficha muestra un recuadro con el nombre del lugar. Para agregar una foto se usa `PATCH /admin/lugares/{id}` con `imagenes: [{ url, descripcion, credito }]`. Conviene que sea una foto de Wikimedia Commons con licencia libre, y en `credito` va el autor y la licencia. La `descripcion` la lee el lector de pantalla (RNF-02).
+**Imágenes:** cada atractivo se carga con una foto de Wikimedia Commons (`backend/db/seeds/005_fotos_lugares.js`, de I3; autores en [créditos](licencias/creditos.md)). Solo se agrega si el lugar no tiene ninguna. Para poner otra se usa `PATCH /admin/lugares/{id}` con `imagenes: [{ url, descripcion, credito }]`. Conviene que sea una foto de Wikimedia Commons con licencia libre, y en `credito` va el autor y la licencia. La `descripcion` la lee el lector de pantalla (RNF-02).
 
 ## Negocios ficticios (5)
 
