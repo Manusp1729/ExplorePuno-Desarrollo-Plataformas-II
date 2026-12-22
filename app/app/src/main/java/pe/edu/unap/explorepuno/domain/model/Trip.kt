@@ -2,8 +2,8 @@ package pe.edu.unap.explorepuno.domain.model
 
 import java.time.LocalDate
 
-// Itinerarios de I3 guardados en el servidor. Se llaman "Trip" para no chocar con Itinerary,
-// el modelo local heredado de RoamReady.
+// Itinerarios de I3 guardados en el servidor (tabla itinerarios). Se llaman "Trip" en el código
+// y se muestran como "Itinerario" en la app.
 
 data class TripStop(
     val id: Int,

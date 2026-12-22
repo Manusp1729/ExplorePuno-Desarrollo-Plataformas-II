@@ -117,10 +117,23 @@ Debe terminar con `# fail 0`. Si dice `skipped`, PostgreSQL no está encendido o
 
 ## 5. Ejecutar la app
 
-1. Abre Android Studio, elige **Open** y selecciona la carpeta `app` (no la raíz del proyecto).
-2. Espera a que termine "Gradle sync". La primera vez descarga varias dependencias.
-3. En **Device Manager**, crea o inicia un emulador Pixel con API 34.
+1. Abre Android Studio, elige **Open** y selecciona la carpeta `app` que está dentro del repositorio, la que contiene `settings.gradle.kts`, `gradlew.bat` y la carpeta `gradle/`. Ejemplo: `C:\Users\<tú>\ExplorePuno-Desarrollo-Plataformas-II\app`.
+   - **No** abras la raíz del repositorio (ahí no hay `settings.gradle.kts`).
+   - **No** abras `app\app` (es el módulo, no el proyecto).
+2. Espera a que termine "Gradle sync". La primera vez descarga varias dependencias. Android Studio usa su propio JDK (*Gradle JDK: GRADLE_LOCAL_JAVA_HOME*, el JBR que viene con Android Studio); no hace falta instalar otro.
+3. En **Device Manager**, crea o inicia un emulador Pixel con API 34 o 35.
 4. Con el backend corriendo, pulsa **Run 'app'**.
+
+### Si sale "Task 'prepareKotlinBuildScriptModel' not found in project ':app'"
+
+Significa que Android Studio abrió el **módulo** `app\app` como si fuera el proyecto (o volvió a sincronizar un proyecto viejo al pulsar *Try again* en un aviso anterior). No es un error del código: desde la terminal `gradlew.bat :app:assembleDebug` compila bien.
+
+1. **File → Close Project** (cierra todas las ventanas de ExplorePuno).
+2. Si existe la carpeta `app\app\.idea`, bórrala. Es configuración local de Android Studio; no está en Git.
+3. En la pantalla de bienvenida, **Open** → la carpeta `app` del paso 1 (la que tiene `settings.gradle.kts`).
+4. Si aparece un aviso de sincronización viejo, ciérralo y usa **File → Sync Project with Gradle Files** (no *Try again*).
+
+Si después de cambiar de rama la compilación dice que no encuentra una clase que ya no existe (por ejemplo `RoamReadyApp`), son archivos compilados de la rama anterior: **Build → Clean Project** o `gradlew.bat clean` y vuelve a compilar.
 
 La app abre en Iniciar sesión. Entra con `turista@explorepuno.pe` o pulsa **Seguir como visitante**. En el emulador, la app llega al backend por `http://10.0.2.2:3000`, que es tu PC.
 

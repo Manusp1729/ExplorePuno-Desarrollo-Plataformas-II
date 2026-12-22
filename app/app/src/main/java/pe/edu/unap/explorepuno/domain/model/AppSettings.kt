@@ -1,9 +1,7 @@
 package pe.edu.unap.explorepuno.domain.model
 
+/** Preferencias de la app guardadas en DataStore (solo en el teléfono, no en el servidor). */
 data class AppSettings(
     val darkModeEnabled: Boolean = false,
-    val dynamicColorEnabled: Boolean = true,
-    val autoSyncEnabled: Boolean = true,
-    val cacheExpirationMillis: Long = CachePolicy.DEFAULT_EXPIRATION_MILLIS,
-    val isFirstLaunch: Boolean = true,
+    val dynamicColorEnabled: Boolean = false,
 )

@@ -2,15 +2,12 @@ package pe.edu.unap.explorepuno.di
 
 import pe.edu.unap.explorepuno.BuildConfig
 import pe.edu.unap.explorepuno.core.network.AuthInterceptor
-import pe.edu.unap.explorepuno.core.network.CatalogApi
-import pe.edu.unap.explorepuno.core.network.ConnectivityNetworkMonitor
-import pe.edu.unap.explorepuno.core.network.DemoCatalogDataSource
-import pe.edu.unap.explorepuno.core.network.CommunityApi
-import pe.edu.unap.explorepuno.core.network.ExplorePunoApi
-import pe.edu.unap.explorepuno.core.network.ItinerariesApi
-import pe.edu.unap.explorepuno.core.network.NetworkMonitor
-import pe.edu.unap.explorepuno.core.network.TravelApiService
-import dagger.Binds
+import pe.edu.unap.explorepuno.data.remote.api.CatalogApi
+import pe.edu.unap.explorepuno.data.remote.api.AdminApi
+import pe.edu.unap.explorepuno.data.remote.api.CommunityApi
+import pe.edu.unap.explorepuno.data.remote.api.AuthApi
+import pe.edu.unap.explorepuno.data.remote.api.CategoryApi
+import pe.edu.unap.explorepuno.data.remote.api.ItinerariesApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -56,7 +53,11 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideExplorePunoApi(retrofit: Retrofit): ExplorePunoApi = retrofit.create(ExplorePunoApi::class.java)
+    fun provideAuthApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCategoryApi(retrofit: Retrofit): CategoryApi = retrofit.create(CategoryApi::class.java)
 
     @Provides
     @Singleton
@@ -69,20 +70,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideCommunityApi(retrofit: Retrofit): CommunityApi = retrofit.create(CommunityApi::class.java)
-}
 
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class NetworkBindingsModule {
-    /**
-     * Datos de muestra de RoamReady (ciudades). Explorar ya usa GET /lugares con CatalogApi;
-     * esto queda solo para Favoritos e Itinerarios hasta que I3 e I4 los conecten al backend.
-     */
-    @Binds
+    @Provides
     @Singleton
-    abstract fun bindTravelApiService(implementation: DemoCatalogDataSource): TravelApiService
-
-    @Binds
-    @Singleton
-    abstract fun bindNetworkMonitor(implementation: ConnectivityNetworkMonitor): NetworkMonitor
+    fun provideAdminApi(retrofit: Retrofit): AdminApi = retrofit.create(AdminApi::class.java)
 }

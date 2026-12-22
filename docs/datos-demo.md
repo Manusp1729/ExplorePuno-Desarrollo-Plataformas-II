@@ -23,7 +23,23 @@ Son lugares que existen. Por eso van con `es_demo = false`. Las descripciones y 
 
 Las coordenadas de Cutimbo, Taquile y Amantaní son las menos seguras. En las islas basta con que el punto caiga sobre la isla.
 
-**Imágenes:** cada atractivo se carga con una foto de Wikimedia Commons (`backend/db/seeds/005_fotos_lugares.js`, de I3; autores en [créditos](licencias/creditos.md)). Solo se agrega si el lugar no tiene ninguna. Para poner otra se usa `PATCH /admin/lugares/{id}` con `imagenes: [{ url, descripcion, credito }]`. Conviene que sea una foto de Wikimedia Commons con licencia libre, y en `credito` va el autor y la licencia. La `descripcion` la lee el lector de pantalla (RNF-02).
+**Imágenes.** 9 de los 10 atractivos tienen foto de Wikimedia Commons con licencia libre (CC BY, CC BY-SA o CC0). El crédito (autor y licencia) se guarda en `imagenes_lugar.credito` y la ficha lo muestra debajo de cada foto, como piden esas licencias. Se eligieron fotos sin personas reconocibles. El mirador Kuntur Wasi no tiene foto libre en Commons y muestra la ilustración de su categoría, igual que los negocios ficticios. Si una foto no carga (sin red), también se ve la ilustración.
+
+| Lugar | Archivo en Commons | Autor y licencia |
+|---|---|---|
+| Islas flotantes de los Uros | [Uros3.jpg](https://commons.wikimedia.org/wiki/File:Uros3.jpg) | Cmunozjugo, CC BY-SA 3.0 |
+| Islas flotantes de los Uros | [Uros-floating-islands-puno-peru-aerial.jpg](https://commons.wikimedia.org/wiki/File:Uros-floating-islands-puno-peru-aerial.jpg) | Gentle, CC BY-SA 4.0 |
+| Isla Taquile | [Peru_Isla_Taquile.jpg](https://commons.wikimedia.org/wiki/File:Peru_Isla_Taquile.jpg) | Unukorno, CC BY 3.0 |
+| Isla Taquile | [Taquile_from_Amantani.jpg](https://commons.wikimedia.org/wiki/File:Taquile_from_Amantani.jpg) | Ingo Mehling, CC BY-SA 4.0 |
+| Isla Amantaní | [Atardecer_en_el_Apu_Pachatata,_2023.jpg](https://commons.wikimedia.org/wiki/File:Atardecer_en_el_Apu_Pachatata%2C_2023.jpg) | Abelchristian111, CC BY 4.0 |
+| Sillustani | [05_Sillustani_Peru_3399_(14955981029).jpg](https://commons.wikimedia.org/wiki/File:05_Sillustani_Peru_3399_(14955981029).jpg) | bobistraveling, CC BY 2.0 |
+| Cutimbo | [Chullpas_of_Cutimbo_in_Peru.jpg](https://commons.wikimedia.org/wiki/File:Chullpas_of_Cutimbo_in_Peru.jpg) | BrunoLocatelli, CC BY-SA 4.0 |
+| Catedral de Puno | [Basílica_Catedral_de_Puno_01.jpg](https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_Catedral_de_Puno_01.jpg) | Omar Vega Ramos, CC BY-SA 4.0 |
+| Arco Deustua | [Arco_Deustua_Puno.jpg](https://commons.wikimedia.org/wiki/File:Arco_Deustua_Puno.jpg) | Jordan Israel, CC BY-SA 4.0 |
+| Museo Carlos Dreyer | [Museo_Carlos_Dreyer_en_Puno_01.jpg](https://commons.wikimedia.org/wiki/File:Museo_Carlos_Dreyer_en_Puno_01.jpg) | Omar Vega Ramos, CC BY-SA 4.0 |
+| Buque Yavari | [Ship_MN_Yavari_1862,_in_Lake_Titicaca,_Puno,_Peru,_2010_a.jpg](https://commons.wikimedia.org/wiki/File:Ship_MN_Yavari_1862%2C_in_Lake_Titicaca%2C_Puno%2C_Peru%2C_2010_a.jpg) | Nils Öberg, CC0 |
+
+Para cambiar o agregar fotos se usa `PATCH /admin/lugares/{id}` con `imagenes: [{ url, descripcion, credito }]`. La `descripcion` la lee el lector de pantalla (RNF-02). La app se identifica ante Wikimedia con su propio User-Agent (`ExplorePunoApp`), porque Commons rechaza las descargas anónimas de `okhttp`.
 
 ## Negocios ficticios (5)
 

@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import pe.edu.unap.explorepuno.core.network.ApiException
-import pe.edu.unap.explorepuno.core.network.ItinerariesApi
+import pe.edu.unap.explorepuno.data.remote.api.ItinerariesApi
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 

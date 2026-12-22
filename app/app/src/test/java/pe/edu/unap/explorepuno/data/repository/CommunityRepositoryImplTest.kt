@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import pe.edu.unap.explorepuno.core.network.ApiException
-import pe.edu.unap.explorepuno.core.network.CommunityApi
+import pe.edu.unap.explorepuno.data.remote.api.CommunityApi
 import pe.edu.unap.explorepuno.domain.model.RecommendationRule
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -45,11 +45,13 @@ class CommunityRepositoryImplTest {
     fun `lee las resenas, el promedio y la propia oculta con su motivo`() = runBlocking {
         server.enqueue(json(200, """{"datos":[{"id":1,"calificacion":5,"comentario":"Bien","autor":"Ana","propia":false},
             {"id":2,"calificacion":9,"comentario":"inválida"}],"pagina":1,"tamano":10,"total":12,"promedio":4.5,"totalResenas":12,
+            "distribucion":{"1":0,"2":0,"3":0,"4":6,"5":6,"9":1},
             "miResena":{"id":3,"calificacion":1,"comentario":"x","autor":"Yo","propia":true,"estado":"OCULTA","motivoModeracion":"Fuera de tema"}}"""))
         val page = repository.reviews(7).getOrThrow()
         assertEquals("/api/v1/lugares/7/resenas?pagina=1&tamano=10", server.takeRequest().path)
         assertEquals(listOf(1), page.reviews.map { it.id })
         assertEquals(4.5, page.average!!, 0.001)
+        assertEquals(mapOf(1 to 0, 2 to 0, 3 to 0, 4 to 6, 5 to 6), page.distribution)
         assertTrue(page.hasMore)
         assertTrue(page.mine!!.isHidden)
         assertEquals("Fuera de tema", page.mine!!.moderationReason)

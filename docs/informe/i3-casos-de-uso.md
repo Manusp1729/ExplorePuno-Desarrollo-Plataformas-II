@@ -28,8 +28,8 @@ El usuario registrado también puede hacer lo del visitante.
 | **Actor** | Visitante o usuario registrado |
 | **Precondición** | El servidor está disponible |
 | **Flujo principal** | 1. El actor abre la pestaña Mapa.<br>2. La app pide los lugares publicados y muestra un marcador por lugar, con el ícono de su categoría.<br>3. El actor filtra por atractivos o negocios.<br>4. Toca un marcador y ve su tarjeta.<br>5. Toca «Ver ficha» y se abre el lugar. |
-| **Alternativas** | 2a. Varios lugares se enciman: se muestra un círculo con la cantidad; al tocarlo, el mapa se acerca.<br>3a. El actor toca «Lista» y ve los mismos lugares como lista. |
-| **Excepciones** | 2b. No hay red: mensaje y «Reintentar».<br>2c. No cargan las teselas de OpenStreetMap: el fondo queda gris y los marcadores siguen funcionando. |
+| **Alternativas** | 2a. Varios lugares se enciman: se muestra un círculo con la cantidad; al tocarlo, el mapa se acerca.<br>3a. El actor toca «Lista» y ve los mismos lugares como lista.<br>1a. El actor toca «Ver ubicación» en una ficha: el mapa abre centrado en ese lugar y desde ahí vuelve a la ficha. |
+| **Excepciones** | 2b. No hay red: mensaje y «Reintentar».<br>1b. El lugar de la ficha no tiene ubicación publicada: se avisa y se ve el mapa de la ciudad.<br>2c. No cargan las teselas de OpenStreetMap: el fondo queda gris y los marcadores siguen funcionando. |
 | **Postcondición** | La vista del mapa se conserva al volver. |
 
 ## CU-09 · Ver distancias desde mi ubicación (RF-06, CA-03)

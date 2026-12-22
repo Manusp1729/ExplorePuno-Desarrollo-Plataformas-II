@@ -177,7 +177,7 @@
   </ol>
 
   <div class="nota" style="margin-top:24pt">
-    <p><b>Estado del documento.</b> Versión 2 del 21 de diciembre de 2026. Describe lo que está realmente en el repositorio <code>Manusp1729/ExplorePuno-Desarrollo-Plataformas-II</code> en esa fecha, en las ramas <code>i2/catalogo</code>, <code>i3/mapa-itinerarios</code> e <code>i4/resenas-favoritos</code>, que aún deben integrarse a <code>main</code>. Los ocho módulos de la guía están implementados. Lo que falta comprobar a mano en un dispositivo (capturas, TalkBack, CA-10 con otra persona) se señala como <span class="mid">Parcial</span>.</p>
+    <p><b>Estado del documento.</b> Versión 3 del 22 de diciembre de 2026. Describe lo que está en la rama <code>main</code> del repositorio <code>Manusp1729/ExplorePuno-Desarrollo-Plataformas-II</code> después de integrar los PR #10 (panel de administración), #12 (diseño visual) y #13 (reorganización MVVM), más la rama <code>cierre/requisitos</code> (fotos, opción de colores y verificación final). Los ocho módulos de la guía están implementados y se probaron de punta a punta en el emulador. Lo que sigue pendiente se señala como <span class="mid">Parcial</span>.</p>
   </div>
 </section>
 
@@ -186,7 +186,7 @@
 <h1 id="resumen">Resumen</h1>
 <p>El presente informe documenta el análisis, diseño, implementación y pruebas de <b>ExplorePuno</b>, una aplicación móvil para Android que reúne en un solo lugar la información de los atractivos turísticos y los negocios de la región de Puno (restaurantes, hospedajes, transporte y servicios), permite ubicarlos en un mapa, organizar visitas mediante itinerarios y compartir experiencias con calificaciones y comentarios.</p>
 <p>La solución se construyó como un sistema cliente-servidor. La aplicación se desarrolló en Kotlin con Jetpack Compose siguiendo el patrón MVVM, con inyección de dependencias mediante Hilt, consumo de servicios con Retrofit y OkHttp, preferencias en DataStore, caché local en Room y almacenamiento cifrado del token de sesión en el Android Keystore. El servidor es una API REST propia escrita en Node.js con Express sobre una base de datos PostgreSQL 16, con esquema versionado mediante migraciones, datos de demostración identificados, autenticación con JSON Web Tokens, control de acceso por roles verificado en el servidor, auditoría de las acciones administrativas y documentación interactiva con OpenAPI y Swagger UI.</p>
-<p>A la fecha de este informe están implementados y probados el núcleo del sistema (registro, inicio y cierre de sesión, perfil, roles, administración de usuarios y categorías) y el catálogo de atractivos y negocios (búsqueda sin distinción de tildes, filtros por tipo y categoría, paginación, ficha del lugar, gestión del responsable de negocio mediante solicitudes de cambio moderadas y administración del catálogo). A esto se suman el mapa con OpenStreetMap y la ubicación pedida en contexto, cuya posición nunca sale del teléfono; los itinerarios guardados en el servidor, con su vista de agenda y el reordenamiento de paradas; las calificaciones de 1 a 5 con promedio y moderación; y los favoritos con recomendaciones que explican su motivo. El backend cuenta con 56 pruebas automáticas, todas aprobadas, y la aplicación con 106 pruebas unitarias, de las cuales 105 aprueban en Windows, y 21 pruebas instrumentadas.</p>
+<p>A la fecha de este informe están implementados y probados el núcleo del sistema (registro, inicio y cierre de sesión, perfil, roles, administración de usuarios y categorías) y el catálogo de atractivos y negocios (búsqueda sin distinción de tildes, filtros por tipo y categoría, paginación, ficha del lugar, gestión del responsable de negocio mediante solicitudes de cambio moderadas y administración del catálogo). A esto se suman el mapa con OpenStreetMap y la ubicación pedida en contexto, cuya posición nunca sale del teléfono; los itinerarios guardados en el servidor, con su vista de agenda y el reordenamiento de paradas; las calificaciones de 1 a 5 con promedio y moderación; y los favoritos con recomendaciones que explican su motivo. El backend cuenta con 56 pruebas automáticas y la aplicación con 90 pruebas unitarias y 3 instrumentadas; todas aprueban en Windows y en la integración continua.</p>
 <p class="clave"><b>Palabras clave:</b> Android, Jetpack Compose, MVVM, API REST, PostgreSQL, JWT, turismo, Puno.</p>
 </section>
 
@@ -219,13 +219,13 @@
 </ol>
 
 <h2 id="c1-4">1.4 Alcance y limitaciones</h2>
-<p><b>Alcance.</b> Aplicación para Android 8.0 (API 26) o superior, interfaz en español, backend REST con PostgreSQL ejecutable en la red local del equipo, panel de administración mediante Swagger UI y datos de demostración de diez atractivos reales y cinco negocios ficticios.</p>
+<p><b>Alcance.</b> Aplicación para Android 8.0 (API 26) o superior, interfaz en español, backend REST con PostgreSQL ejecutable en la red local del equipo, panel de administración en la app (con Swagger UI para las operaciones avanzadas) y datos de demostración de diez atractivos reales y cinco negocios ficticios.</p>
 <p><b>Limitaciones.</b></p>
 <ul>
   <li>El backend se ejecuta en una computadora del equipo; no se despliega en un servidor público.</li>
   <li>Las coordenadas de los atractivos se escribieron como referencia y deben comprobarse en OpenStreetMap antes de la demostración (ver Anexo B).</li>
-  <li>Los atractivos aún no tienen fotografías con licencia libre cargadas.</li>
-  <li>No existe un panel web de administración propio: el administrador opera desde Swagger UI.</li>
+  <li>Nueve de los diez atractivos tienen fotografía con licencia libre de Wikimedia Commons; Kuntur Wasi muestra la ilustración de su categoría.</li>
+  <li>Crear lugares nuevos, editar todos sus campos y asignar responsables se hace desde Swagger UI; la app permite publicarlos u ocultarlos.</li>
   <li>El mapa necesita internet para descargar las teselas de OpenStreetMap; no hay mapas sin conexión.</li>
 </ul>
 
@@ -286,9 +286,14 @@
     <tr><td>21/12/2026</td><td>Rama <code>i2/catalogo</code></td><td>Migración 002, datos demo, rutas del catálogo y de administración, 17 pruebas del backend; Explorar, Ficha y Mis negocios en la app con 14 pruebas unitarias.</td></tr>
     <tr><td>21/12/2026</td><td>Rama <code>i3/mapa-itinerarios</code></td><td>Migración 003 y rutas de itinerarios con 5 pruebas; mapa con osmdroid, ubicación en contexto e itinerarios en la app con 17 pruebas unitarias.</td></tr>
     <tr><td>21/12/2026</td><td>Rama <code>i4/resenas-favoritos</code></td><td>Migración 004, reseñas, favoritos, recomendaciones y moderación con 6 pruebas; reseñas en la ficha y pestaña Favoritos con 14 pruebas unitarias.</td></tr>
+    <tr><td>21/12/2026</td><td>PR #6, #7 y #8</td><td>Integración a <code>main</code> de las ramas de I2, I3 e I4.</td></tr>
+    <tr><td>22/12/2026</td><td>PR #9</td><td>Mejoras de reseñas y favoritos: actualización al volver y desglose por estrellas.</td></tr>
+    <tr><td>22/12/2026</td><td>PR #10</td><td>Panel de administración en la app: usuarios, reseñas, solicitudes y catálogo.</td></tr>
+    <tr><td>22/12/2026</td><td>PR #12</td><td>Diseño visual con identidad de Puno: portada, ilustraciones por categoría, colores e íconos.</td></tr>
+    <tr><td>22/12/2026</td><td>PR #13</td><td>Reorganización MVVM: sin la plantilla RoamReady, capas de datos separadas, rutas tipadas y módulos en español. Conserva el diseño del PR #12.</td></tr>
   </tbody>
 </table>
-<p class="caption"><b>Tabla 2.</b> Principales integraciones al repositorio. Todas las ejecuciones de CI sobre <code>main</code> terminaron con éxito. Las tres ramas de I2, I3 e I4 están en GitHub y falta integrarlas a <code>main</code>.</p>
+<p class="caption"><b>Tabla 2.</b> Principales integraciones al repositorio. Todas las ejecuciones de CI sobre <code>main</code> terminaron con éxito. Antes de integrar #12 y #13 se dejó la etiqueta <code>respaldo/main-antes-de-12-13</code> como punto de recuperación.</p>
 
 <!-- ============================ CAPÍTULO IV ============================ -->
 <h1 id="cap4"><span class="num">CAPÍTULO IV</span>Análisis de requisitos</h1>
@@ -300,14 +305,14 @@
     <tr><td>Visitante</td><td>sin sesión</td><td>Explorar fichas publicadas, buscar, ver el mapa y las categorías. No publica ni guarda nada.</td><td>Las rutas públicas no exigen token; las demás responden 401.</td></tr>
     <tr><td>Usuario registrado</td><td><code>USUARIO</code></td><td>Lo anterior, más su perfil, favoritos, itinerarios y reseñas propias.</td><td>Cada consulta filtra por el usuario del token; un id ajeno responde 404.</td></tr>
     <tr><td>Responsable de negocio</td><td><code>RESPONSABLE</code></td><td>Lo anterior, más ver los negocios que se le asignaron y pedir cambios que el administrador aprueba.</td><td><code>exigirRol('RESPONSABLE')</code> y la tabla <code>negocio_responsables</code>.</td></tr>
-    <tr><td>Administrador</td><td><code>ADMIN</code></td><td>Usuarios, roles, categorías, catálogo, solicitudes y moderación desde Swagger UI.</td><td><code>exigirRol('ADMIN')</code>; toda acción queda en <code>auditoria</code>.</td></tr>
+    <tr><td>Administrador</td><td><code>ADMIN</code></td><td>Usuarios, roles, categorías, catálogo, solicitudes y moderación desde Perfil → Administración (y Swagger UI).</td><td><code>exigirRol('ADMIN')</code>; toda acción queda en <code>auditoria</code>.</td></tr>
     <tr><td>Servicio de mapas</td><td>externo</td><td>OpenStreetMap entrega las teselas; el GPS del dispositivo, la posición.</td><td>La ubicación del usuario no se envía al servidor.</td></tr>
   </tbody>
 </table>
 <p class="caption"><b>Tabla 3.</b> Actores del sistema y verificación de sus permisos.</p>
 
 <h2 id="c4-2">4.2 Requisitos funcionales</h2>
-<p>Estado al 21/12/2026: <span class="ok">Hecho</span> = implementado y probado; <span class="mid">Parcial</span> = implementado en una parte del sistema; <span class="no">Pendiente</span> = sin implementar.</p>
+<p>Estado al 22/12/2026: <span class="ok">Hecho</span> = implementado y probado; <span class="mid">Parcial</span> = implementado en una parte del sistema; <span class="no">Pendiente</span> = sin implementar.</p>
 <table>
   <thead><tr><th style="width:9%">Código</th><th style="width:44%">Requisito</th><th style="width:10%">Resp.</th><th style="width:12%">Estado</th><th>Evidencia</th></tr></thead>
   <tbody>
@@ -411,7 +416,7 @@
 <table>
   <tbody>
     <tr><th style="width:22%">Actor</th><td>Administrador.</td></tr>
-    <tr><th>Flujo principal</th><td>1. En Swagger UI consulta <code>GET /admin/solicitudes</code>. 2. Ejecuta <code>PATCH /admin/solicitudes/{id}</code> con <code>APROBAR</code>. 3. En la misma transacción se actualiza la ficha y se registra la acción en <code>auditoria</code> con los valores anteriores y nuevos.</td></tr>
+    <tr><th>Flujo principal</th><td>1. En Perfil → Administración → Solicitudes la app pide <code>GET /admin/solicitudes</code>. 2. Al tocar «Aprobar» envía <code>PATCH /admin/solicitudes/{id}</code> con <code>APROBAR</code> (lo mismo se puede hacer desde Swagger UI). 3. En la misma transacción se actualiza la ficha y se registra la acción en <code>auditoria</code> con los valores anteriores y nuevos.</td></tr>
     <tr><th>Flujo alterno</th><td>2a. Con <code>RECHAZAR</code> es obligatorio escribir un motivo; el responsable lo ve en Mis negocios.</td></tr>
   </tbody>
 </table>
@@ -467,7 +472,7 @@
 <table>
   <thead><tr><th style="width:12%">Capa</th><th style="width:28%">Tecnología</th><th>Motivo</th></tr></thead>
   <tbody>
-    <tr><td>App</td><td>Kotlin, Jetpack Compose, MVVM, Hilt</td><td>Exigidos por la guía; ya presentes en la base RoamReady-Android (MIT).</td></tr>
+    <tr><td>App</td><td>Kotlin, Jetpack Compose, MVVM, Hilt</td><td>Exigidos por la guía. La app partió de la plantilla RoamReady-Android (MIT); lo que no se usaba se quitó en el PR #13.</td></tr>
     <tr><td>App</td><td>Retrofit 3, OkHttp 4, Gson</td><td>Cliente REST tipado; el interceptor agrega el token a cada solicitud.</td></tr>
     <tr><td>App</td><td>Room, DataStore</td><td>Caché local y preferencias (tema, caché).</td></tr>
     <tr><td>App</td><td>Android Keystore</td><td>La guía exige proteger el token y no guardarlo como dato común.</td></tr>
@@ -603,19 +608,19 @@
 <p class="caption"><b>Tabla 8.</b> Componentes del backend.</p>
 
 <h2 id="c6-2">6.2 Aplicación Android</h2>
-<p>La app parte del proyecto de código abierto RoamReady-Android (licencia MIT, cuya licencia se conserva en <code>app/LICENSE</code>) y se adaptó a ExplorePuno con un paquete propio (<code>pe.edu.unap.explorepuno</code>), red real hacia el backend y la interfaz en español. Su estructura es:</p>
+<p>La app partió del proyecto de código abierto RoamReady-Android (licencia MIT, cuya licencia se conserva en <code>app/LICENSE</code>) y se adaptó a ExplorePuno con un paquete propio (<code>pe.edu.unap.explorepuno</code>), red real hacia el backend y la interfaz en español. En el PR #13 se quitaron las pantallas y clases de la plantilla que ya no se usaban (de 198 a 113 archivos Kotlin) y se ordenó el código por capas y por módulo. Su estructura es:</p>
 <table>
   <thead><tr><th style="width:18%">Paquete</th><th>Contenido</th></tr></thead>
   <tbody>
-    <tr><td><code>feature/</code></td><td>Pantallas Compose y sus ViewModel: auth, catalog, placedetail, business, map, trips, reviews, favorites, profile y settings. Las carpetas heredadas <code>itinerary</code> y <code>saved</code> ya no están en la navegación.</td></tr>
+    <tr><td><code>feature/</code></td><td>Un paquete por módulo de la guía, cada uno con sus pantallas Compose y sus ViewModel: <code>autenticacion</code>, <code>perfil</code>, <code>catalogo</code>, <code>detalle</code>, <code>negocios</code>, <code>mapa</code>, <code>itinerarios</code>, <code>resenas</code>, <code>favoritos</code>, <code>recomendaciones</code> y <code>administracion</code>.</td></tr>
     <tr><td><code>domain/</code></td><td>Modelos (<code>User</code>, <code>Category</code>, <code>CatalogPlace</code>, <code>Business</code>…) e interfaces de repositorio.</td></tr>
-    <tr><td><code>data/</code></td><td>DTO, mapeadores y repositorios que llaman a la API con <code>apiCall</code>.</td></tr>
-    <tr><td><code>core/</code></td><td>Red (<code>ExplorePunoApi</code>, <code>CatalogApi</code>, <code>ItinerariesApi</code>, <code>CommunityApi</code>, <code>AuthInterceptor</code>), ubicación (<code>LocationProvider</code>), sesión (<code>SessionManager</code>, <code>KeystoreTokenCipher</code>), base local, navegación y componentes comunes.</td></tr>
+    <tr><td><code>data/</code></td><td><code>remote/api</code> (interfaces Retrofit: <code>AuthApi</code>, <code>CategoryApi</code>, <code>CatalogApi</code>, <code>ItinerariesApi</code>, <code>CommunityApi</code>, <code>AdminApi</code>), <code>remote/dto</code>, <code>local</code> (Room para la caché de categorías y DataStore para las preferencias), <code>mapper</code> y <code>repository</code>, cuyas implementaciones llaman a la API con <code>apiCall</code>.</td></tr>
+    <tr><td><code>core/</code></td><td>Navegación (<code>navegacion/Rutas.kt</code>, <code>AppNav.kt</code>, <code>BarraNavegacion.kt</code>), red (<code>ApiError</code>, <code>AuthInterceptor</code>), ubicación (<code>LocationProvider</code>), sesión (<code>SessionManager</code>, <code>KeystoreTokenCipher</code>), <code>UiState</code> y el sistema de diseño (tema de Puno, tarjetas, ilustraciones y estados de carga, vacío y error).</td></tr>
     <tr><td><code>di/</code></td><td>Módulos Hilt de red, sesión, base local y repositorios.</td></tr>
   </tbody>
 </table>
 <p class="caption"><b>Tabla 9.</b> Paquetes de la aplicación.</p>
-<p>Toda llamada a la red pasa por la función <code>apiCall { }</code>, que convierte cualquier falla en una <code>ApiException</code> con un mensaje en español: sin red o servidor apagado, error enviado por el servidor o respuesta inválida. Si el servidor responde 401, la sesión local se borra y la app vuelve al modo visitante. La navegación tiene cinco pestañas: Explorar, Mapa, Itinerarios, Favoritos y Perfil.</p>
+<p>Toda llamada a la red pasa por la función <code>apiCall { }</code>, que convierte cualquier falla en una <code>ApiException</code> con un mensaje en español: sin red o servidor apagado, error enviado por el servidor o respuesta inválida. Si el servidor responde 401, la sesión local se borra y la app vuelve al modo visitante. La navegación tiene cinco pestañas: Explorar, Mapa, Itinerarios, Favoritos y Perfil. Las rutas son clases <code>@Serializable</code> en <code>Rutas.kt</code>, de modo que el compilador revisa los argumentos (por ejemplo, el id del lugar) y no hay cadenas de texto repetidas.</p>
 
 <h2 id="c6-3">6.3 Módulo de catálogo (I2)</h2>
 <h3>Búsqueda en el servidor</h3>
@@ -623,7 +628,7 @@
 <h3>Pantalla Explorar</h3>
 <p>El <code>CatalogViewModel</code> mantiene el filtro, la lista acumulada, el total y si hay más páginas. La búsqueda espera 400 ms desde la última tecla antes de consultar, para no enviar una solicitud por cada letra; cada búsqueda nueva cancela la anterior y cualquier «Cargar más» en curso. Al unir páginas se eliminan duplicados por id, por si el catálogo cambió entre una página y otra. Si se elige el tipo «Negocios», se quita una categoría de atractivos que estuviera seleccionada. Las tarjetas muestran la etiqueta «Dato de demostración» cuando <code>esDemo</code> es verdadero.</p>
 <h3>Ficha del lugar</h3>
-<p>Muestra la galería de imágenes con su crédito, la descripción, las recomendaciones prácticas, el horario, la dirección, el precio referencial, el contacto y la fuente del dato. Los botones Llamar, Sitio web y Ver ubicación abren las aplicaciones del teléfono; si no existe una aplicación para esa acción, no ocurre nada en lugar de cerrarse.</p>
+<p>Muestra la galería de imágenes con su crédito, la descripción, las recomendaciones prácticas, el horario, la dirección, el precio referencial, el contacto y la fuente del dato. Ver ubicación abre el mapa de la propia aplicación centrado en el lugar, con su marcador resaltado, y desde ahí se vuelve a la ficha sin perder su estado. Los botones Llamar, Sitio web y Cómo llegar abren las aplicaciones del teléfono; si no existe una aplicación para esa acción, no ocurre nada en lugar de cerrarse.</p>
 <h3>Mis negocios y moderación</h3>
 <p>El responsable no edita la ficha pública: envía una solicitud con solo los campos que cambian y el administrador la aprueba o la rechaza. Al aprobar, la ficha se actualiza y la auditoría guarda los valores anteriores y nuevos en una sola transacción. La app desactiva «Pedir un cambio» mientras haya una solicitud pendiente y muestra el motivo de un rechazo.</p>
 
@@ -661,12 +666,12 @@
     <tr><td>Backend: catálogo (I2)</td><td>17</td><td>CA-01, CA-02, CA-08, RF-13 y RNF-03; incluye filas de I2 en la prueba CA-07.</td></tr>
     <tr><td>Backend: itinerarios (I3)</td><td>5</td><td>CA-04, RF-07, RF-08 y un itinerario ajeno; filas de I3 en CA-07.</td></tr>
     <tr><td>Backend: reseñas, favoritos y recomendaciones (I4)</td><td>6</td><td>CA-05, CA-06, moderación (CA-08), RF-12 y una reseña ajena; filas de I4 en CA-07.</td></tr>
-    <tr><td>App: pruebas unitarias</td><td>106</td><td>Sesión, autenticación, caché y sincronización; catálogo (14); mapa e itinerarios: <code>MapViewModelTest</code>, <code>TripViewModelsTest</code>, <code>TripRepositoryImplTest</code> (17); reseñas y favoritos: <code>PlaceReviewsViewModelTest</code>, <code>FavoritesViewModelTest</code>, <code>CommunityRepositoryImplTest</code> (14).</td></tr>
-    <tr><td>App: pruebas instrumentadas</td><td>21</td><td>Pantallas y base local en el emulador.</td></tr>
+    <tr><td>App: pruebas unitarias</td><td>90</td><td>Sesión, autenticación, caché y sincronización; catálogo (14); mapa e itinerarios: <code>MapViewModelTest</code>, <code>TripViewModelsTest</code>, <code>TripRepositoryImplTest</code> (17); reseñas y favoritos: <code>PlaceReviewsViewModelTest</code>, <code>FavoritesViewModelTest</code>, <code>CommunityRepositoryImplTest</code> (14).</td></tr>
+    <tr><td>App: pruebas instrumentadas</td><td>3</td><td>Caché de categorías en Room (<code>CategoryDaoTest</code>) y contexto de la app, en el emulador. Las 21 anteriores probaban pantallas de la plantilla RoamReady y se fueron con ella.</td></tr>
   </tbody>
 </table>
 <p class="caption"><b>Tabla 10.</b> Pruebas automáticas del proyecto. El backend suma 56 pruebas.</p>
-<p>Resultados registrados el 21/12/2026 en Windows con PostgreSQL 16 local: <code>npm test</code> dio 56 de 56 pruebas aprobadas en el backend, y <code>gradlew :app:testDebugUnitTest</code> dio 105 de 106 en la app. La prueba que falla, <code>RoamReadyPreferencesDataSourceTest</code>, ya fallaba antes de estos cambios: DataStore no puede renombrar su archivo temporal en Windows, y la prueba pasa en el CI de Linux. Las pruebas de las ramas <code>i3</code> e <code>i4</code> volverán a correr en el CI al abrir sus <i>pull requests</i>.</p>
+<p>Resultados registrados el 22/12/2026 en Windows con PostgreSQL 16 local y el emulador Pixel 7 (Android 15): <code>npm test</code> dio 56 de 56, <code>gradlew :app:testDebugUnitTest</code> dio 90 de 90 y <code>gradlew connectedDebugAndroidTest</code> dio 3 de 3. La prueba de preferencias que fallaba en Windows se reescribió con un DataStore en memoria y ahora pasa. Las dos tareas de GitHub Actions (<code>Android CI</code> y <code>Backend CI</code>) están en verde sobre <code>main</code>. El detalle está en <code>docs/06-pruebas/verificacion-final.md</code>.</p>
 
 <h2 id="c7-3">7.3 Criterios de aceptación</h2>
 <table>
@@ -674,14 +679,14 @@
   <tbody>
     <tr><td>CA-01</td><td>Explorar y abrir detalles</td><td>I2</td><td class="ok">Cumple</td><td><code>catalogo.test.js</code>; Explorar y Ficha en la app</td></tr>
     <tr><td>CA-02</td><td>Búsqueda y filtros coherentes</td><td>I2</td><td class="ok">Cumple</td><td>Búsqueda sin tildes, filtros combinados, páginas sin repetición</td></tr>
-    <tr><td>CA-03</td><td>Mapa con permiso concedido y denegado</td><td>I3</td><td class="mid">Parcial</td><td><code>MapViewModelTest</code> cubre concedido, denegado, apagado y sin señal; falta la prueba a mano en el emulador</td></tr>
-    <tr><td>CA-04</td><td>Itinerario con dos lugares, reordenar y volver a consultar</td><td>I3</td><td class="ok">Cumple</td><td><code>itinerarios.test.js</code> y <code>TripViewModelsTest</code></td></tr>
-    <tr><td>CA-05</td><td>Favoritos persisten tras reiniciar</td><td>I4</td><td class="ok">Cumple</td><td>Están en el servidor; la prueba los lee con una sesión nueva</td></tr>
+    <tr><td>CA-03</td><td>Mapa con permiso concedido y denegado</td><td>I3</td><td class="ok">Cumple</td><td><code>MapViewModelTest</code> cubre concedido, denegado, apagado y sin señal. A mano en el emulador: aviso antes del permiso y, al concederlo, «A 340 m de ti» (ubicación simulada)</td></tr>
+    <tr><td>CA-04</td><td>Itinerario con dos lugares, reordenar y volver a consultar</td><td>I3</td><td class="ok">Cumple</td><td><code>itinerarios.test.js</code> y <code>TripViewModelsTest</code>. A mano: bajar una parada, salir y volver a entrar; el orden se mantiene</td></tr>
+    <tr><td>CA-05</td><td>Favoritos persisten tras reiniciar</td><td>I4</td><td class="ok">Cumple</td><td>Están en el servidor; la prueba los lee con una sesión nueva. A mano: guardar, cerrar la app y abrirla; el favorito sigue</td></tr>
     <tr><td>CA-06</td><td>Reseña válida guardada y reflejada en el promedio; inválida rechazada</td><td>I4</td><td class="ok">Cumple</td><td><code>resenas-favoritos.test.js</code> y <code>PlaceReviewsViewModelTest</code></td></tr>
     <tr><td>CA-07</td><td>No se puede modificar un recurso ajeno manipulando la solicitud</td><td>I1</td><td class="ok">Cumple</td><td>29 rutas de I1 a I4 probadas con 4 actores; itinerario ajeno 404, reseña ajena 403</td></tr>
     <tr><td>CA-08</td><td>El administrador actualiza un registro o modera con control en el backend</td><td>I2, I4</td><td class="ok">Cumple</td><td>Edición, publicar u ocultar, aprobar o rechazar, y ocultar reseñas, todo con auditoría</td></tr>
-    <tr><td>CA-09</td><td>Pérdida de red con error recuperable sin cierre</td><td>I1</td><td class="mid">Parcial</td><td>Todas las pantallas conectadas usan <code>UiState</code> y tienen pruebas sin red; falta repetir la guía a mano con Mapa, Itinerarios y Favoritos</td></tr>
-    <tr><td>CA-10</td><td>Otra persona levanta backend y app con el README</td><td>I1</td><td class="mid">Parcial</td><td>Manual escrito; falta la prueba con una persona de otro grupo</td></tr>
+    <tr><td>CA-09</td><td>Pérdida de red con error recuperable sin cierre</td><td>I1</td><td class="ok">Cumple</td><td>Pruebas sin red en los ViewModel. A mano: con wifi y datos apagados aparece el error con «Reintentar» y, al volver la red, carga; 0 cierres en <code>logcat</code></td></tr>
+    <tr><td>CA-10</td><td>Otra persona levanta backend y app con el README</td><td>I1</td><td class="mid">Parcial</td><td>Se clonó <code>main</code> en una carpeta nueva y, siguiendo solo el README con bases vacías, el backend levantó (56 de 56) y la app compiló. Falta que lo haga una persona de otro grupo</td></tr>
   </tbody>
 </table>
 <p class="caption"><b>Tabla 11.</b> Estado de los criterios de aceptación.</p>
@@ -691,9 +696,9 @@
   <thead><tr><th style="width:5%">N.º</th><th style="width:47%">Defecto o riesgo</th><th>Acción</th></tr></thead>
   <tbody>
     <tr><td>1</td><td>Las coordenadas de los atractivos no se comprobaron en OpenStreetMap; las menos seguras son Cutimbo, Taquile y Amantaní.</td><td>Manuel las revisa con los enlaces de <code>docs/datos-demo.md</code> antes de la demostración.</td></tr>
-    <tr><td>2</td><td>Los atractivos no tienen fotografías.</td><td>Cargar fotos de Wikimedia Commons con autor y licencia en <code>credito</code>.</td></tr>
-    <tr><td>3</td><td>Las pantallas heredadas de RoamReady para Favoritos e Itinerarios (ciudades de muestra) siguen en el código, aunque ya no están en la navegación.</td><td>Borrarlas junto con sus pruebas instrumentadas antes de la entrega final.</td></tr>
-    <tr><td>4</td><td>Quedan nombres heredados de RoamReady en el código (<code>RoamReadyDatabase</code>, <code>RoamReadyApp</code>).</td><td>Renombrar antes de la entrega final.</td></tr>
+    <tr><td>2</td><td>Kuntur Wasi no tiene foto libre en Wikimedia Commons; los otros 9 atractivos sí. Las fotos necesitan internet.</td><td>Si una foto no carga, la ficha muestra la ilustración de su categoría.</td></tr>
+    <tr><td>3</td><td>El administrador solo publica u oculta lugares desde la app; crear un lugar, editar todos sus campos o asignar responsables se hace con la API.</td><td>Usar Swagger en <code>/docs</code>; está en el manual de uso.</td></tr>
+    <tr><td>4</td><td>La auditoría se guarda en la tabla <code>auditoria</code>, pero no tiene pantalla ni ruta de consulta.</td><td>Consultarla con SQL (manual de uso, sección 8).</td></tr>
     <tr><td>5</td><td>En Mis negocios, dejar un campo vacío no lo borra.</td><td>Decisión de diseño documentada en la pantalla; si se necesita borrar un dato, lo hace el administrador.</td></tr>
     <tr><td>6</td><td>El backend solo es accesible en la red local.</td><td>Para la demostración, PC y celular en la misma red Wi-Fi (ver Anexo A).</td></tr>
     <tr><td>7</td><td>El mapa necesita internet para descargar las teselas; sin red muestra solo las ya guardadas.</td><td>Abrir el mapa una vez con red antes de la demostración; la lista funciona igual.</td></tr>
@@ -710,30 +715,30 @@
   <thead><tr><th style="width:30%">Módulo de la guía</th><th style="width:10%">Resp.</th><th style="width:10%">Backend</th><th style="width:10%">App</th><th>Observación</th></tr></thead>
   <tbody>
     <tr><td>1. Usuarios y perfiles</td><td>I1</td><td class="ok">Hecho</td><td class="ok">Hecho</td><td>La recuperación de clave se resuelve con la clave temporal que asigna el administrador.</td></tr>
-    <tr><td>2. Atractivos</td><td>I2</td><td class="ok">Hecho</td><td class="ok">Hecho</td><td>Faltan fotos y comprobar coordenadas.</td></tr>
+    <tr><td>2. Atractivos</td><td>I2</td><td class="ok">Hecho</td><td class="ok">Hecho</td><td>9 de 10 atractivos con foto y crédito; falta comprobar coordenadas.</td></tr>
     <tr><td>3. Negocios</td><td>I2</td><td class="ok">Hecho</td><td class="ok">Hecho</td><td>La valoración agregada sale de las reseñas visibles (módulo 6).</td></tr>
     <tr><td>4. Mapas y GPS</td><td>I3</td><td>—</td><td class="ok">Hecho</td><td>No necesita rutas propias: la ubicación no viaja al servidor.</td></tr>
     <tr><td>5. Itinerarios</td><td>I3</td><td class="ok">Hecho</td><td class="ok">Hecho</td><td>Agenda, paradas en orden, visitado.</td></tr>
     <tr><td>6. Calificaciones</td><td>I4</td><td class="ok">Hecho</td><td class="ok">Hecho</td><td>Anti-duplicado en la base; promedio sin las ocultas.</td></tr>
     <tr><td>7. Favoritos y recomendaciones</td><td>I4</td><td class="ok">Hecho</td><td class="ok">Hecho</td><td>Reglas publicadas con cada respuesta.</td></tr>
-    <tr><td>8. Administración</td><td>I1, I2, I4</td><td class="ok">Hecho</td><td>Swagger</td><td>La administración se hace desde <code>/docs</code>, sin pantalla propia en la app.</td></tr>
+    <tr><td>8. Administración</td><td>I1, I2, I4</td><td class="ok">Hecho</td><td class="ok">Hecho</td><td>Panel con usuarios, reseñas, solicitudes y catálogo (PR #10). Crear y editar lugares completos sigue en Swagger.</td></tr>
   </tbody>
 </table>
-<p class="caption"><b>Tabla 13.</b> Avance por módulo al 21/12/2026.</p>
+<p class="caption"><b>Tabla 13.</b> Avance por módulo al 22/12/2026.</p>
 
 <h2 id="c8-2">8.2 Evaluación frente a la rúbrica</h2>
 <p>La tabla relaciona cada criterio de la rúbrica (100 puntos) con la evidencia disponible. No es una calificación: sirve para que el equipo sepa dónde concentrar el trabajo restante.</p>
 <table>
   <thead><tr><th style="width:28%">Criterio</th><th style="width:8%">Peso</th><th style="width:44%">Evidencia actual</th><th>Lo que falta</th></tr></thead>
   <tbody>
-    <tr><td>Funcionalidad</td><td>25</td><td>Los ocho módulos: sesión, catálogo, negocios, mapa, itinerarios, reseñas, favoritos, recomendaciones y administración.</td><td>Probar todo a mano en un celular real.</td></tr>
-    <tr><td>Arquitectura y código</td><td>15</td><td>MVVM por capas, Hilt, repositorios con <code>Result</code>, CI en cada PR.</td><td>Renombrar lo heredado de RoamReady.</td></tr>
-    <tr><td>Backend, API y BD</td><td>15</td><td>API propia, migraciones, datos demo identificados, OpenAPI, transacciones y auditoría.</td><td>Integrar las ramas a <code>main</code>.</td></tr>
-    <tr><td>UX y accesibilidad</td><td>10</td><td>Español, estados RF-15, descripciones para TalkBack, Material 3.</td><td>Diseño de pantallas a mano y revisión con TalkBack.</td></tr>
-    <tr><td>Mapa, GPS y privacidad</td><td>10</td><td>osmdroid, permiso en contexto con cuatro estados, distancias en el teléfono, la posición nunca se envía.</td><td>Comprobar las coordenadas y la prueba CA-03 a mano.</td></tr>
+    <tr><td>Funcionalidad</td><td>25</td><td>Los ocho módulos: sesión, catálogo, negocios, mapa, itinerarios, reseñas, favoritos, recomendaciones y administración.</td><td>Probado de punta a punta en el emulador; falta un celular real.</td></tr>
+    <tr><td>Arquitectura y código</td><td>15</td><td>MVVM por capas, Hilt, repositorios con <code>Result</code>, CI en cada PR.</td><td>—</td></tr>
+    <tr><td>Backend, API y BD</td><td>15</td><td>API propia, migraciones, datos demo identificados, OpenAPI, transacciones y auditoría.</td><td>—</td></tr>
+    <tr><td>UX y accesibilidad</td><td>10</td><td>Español, estados RF-15, descripciones para TalkBack, Material 3.</td><td>Revisión con TalkBack.</td></tr>
+    <tr><td>Mapa, GPS y privacidad</td><td>10</td><td>osmdroid, permiso en contexto con cuatro estados, distancias en el teléfono, la posición nunca se envía.</td><td>Comprobar las coordenadas.</td></tr>
     <tr><td>Seguridad</td><td>10</td><td>bcrypt, JWT con revocación, roles en el servidor, Keystore, CA-07.</td><td>—</td></tr>
-    <tr><td>Pruebas</td><td>5</td><td>56 pruebas del backend, 106 unitarias y 21 instrumentadas en la app.</td><td>Capturas de cada criterio.</td></tr>
-    <tr><td>Documentación</td><td>5</td><td>README, manual de instalación, OpenAPI, guías de prueba y este informe.</td><td>Manual de uso y presentación.</td></tr>
+    <tr><td>Pruebas</td><td>5</td><td>56 pruebas del backend, 90 unitarias y 3 instrumentadas en la app; verificación de CA-01 a CA-10 con capturas.</td><td>—</td></tr>
+    <tr><td>Documentación</td><td>5</td><td>README, manuales de instalación y de uso, OpenAPI, guías de prueba, capturas de pantallas y este informe.</td><td>Presentación (PR #11 abierto).</td></tr>
     <tr><td>Sustentación individual</td><td>5</td><td>Registro de contribuciones por integrante.</td><td>Ensayo con el guion del Anexo E.</td></tr>
   </tbody>
 </table>
@@ -743,15 +748,15 @@
 <table>
   <thead><tr><th style="width:5%">N.º</th><th style="width:38%">Entregable</th><th style="width:37%">Ubicación</th><th>Estado</th></tr></thead>
   <tbody>
-    <tr><td>1</td><td>APK instalable y código fuente</td><td><code>app/</code>, <code>ExplorePuno.apk</code> en el ZIP</td><td class="mid">Compila; falta generar la APK firmada</td></tr>
+    <tr><td>1</td><td>APK instalable y código fuente</td><td><code>app/</code>, <code>ExplorePuno.apk</code> en el ZIP</td><td class="mid">APK de demostración (debug) generada y probada en el emulador; falta la firmada</td></tr>
     <tr><td>2</td><td>Backend con configuración de ejemplo y guía de ejecución</td><td><code>backend/</code>, <code>.env.example</code>, README</td><td class="ok">Hecho</td></tr>
     <tr><td>3</td><td>Migraciones y datos demo identificados</td><td><code>backend/db/</code>, <code>docs/datos-demo.md</code></td><td class="ok">001–004 hechas</td></tr>
     <tr><td>4</td><td>Requisitos, casos de uso, arquitectura y modelo de datos</td><td>Este informe, capítulos IV y V</td><td class="ok">Hecho</td></tr>
     <tr><td>5</td><td>Especificación de la API</td><td><code>backend/docs/openapi.yaml</code> y <code>/docs</code></td><td class="ok">Hecho (0.4.0)</td></tr>
-    <tr><td>6</td><td>Manual de instalación y uso</td><td><code>docs/07-manuales/</code></td><td class="mid">Instalación hecha</td></tr>
-    <tr><td>7</td><td>Evidencias de pruebas</td><td><code>docs/06-pruebas/</code></td><td class="mid">Automáticas hechas; faltan las capturas</td></tr>
-    <tr><td>8</td><td>Presentación y registro de contribuciones</td><td><code>docs/contribuciones.md</code></td><td class="mid">Registro hecho</td></tr>
-    <tr><td>9</td><td>Diseño de pantallas a mano</td><td><code>docs/diseno-pantallas/</code></td><td class="no">Pendiente</td></tr>
+    <tr><td>6</td><td>Manual de instalación y uso</td><td><code>docs/07-manuales/</code></td><td class="ok">Hecho: instalación y uso</td></tr>
+    <tr><td>7</td><td>Evidencias de pruebas</td><td><code>docs/06-pruebas/</code></td><td class="ok">Hecho, con <code>verificacion-final.md</code></td></tr>
+    <tr><td>8</td><td>Presentación y registro de contribuciones</td><td><code>docs/contribuciones.md</code></td><td class="mid">Registro hecho; presentación en el PR #11</td></tr>
+    <tr><td>9</td><td>Pantallas de la app</td><td><code>docs/diseno-pantallas/</code></td><td class="ok">14 capturas reales</td></tr>
   </tbody>
 </table>
 <p class="caption"><b>Tabla 15.</b> Entregables. Se empaquetan en <code>ExplorePuno_Equipo09.zip</code> con <code>scripts/empaquetar-entrega.js</code>, que excluye <code>.env</code>, <code>local.properties</code>, <code>node_modules</code> y las carpetas de compilación.</p>
@@ -770,11 +775,10 @@
 </ol>
 <h2>Recomendaciones y trabajo pendiente</h2>
 <ol>
-  <li><b>Prioridad alta:</b> integrar a <code>main</code>, en orden, las ramas <code>i2/catalogo</code>, <code>i3/mapa-itinerarios</code> e <code>i4/resenas-favoritos</code>, cada una con su <i>pull request</i> y el CI en verde.</li>
   <li>Jonathan (I3) y Alain (I4) deben revisar su parte para poder explicarla en la sustentación individual: el código lo escribió Manuel (I2) con ayuda de un asistente de IA, como consta en el registro de contribuciones.</li>
-  <li>Hacer a mano las guías de CA-03, CA-04, CA-05, CA-06 y CA-09 en el emulador y en un celular, y anotar los resultados.</li>
-  <li>Borrar las pantallas heredadas de RoamReady que ya no se usan (Favoritos e Itinerarios locales).</li>
-  <li>Comprobar coordenadas, cargar fotografías con licencia libre y tomar las capturas de cada criterio.</li>
+  <li>Repetir en un celular real la verificación que ya se hizo en el emulador (<code>docs/06-pruebas/verificacion-final.md</code>).</li>
+  <li>Comprobar las coordenadas de los atractivos y revisar la app con TalkBack.</li>
+  <li>Como mejora futura: pantalla para crear y editar lugares completos y una vista de la auditoría en el panel de administración.</li>
   <li>Probar CA-10 con una persona de otro grupo y ensayar la sustentación con el guion del Anexo E.</li>
 </ol>
 
@@ -818,7 +822,7 @@
 <table>
   <thead><tr><th>Correo</th><th style="width:22%">Rol</th><th>Uso en la demostración</th></tr></thead>
   <tbody>
-    <tr><td>admin@explorepuno.pe</td><td>ADMIN</td><td>Swagger: catálogo, solicitudes, usuarios.</td></tr>
+    <tr><td>admin@explorepuno.pe</td><td>ADMIN</td><td>Perfil → Administración y Swagger: catálogo, solicitudes, usuarios y reseñas.</td></tr>
     <tr><td>turista@explorepuno.pe</td><td>USUARIO</td><td>Perfil, itinerarios, favoritos y reseñas.</td></tr>
     <tr><td>turista2@explorepuno.pe</td><td>USUARIO</td><td>Comprobar que nadie ve datos ajenos (CA-07).</td></tr>
     <tr><td>responsable@explorepuno.pe</td><td>RESPONSABLE</td><td>Mis negocios: Restaurante La Totora (demo).</td></tr>
@@ -883,8 +887,11 @@
     <tr><td>21/12/2026</td><td>Manuel (I2)</td><td>App: Explorar con búsqueda, filtros y paginación; Ficha del lugar; Mis negocios con solicitudes de cambio; 14 pruebas unitarias.</td></tr>
     <tr><td>21/12/2026</td><td>Manuel (I2), parte de I3</td><td>Backend de itinerarios (migración 003, rutas, 5 pruebas) y app de mapa con osmdroid, ubicación en contexto e itinerarios del servidor (17 pruebas).</td></tr>
     <tr><td>21/12/2026</td><td>Manuel (I2), parte de I4</td><td>Backend de reseñas, favoritos, recomendaciones y moderación (migración 004, 6 pruebas) y app de reseñas, favoritos y recomendaciones (14 pruebas).</td></tr>
-    <tr><td>—</td><td>Jonathan (I3)</td><td><i>Revisión de su módulo y pruebas a mano de CA-03 y CA-04: por completar.</i></td></tr>
-    <tr><td>—</td><td>Alain (I4)</td><td><i>Revisión de su módulo y pruebas a mano de CA-05 y CA-06: por completar.</i></td></tr>
+    <tr><td>21/12/2026</td><td>Alain (I4), con ayuda de un asistente de IA</td><td>Favoritos se actualiza al volver de una ficha y conserva la lista sin red; desglose de reseñas por estrellas (PR #9).</td></tr>
+    <tr><td>22/12/2026</td><td>Alain (I4), con ayuda de un asistente de IA</td><td>Diseño visual con identidad de Puno: portada, 10 ilustraciones por categoría, colores e íconos de la barra (PR #12).</td></tr>
+    <tr><td>22/12/2026</td><td>Manuel (I2), con ayuda de un asistente de IA</td><td>Panel de administración en la app (PR #10) y reorganización MVVM con el diseño del PR #12 integrado (PR #13).</td></tr>
+    <tr><td>22/12/2026</td><td>Manuel (I2), con ayuda de un asistente de IA</td><td>Fotos de 9 atractivos con crédito, opción de colores del teléfono, prueba instrumentada de Room, verificación de CA-01 a CA-10, manual de uso y capturas.</td></tr>
+    <tr><td>—</td><td>Jonathan (I3)</td><td><i>Revisión de su módulo (mapa e itinerarios) para la sustentación: por completar.</i></td></tr>
   </tbody>
 </table>
 <p class="caption"><b>Tabla D.1.</b> Contribuciones según <code>docs/contribuciones.md</code>.</p>
@@ -895,7 +902,7 @@
   <tbody>
     <tr><td>1–2 min</td><td>Contexto</td><td>Problema, objetivo y actores (I1).</td></tr>
     <tr><td>5–6 min</td><td>Demostración móvil</td><td>Catálogo, búsqueda y ficha (I2); mapa con GPS e itinerario (I3); favorito y reseña (I4). Incluir un escenario negativo: apagar el Wi-Fi y mostrar el error recuperable.</td></tr>
-    <tr><td>2–3 min</td><td>Administración y API</td><td>En Swagger, aprobar la solicitud del responsable y mostrar que la ficha cambia y queda en auditoría; intentar la misma operación con la cuenta de turista y mostrar el 403 (I2, I1).</td></tr>
+    <tr><td>2–3 min</td><td>Administración y API</td><td>En la app (Administración → Solicitudes) o en Swagger, aprobar la solicitud del responsable y mostrar que la ficha cambia y queda en auditoría; intentar la misma operación con la cuenta de turista y mostrar el 403 (I2, I1).</td></tr>
     <tr><td>2 min</td><td>Arquitectura</td><td>Figura 2, capas y seguridad (I1).</td></tr>
     <tr><td>2–3 min</td><td>Preguntas individuales</td><td>Cada integrante: su aporte, una dificultad, una prueba y una mejora. Declarar con honestidad lo que no se implementó.</td></tr>
   </tbody>

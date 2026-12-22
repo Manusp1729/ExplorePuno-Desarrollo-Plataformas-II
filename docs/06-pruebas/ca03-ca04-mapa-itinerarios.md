@@ -12,10 +12,9 @@ Parte de Jhonatan (I3). Prueba automática del backend: `backend/tests/itinerari
 | RF-07 Editar y marcar | `PATCH /itinerarios/{id}`, `PATCH .../paradas/{paradaId}` con `visitado`, `DELETE .../paradas/{paradaId}`, `DELETE /itinerarios/{id}` | Cambia nombre y fecha; la parada queda visitada; al quitar una, las demás se renumeran sin huecos; al eliminar, 204 y luego 404 |
 | Agenda | `GET /itinerarios` con varios itinerarios | Ordenados por fecha, con el total de paradas, cuántas se visitaron y la portada (primera foto del recorrido) |
 | RF-07 Notas | `PATCH` del itinerario y de una parada con texto, con más letras de las permitidas y con texto vacío | Se guardan; 400 si pasan de 500 o 300; vacías quedan en `null` |
-| Fotos | `backend/tests/fotos-lugares.test.js` | Cada atractivo tiene una foto con descripción, autor y licencia; volver a sembrar no duplica ni reemplaza las del administrador |
 | CA-07 Ajeno | turista2 abre, edita o agrega paradas al itinerario del turista | 404 (no se revela que existe) y no cambia nada |
 
-Resultado en el entorno de Claude (22/12/2026): `npm test`, 60 de 60 pruebas pasan, de las cuales 7 son de itinerarios y 2 de fotos.
+Resultado en el entorno de Claude (22/12/2026): `npm test`, 58 de 58 pruebas pasan, de las cuales 7 son de itinerarios.
 
 ## En la app
 
@@ -23,16 +22,16 @@ Pruebas automáticas (`cd app` y `gradlew.bat :app:testDebugUnitTest`):
 
 | Archivo | Qué comprueba |
 |---|---|
-| `MapViewModelTest` (10) | CA-03: sin permiso el mapa carga igual y no se pide la ubicación; permiso denegado se explica; permiso bloqueado manda a Ajustes y al volver ubica solo; con permiso las distancias se calculan y la lista se ordena por cercanía; sin señal y ubicación apagada tienen su propio aviso; lejos de Puno el mapa no se mueve; la vista se conserva; marcadores juntos forman un grupo; filtros, selección y error de red recuperable; formato "850 m" y "12.4 km" |
+| `MapViewModelTest` (12) | CA-03: sin permiso el mapa carga igual y no se pide la ubicación; permiso denegado se explica; permiso bloqueado manda a Ajustes y al volver ubica solo; con permiso las distancias se calculan y la lista se ordena por cercanía; sin señal y ubicación apagada tienen su propio aviso; lejos de Puno el mapa no se mueve; la vista se conserva; desde la ficha abre centrado en ese lugar y avisa si no tiene ubicación; marcadores juntos forman un grupo; filtros, selección y error de red recuperable; formato "850 m" y "12.4 km" |
 | `TripViewModelsTest` (15) | CA-04: crear con validación y abrir el itinerario nuevo; subir una parada envía el orden completo; marcar visitado y quitar renumeran; deshacer devuelve la parada con su nota y su marca; notas del itinerario y de la parada; sin red se conserva lo que se veía y lo escrito; un itinerario ajeno muestra error; eliminar vuelve atrás; al volver del mapa aparecen los lugares nuevos; agregar avisa si el lugar ya estaba, reintenta, invita a entrar y permite crear uno nuevo |
 | `TripAgendaTest` (4) | Próximos por mes y anteriores aparte, fechas en español, resumen de lugares y distancia entre paradas |
 | `TripRepositoryImplTest` (6) | Rutas, métodos y cuerpos que la app envía a `/itinerarios`, notas, portada y avance, 204 al eliminar, 404 de un ajeno y fecha inválida como respuesta inválida |
 
-Resultado en el entorno de Claude (22/12/2026): 124 de 124 pruebas pasan y `lintDebug` termina sin errores. Las pantallas se revisaron dibujadas en la PC en claro, en oscuro y con letra al 130 % ([imágenes](../diseno-pantallas/pantallas)), no en un celular.
+Resultado en el entorno de Claude (22/12/2026): 109 de 109 pruebas pasan y `lintDebug` termina sin errores. Las pantallas se revisaron dibujadas en la PC en claro, en oscuro y con letra al 130 % ([imágenes](../diseno-pantallas/pantallas)), no en un celular.
 
 ## CA-03 a mano, en el celular o el emulador
 
-El 21/12/2026 se probó la versión anterior del diseño y cumplió: [sin permiso](evidencias/03-mapa-sin-permiso.png), [denegado](evidencias/05-permiso-denegado.png), [concedido](evidencias/06-permiso-concedido.png), [punto elegido](evidencias/07-punto-seleccionado.png), [lista](evidencias/08-mapa-lista.png), [ubicación apagada](evidencias/24-ubicacion-apagada.png) y [ver ficha](evidencias/25-ver-ficha-desde-mapa.png). Con el diseño nuevo hay que repetirla.
+El 21 y el 22/12/2026 se probó la versión anterior del diseño y cumplió: [sin permiso](evidencias/03-mapa-sin-permiso.png), [denegado](evidencias/05-permiso-denegado.png), [concedido](evidencias/06-permiso-concedido.png), [punto elegido](evidencias/07-punto-seleccionado.png), [lista](evidencias/08-mapa-lista.png), [ubicación apagada](evidencias/24-ubicacion-apagada.png), [ver ficha](evidencias/25-ver-ficha-desde-mapa.png) y [ver ubicación](evidencias/31-ver-ubicacion-mapa-interno.png). Con el diseño nuevo hay que repetirla.
 
 | Paso | Qué hacer | Qué se debe ver | Resultado |
 |---|---|---|---|
@@ -44,11 +43,12 @@ El 21/12/2026 se probó la versión anterior del diseño y cumplió: [sin permis
 | 6 | Mover y acercar el mapa, tocar un marcador, "Ver ficha" y volver | El mapa sigue donde estaba | ☐ |
 | 7 | Tocar el círculo con número | El mapa se acerca y los lugares se separan | ☐ |
 | 8 | Tocar "Lista" | Lista con foto y distancia, de cerca a lejos | ☐ |
-| 9 | Revisar las diez fotos en la lista de Atractivos | Cada foto corresponde a su lugar | ☐ |
+| 9 | En una ficha, "Ver ubicación" y luego "Volver a la ficha" | El mapa abre centrado en el lugar, con su tarjeta; al volver, la ficha sigue igual | ☐ |
+| 10 | Revisar las fotos en la lista de Atractivos | Cada foto corresponde a su lugar; sin foto se ve la ilustración | ☐ |
 
 ## CA-04 a mano
 
-El 21/12/2026 se probó la versión anterior del diseño y cumplió: [visitante](evidencias/09-itinerarios-visitante.png), [agenda](evidencias/11-agenda.png), [crear](evidencias/27-nuevo-itinerario-creado.png), [agregar](evidencias/17-favorito-y-agregado.png), [reordenar](evidencias/13-itinerario-reordenado.png), [tras reiniciar](evidencias/14-itinerario-tras-reiniciar.png) y [eliminar](evidencias/29-agenda-tras-eliminar.png). Con el diseño nuevo hay que repetirla.
+El 21 y el 22/12/2026 se probó la versión anterior del diseño y cumplió: [visitante](evidencias/09-itinerarios-visitante.png), [agenda](evidencias/11-agenda.png), [crear](evidencias/27-nuevo-itinerario-creado.png), [agregar](evidencias/17-favorito-y-agregado.png), [reordenar](evidencias/13-itinerario-reordenado.png), [tras reiniciar](evidencias/14-itinerario-tras-reiniciar.png) y [eliminar](evidencias/29-agenda-tras-eliminar.png). Con el diseño nuevo hay que repetirla.
 
 | Paso | Qué hacer | Qué se debe ver | Resultado |
 |---|---|---|---|

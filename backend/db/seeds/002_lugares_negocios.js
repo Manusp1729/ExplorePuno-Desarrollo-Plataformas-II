@@ -9,6 +9,18 @@ const FUENTE_NEGOCIO = 'Negocio ficticio creado para la demostración';
 const ATRACTIVOS = [
   {
     slug: 'islas-flotantes-de-los-uros',
+    imagenes: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Uros3.jpg/1280px-Uros3.jpg',
+        descripcion: 'Vista de las islas flotantes de los Uros',
+        credito: 'Cmunozjugo, CC BY-SA 3.0, vía Wikimedia Commons',
+      },
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Uros-floating-islands-puno-peru-aerial.jpg/1280px-Uros-floating-islands-puno-peru-aerial.jpg',
+        descripcion: 'Las islas de los Uros vistas desde el aire',
+        credito: 'Gentle, CC BY-SA 4.0, vía Wikimedia Commons',
+      },
+    ],
     nombre: 'Islas flotantes de los Uros',
     categoria: 'naturaleza-y-lago',
     distrito: 'Puno',
@@ -20,6 +32,18 @@ const ATRACTIVOS = [
   },
   {
     slug: 'isla-taquile',
+    imagenes: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Peru_Isla_Taquile.jpg/1280px-Peru_Isla_Taquile.jpg',
+        descripcion: 'Isla Taquile en el lago Titicaca',
+        credito: 'Unukorno, CC BY 3.0, vía Wikimedia Commons',
+      },
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Taquile_from_Amantani.jpg/1280px-Taquile_from_Amantani.jpg',
+        descripcion: 'Taquile vista desde Amantaní',
+        credito: 'Ingo Mehling, CC BY-SA 4.0, vía Wikimedia Commons',
+      },
+    ],
     nombre: 'Isla Taquile',
     categoria: 'turismo-vivencial',
     distrito: 'Puno',
@@ -31,6 +55,13 @@ const ATRACTIVOS = [
   },
   {
     slug: 'isla-amantani',
+    imagenes: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Atardecer_en_el_Apu_Pachatata%2C_2023.jpg/1280px-Atardecer_en_el_Apu_Pachatata%2C_2023.jpg',
+        descripcion: 'Atardecer en el Apu Pachatata, Amantaní',
+        credito: 'Abelchristian111, CC BY 4.0, vía Wikimedia Commons',
+      },
+    ],
     nombre: 'Isla Amantaní',
     categoria: 'turismo-vivencial',
     distrito: 'Puno',
@@ -42,6 +73,13 @@ const ATRACTIVOS = [
   },
   {
     slug: 'complejo-arqueologico-de-sillustani',
+    imagenes: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/05_Sillustani_Peru_3399_%2814955981029%29.jpg/1280px-05_Sillustani_Peru_3399_%2814955981029%29.jpg',
+        descripcion: 'Chullpas de Sillustani junto a la laguna Umayo',
+        credito: 'bobistraveling, CC BY 2.0, vía Wikimedia Commons',
+      },
+    ],
     nombre: 'Complejo arqueológico de Sillustani',
     categoria: 'arqueologia',
     distrito: 'Atuncolla',
@@ -53,6 +91,13 @@ const ATRACTIVOS = [
   },
   {
     slug: 'complejo-arqueologico-de-cutimbo',
+    imagenes: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Chullpas_of_Cutimbo_in_Peru.jpg/1280px-Chullpas_of_Cutimbo_in_Peru.jpg',
+        descripcion: 'Chullpas de Cutimbo',
+        credito: 'BrunoLocatelli, CC BY-SA 4.0, vía Wikimedia Commons',
+      },
+    ],
     nombre: 'Complejo arqueológico de Cutimbo',
     categoria: 'arqueologia',
     distrito: 'Pichacani',
@@ -64,6 +109,13 @@ const ATRACTIVOS = [
   },
   {
     slug: 'catedral-de-puno',
+    imagenes: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Bas%C3%ADlica_Catedral_de_Puno_01.jpg/1280px-Bas%C3%ADlica_Catedral_de_Puno_01.jpg',
+        descripcion: 'Basílica Catedral de Puno',
+        credito: 'Omar Vega Ramos, CC BY-SA 4.0, vía Wikimedia Commons',
+      },
+    ],
     nombre: 'Catedral Basílica San Carlos Borromeo',
     categoria: 'iglesias-y-arquitectura',
     distrito: 'Puno',
@@ -75,6 +127,13 @@ const ATRACTIVOS = [
   },
   {
     slug: 'arco-deustua',
+    imagenes: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Arco_Deustua_Puno.jpg/1280px-Arco_Deustua_Puno.jpg',
+        descripcion: 'Arco Deustua, Puno',
+        credito: 'Jordan Israel, CC BY-SA 4.0, vía Wikimedia Commons',
+      },
+    ],
     nombre: 'Arco Deustua',
     categoria: 'iglesias-y-arquitectura',
     distrito: 'Puno',
@@ -86,6 +145,13 @@ const ATRACTIVOS = [
   },
   {
     slug: 'museo-carlos-dreyer',
+    imagenes: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Museo_Carlos_Dreyer_en_Puno_01.jpg/1280px-Museo_Carlos_Dreyer_en_Puno_01.jpg',
+        descripcion: 'Museo Municipal Carlos Dreyer',
+        credito: 'Omar Vega Ramos, CC BY-SA 4.0, vía Wikimedia Commons',
+      },
+    ],
     nombre: 'Museo Municipal Carlos Dreyer',
     categoria: 'museos-y-cultura',
     distrito: 'Puno',
@@ -97,6 +163,13 @@ const ATRACTIVOS = [
   },
   {
     slug: 'buque-museo-yavari',
+    imagenes: [
+      {
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Ship_MN_Yavari_1862%2C_in_Lake_Titicaca%2C_Puno%2C_Peru%2C_2010_a.jpg/1280px-Ship_MN_Yavari_1862%2C_in_Lake_Titicaca%2C_Puno%2C_Peru%2C_2010_a.jpg',
+        descripcion: 'Buque Yavari en el lago Titicaca',
+        credito: 'Nils Öberg, CC0, vía Wikimedia Commons',
+      },
+    ],
     nombre: 'Buque museo Yavari',
     categoria: 'museos-y-cultura',
     distrito: 'Puno',
@@ -212,15 +285,19 @@ async function insertarLugar(db, tipo, lugar, { esDemo, fuente }) {
       lugar.estado ?? 'PUBLICADO', esDemo, fuente,
     ],
   );
-  // Si ya existía, no se toca: así una edición hecha por el administrador no se pierde al volver a sembrar.
-  if (!rows[0]) return null;
-  for (const [orden, imagen] of (lugar.imagenes ?? []).entries()) {
-    await db.query(
-      'INSERT INTO imagenes_lugar (lugar_id, url, descripcion, credito, orden) VALUES ($1, $2, $3, $4, $5)',
-      [rows[0].id, imagen.url, imagen.descripcion, imagen.credito ?? null, orden],
-    );
+  // Si ya existía, sus datos no se tocan: así una edición hecha por el administrador no se pierde al volver a sembrar.
+  // Solo se le agregan las fotos si todavía no tiene ninguna (bases creadas antes de que hubiera fotos).
+  const id = rows[0]?.id ?? (await db.query('SELECT id FROM lugares WHERE slug = $1', [lugar.slug])).rows[0].id;
+  const { rows: fotos } = await db.query('SELECT 1 FROM imagenes_lugar WHERE lugar_id = $1 LIMIT 1', [id]);
+  if (fotos.length === 0) {
+    for (const [orden, imagen] of (lugar.imagenes ?? []).entries()) {
+      await db.query(
+        'INSERT INTO imagenes_lugar (lugar_id, url, descripcion, credito, orden) VALUES ($1, $2, $3, $4, $5)',
+        [id, imagen.url, imagen.descripcion, imagen.credito ?? null, orden],
+      );
+    }
   }
-  return rows[0].id;
+  return rows[0] ? id : null;
 }
 
 async function sembrar(db) {

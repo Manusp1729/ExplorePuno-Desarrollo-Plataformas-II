@@ -1,7 +1,7 @@
 package pe.edu.unap.explorepuno.domain.model
 
 // Catálogo de I2: atractivos y negocios que vienen del backend (tabla lugares).
-// Se llaman "CatalogPlace" para no chocar con Place, que es el modelo heredado de RoamReady.
+// Se llaman "CatalogPlace" para distinguirlos de las paradas de un itinerario.
 
 enum class PlaceType(val label: String) {
     ATRACTIVO("Atractivo"),

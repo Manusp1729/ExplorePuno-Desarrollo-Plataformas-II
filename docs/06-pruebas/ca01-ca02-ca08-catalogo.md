@@ -59,3 +59,22 @@ Prueba manual con el backend encendido y el emulador:
 ## Capturas en la app
 
 Faltan las capturas de Explorar con un filtro, la Ficha de un negocio demo y Mis negocios con una solicitud pendiente. Se guardan en `docs/06-pruebas/capturas/`.
+
+## CA-08 desde la app: panel de administración
+
+Desde el 22/12/2026 el administrador ya no necesita `/docs`: en **Perfil → Administración** (solo aparece con rol ADMIN) hay cuatro pestañas que usan las rutas `/admin/*` que ya existían. Código en `app/.../feature/administracion/` (`AdminScreen.kt`, `AdminViewModels.kt`), `core/network/AdminApi.kt` y `data/repository/AdminRepositoryImpl.kt`. Pruebas unitarias: `AdminViewModelsTest` (14).
+
+Prueba manual del 22/12/2026, emulador Pixel 7 con el backend local y los datos demo recién cargados:
+
+| Paso | Esperado | Resultado | Captura |
+|---|---|---|---|
+| Entrar como `admin@explorepuno.pe` → Perfil | Aparece "Administración" | Pasa | `admin-01-perfil.png` |
+| Abrir Administración | Pestañas Usuarios, Reseñas, Solicitudes, Catálogo; lista de usuarios con rol y estado | Pasa | `admin-02-usuarios.png` |
+| Pulsar "Desactivar" sobre la propia cuenta | El servidor lo impide (409) y la app muestra el motivo | Pasa: "Un administrador no puede quitarse su propio rol ni desactivar su propia cuenta" | `admin-03-autoproteccion.png` |
+| "Clave temporal" a Turista Demo → Generar | Pide confirmación y muestra la clave una sola vez | Pasa (la captura no se sube porque contiene la clave) | — |
+| Reseñas → "Ocultar" sin motivo | No se envía: "Escribe el motivo (al menos 5 caracteres)" | Pasa | `admin-05-resenas.png`, `admin-06-motivo-vacio.png` |
+| Escribir un motivo y confirmar | La reseña queda "Oculta: <motivo>" con botón "Volver a mostrar" | Pasa | `admin-08-resena-oculta.png` |
+| Responsable envía una solicitud (horario y teléfono) → Solicitudes | Al volver a la pestaña aparece con los campos en español | Pasa | `admin-09-solicitudes.png` |
+| Aprobar | "Cambios aplicados…", la lista queda vacía y `GET /lugares/11` ya trae el horario y teléfono nuevos | Pasa | `admin-10-aprobada.png` |
+| Catálogo → "Ocultar" en Islas flotantes de los Uros | `GET /lugares` pasa de 14 a 13; "Publicar" lo devuelve a 14 | Pasa | `admin-11-catalogo.png`, `admin-12-lugar-oculto.png` |
+| Entrar como `turista2@explorepuno.pe` → Perfil | No aparece "Administración"; `GET /admin/usuarios` con su token responde 403 | Pasa | `admin-13-turista-sin-panel.png` |

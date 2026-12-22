@@ -5,9 +5,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,8 +27,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -39,7 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import pe.edu.unap.explorepuno.BuildConfig
+import pe.edu.unap.explorepuno.core.designsystem.component.PlaceArtwork
 import pe.edu.unap.explorepuno.domain.model.CatalogPlace
 
 /** Ícono decorativo: el texto de al lado ya dice lo mismo, así que el lector de pantalla lo salta. */
@@ -49,32 +47,24 @@ fun TravelIcon(@DrawableRes icon: Int, modifier: Modifier = Modifier, tint: Colo
 }
 
 /**
- * Foto de un lugar. Debajo queda siempre el fondo con el ícono de su categoría: es lo que se ve
+ * Foto de un lugar. Debajo queda siempre la ilustración de su categoría: es lo que se ve
  * mientras carga, sin internet o cuando el lugar no tiene foto.
  */
 @Composable
-fun PlacePhoto(place: CatalogPlace, modifier: Modifier = Modifier, iconSize: Dp = 32.dp) {
-    val style = place.categoryStyle
-    // En modo oscuro el color de la categoría se aclara: tal cual, el ícono casi no se distingue del fondo.
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val tint = if (dark) lerp(style.color, Color.White, 0.5f) else style.color
+fun PlacePhoto(place: CatalogPlace, modifier: Modifier = Modifier) {
     TravelPhoto(url = place.mainImageUrl, description = "Foto de ${place.name}", modifier = modifier) {
-        Box(modifier = Modifier.fillMaxSize().background(style.color.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-            TravelIcon(style.icon, modifier = Modifier.size(iconSize), tint = tint)
-        }
+        PlaceArtwork(categorySlug = place.category?.slug, modifier = Modifier.matchParentSize())
     }
 }
 
 @Composable
-fun TravelPhoto(url: String?, description: String?, modifier: Modifier = Modifier, placeholder: @Composable () -> Unit) {
+fun TravelPhoto(url: String?, description: String?, modifier: Modifier = Modifier, placeholder: @Composable BoxScope.() -> Unit) {
     Box(modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest)) {
         placeholder()
         if (url != null) {
             AsyncImage(
-                // Wikimedia pide que cada app se identifique al descargar una foto.
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(url)
-                    .addHeader("User-Agent", "ExplorePuno/${BuildConfig.VERSION_NAME} (Android; Coil)")
                     .crossfade(true)
                     .build(),
                 contentDescription = description,

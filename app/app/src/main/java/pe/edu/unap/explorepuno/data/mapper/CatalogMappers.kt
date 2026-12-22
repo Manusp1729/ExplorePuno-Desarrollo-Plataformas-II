@@ -1,10 +1,10 @@
 package pe.edu.unap.explorepuno.data.mapper
 
 import pe.edu.unap.explorepuno.core.network.ApiException
-import pe.edu.unap.explorepuno.data.catalog.remote.ChangeRequestBody
-import pe.edu.unap.explorepuno.data.catalog.remote.ChangeRequestDto
-import pe.edu.unap.explorepuno.data.catalog.remote.PlaceDto
-import pe.edu.unap.explorepuno.data.catalog.remote.PlacePageDto
+import pe.edu.unap.explorepuno.data.remote.dto.ChangeRequestBody
+import pe.edu.unap.explorepuno.data.remote.dto.ChangeRequestDto
+import pe.edu.unap.explorepuno.data.remote.dto.PlaceDto
+import pe.edu.unap.explorepuno.data.remote.dto.PlacePageDto
 import pe.edu.unap.explorepuno.domain.model.Business
 import pe.edu.unap.explorepuno.domain.model.CatalogCategory
 import pe.edu.unap.explorepuno.domain.model.CatalogPage

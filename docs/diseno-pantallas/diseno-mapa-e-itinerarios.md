@@ -2,7 +2,7 @@
 
 Responsable: Jhonatan Parillo Umiña (I3). Cubre las pantallas P-07 a P-10 y describe lo que hace la app hoy.
 
-Las imágenes de [`pantallas/`](pantallas) se dibujaron en la PC a partir del código de la app, con datos demo y teselas reales de OpenStreetMap. No son capturas de un celular. Las cuatro fotos que aparecen son las que usa la app; los demás atractivos también tienen la suya.
+Las imágenes de [`pantallas/`](pantallas) se dibujaron en la PC a partir del código de la app, con datos demo y teselas reales de OpenStreetMap. No son capturas de un celular. Las fotos que aparecen son de esos mismos lugares, pero no siempre son las que carga el catálogo; los lugares que ahí salen con ilustración pueden tener foto en la app.
 
 ## 1. Idea
 
@@ -14,9 +14,9 @@ El mapa y los itinerarios son la parte del viaje: elegir a dónde ir y ordenar e
 | La tierra y las chullpas | Terracota para los días de la agenda y los negocios; arena para las notas |
 | Los tejidos del Altiplano | Una franja delgada de rombos bajo la portada y en los estados vacíos |
 
-Las fotos de los lugares ponen el resto del color. No hay degradados ni fondos decorativos.
+Las fotos de los lugares y las ilustraciones por categoría de ExplorePuno ponen el resto del color. No hay degradados ni fondos decorativos.
 
-El estilo es **local**: se aplica con `TravelTheme` solo en estas pantallas. El tema global de ExplorePuno no cambió.
+Usa los colores del tema de ExplorePuno, así que también respeta la opción "Colores del teléfono". `TravelTheme` agrega solo en estas pantallas la letra de los títulos, las formas y la tarjeta blanca. El tema global no cambió.
 
 ## 2. Colores
 
@@ -24,11 +24,11 @@ El estilo es **local**: se aplica con `TravelTheme` solo en estas pantallas. El 
 |---|---|---|
 | Principal (lago) | `#006A67` | `#80D5D0` |
 | Secundario (terracota) | `#9C432D` | `#FFB5A1` |
-| Notas (arena) | `#F4E7C8` | `#4A3D1E` |
-| Fondo | `#F5FBF9` | `#101716` |
-| Tarjeta | `#FFFFFF` | `#1A2221` |
+| Notas (arena) | `#F4E7C8` | `#5A513C` |
+| Fondo | `#F5FBF9` | `#0E1615` |
+| Tarjeta | `#FFFFFF` | `#151E1C` |
 
-La app sigue el modo claro u oscuro elegido en Ajustes.
+La app sigue el modo claro u oscuro elegido en Perfil.
 
 ## 3. Letra
 
@@ -68,11 +68,12 @@ Son bocetos digitales de baja fidelidad. Si el docente pide bocetos a mano, sirv
 
 ### P-07 · Mapa
 
-| Al entrar | Lugar elegido | Permiso bloqueado | Lista |
-|---|---|---|---|
-| ![Mapa al entrar](pantallas/mapa-inicio.jpg) | ![Lugar elegido](pantallas/mapa-lugar.jpg) | ![Permiso bloqueado](pantallas/mapa-permiso-bloqueado.jpg) | ![Lista](pantallas/mapa-lista.jpg) |
+| Al entrar | Lugar elegido | Desde la ficha | Permiso bloqueado | Lista |
+|---|---|---|---|---|
+| ![Mapa al entrar](pantallas/mapa-inicio.jpg) | ![Lugar elegido](pantallas/mapa-lugar.jpg) | ![Mapa abierto desde la ficha](pantallas/mapa-desde-ficha.jpg) | ![Permiso bloqueado](pantallas/mapa-permiso-bloqueado.jpg) | ![Lista](pantallas/mapa-lista.jpg) |
 
 - Los controles flotan sobre el mapa: filtros arriba, crédito, Lista y Mi ubicación abajo. No hay botones + y −; se acerca con dos dedos o doble toque.
+- "Ver ubicación", en la ficha, abre este mismo mapa centrado en el lugar. Desde ahí se vuelve a la ficha.
 - El aviso de ubicación aparece solo cuando hace falta y se puede cerrar.
 - La vista del mapa se conserva al pasar a la lista, abrir una ficha o cambiar de pestaña.
 
@@ -110,7 +111,8 @@ Son bocetos digitales de baja fidelidad. Si el docente pide bocetos a mano, sirv
 | Vacío | Qué falta y un botón para resolverlo |
 | Sin sesión | Invitación a entrar, sin bloquear el mapa ni la lista |
 | Error de red | Mensaje en español y Reintentar; un cambio que falla no borra lo que se veía |
-| Lugar sin foto | Fondo suave con el ícono de su categoría |
+| Lugar sin foto | La ilustración de su categoría, igual que en Explorar |
+| Lugar sin ubicación publicada | Se avisa sobre el mapa al abrirlo desde la ficha |
 | Lugar que ya no está publicado | Se avisa en la parada; se puede quitar, pero no abrir |
 
 ## 8. Accesibilidad (RNF-02)

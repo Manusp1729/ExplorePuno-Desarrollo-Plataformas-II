@@ -35,6 +35,8 @@ Cada marcador muestra el tipo de lugar: una chullpa es arqueología, unas olas s
 
 Al volver, el mapa sigue donde lo dejaste.
 
+También puedes ir al revés: en la ficha de un lugar, **Ver ubicación** abre el mapa centrado en él, y **Volver a la ficha** te regresa.
+
 ## 3. Usar tu ubicación
 
 1. Toca **Usar mi ubicación** en el aviso, o el botón redondo de la derecha.
@@ -107,5 +109,5 @@ Toca un itinerario para abrirlo. En cada parada puedes:
 |---|---|
 | El fondo del mapa sale gris | No hay internet. Los marcadores se ven igual; el fondo aparece al recuperar la conexión |
 | "No se pudo conectar con el servidor" | Revisa tu conexión y toca **Reintentar**. No se pierde lo que estabas escribiendo |
-| Un lugar muestra un ícono en vez de foto | Todavía no tiene foto o no cargó |
+| Un lugar muestra un dibujo en vez de foto | Todavía no tiene foto o no cargó |
 | "Este lugar ya no está publicado" | El administrador lo ocultó. Puedes dejarlo en tu recorrido o quitarlo; si lo quitas, no se puede volver a agregar |
