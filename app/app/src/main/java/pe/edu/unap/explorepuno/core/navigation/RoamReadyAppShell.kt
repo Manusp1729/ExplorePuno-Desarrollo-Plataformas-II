@@ -1,8 +1,12 @@
 package pe.edu.unap.explorepuno.core.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,14 +38,20 @@ fun RoamReadyAppShell(session: SessionState) {
     val showBottomBar = route !in authRoutes
     val canNavigateBack = currentTopLevel == null && navController.previousBackStackEntry != null
 
+    // Como primera pantalla, la portada de Login llega hasta arriba. Si se abrió desde otra, conserva «volver».
+    val showTopBar = route != RoamReadyDestination.Login.route || canNavigateBack
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = if (showTopBar) ScaffoldDefaults.contentWindowInsets else WindowInsets.navigationBars,
         topBar = {
-            RoamReadyTopBar(
-                title = titleFor(route),
-                canNavigateBack = canNavigateBack,
-                onNavigateBack = navController::navigateUp,
-            )
+            if (showTopBar) {
+                RoamReadyTopBar(
+                    title = titleFor(route),
+                    canNavigateBack = canNavigateBack,
+                    onNavigateBack = navController::navigateUp,
+                )
+            }
         },
         bottomBar = {
             // Barra inferior en todas las pantallas salvo Login y Registro (RNF-01).
@@ -65,7 +75,7 @@ fun RoamReadyAppShell(session: SessionState) {
         RoamReadyNavHost(
             navController = navController,
             startDestination = startDestination,
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
         )
     }
 }

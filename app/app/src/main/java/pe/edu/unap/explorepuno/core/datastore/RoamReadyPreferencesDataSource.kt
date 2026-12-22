@@ -26,7 +26,7 @@ class RoamReadyPreferencesDataSource @Inject constructor(
     val settings: Flow<AppSettings> = safePreferences.map { preferences ->
         AppSettings(
             darkModeEnabled = preferences[Keys.DARK_MODE] ?: false,
-            dynamicColorEnabled = preferences[Keys.DYNAMIC_COLOR] ?: true,
+            dynamicColorEnabled = preferences[Keys.DYNAMIC_COLOR] ?: false,
             autoSyncEnabled = preferences[Keys.AUTO_SYNC] ?: true,
             cacheExpirationMillis = preferences[Keys.CACHE_EXPIRATION]
                 ?: CachePolicy.DEFAULT_EXPIRATION_MILLIS,
