@@ -108,6 +108,7 @@ private fun ReviewsContent(
         else -> Card(modifier = Modifier.fillMaxWidth().testTag("resena_propia")) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Tu reseña", fontWeight = FontWeight.Bold)
+                ReviewDate(data.mine)
                 ReviewBody(data.mine)
                 if (data.mine.isHidden) {
                     Text(
@@ -127,7 +128,8 @@ private fun ReviewsContent(
     if (others.isEmpty() && data.mine == null) Text("Nadie ha opinado todavía. ¡Sé el primero!")
     others.forEach { review ->
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(review.author + if (review.isEdited) " · editada" else "", fontWeight = FontWeight.Bold)
+            Text(review.author, fontWeight = FontWeight.Bold)
+            ReviewDate(review)
             ReviewBody(review)
         }
     }
@@ -156,6 +158,13 @@ private fun RatingDistribution(distribution: Map<Int, Int>) {
             }
         }
     }
+}
+
+@Composable
+private fun ReviewDate(review: Review) {
+    val text = listOfNotNull(review.createdAt?.let { reviewDateText(it) }, "Editada".takeIf { review.isEdited }).joinToString(" · ")
+    if (text.isEmpty()) return
+    Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

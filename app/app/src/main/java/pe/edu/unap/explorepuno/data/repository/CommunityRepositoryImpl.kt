@@ -1,5 +1,6 @@
 package pe.edu.unap.explorepuno.data.repository
 
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
@@ -121,6 +122,7 @@ fun ReviewDto.toDomainOrNull(): Review? {
         isEdited = edited ?: false,
         isHidden = status == "OCULTA",
         moderationReason = moderationReason?.takeIf { it.isNotBlank() },
+        createdAt = createdAt?.let { runCatching { Instant.parse(it) }.getOrNull() },
     )
 }
 

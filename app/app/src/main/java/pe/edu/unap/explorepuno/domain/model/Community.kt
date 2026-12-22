@@ -1,5 +1,7 @@
 package pe.edu.unap.explorepuno.domain.model
 
+import java.time.Instant
+
 // Reseñas, favoritos y recomendaciones de I4, tal como llegan del servidor.
 
 data class Review(
@@ -12,6 +14,8 @@ data class Review(
     /** true si el administrador la ocultó; solo se sabe de la reseña propia. */
     val isHidden: Boolean,
     val moderationReason: String?,
+    /** Cuándo se publicó; null si el servidor no lo envía. */
+    val createdAt: Instant? = null,
 )
 
 data class PlaceReviews(
