@@ -35,6 +35,15 @@ data class PlaceReviews(
     }
 }
 
+enum class ReviewOrder(val label: String, val apiValue: String) {
+    RECENT("Recientes", "recientes"),
+    BEST("Mejores", "mejores"),
+    WORST("Peores", "peores"),
+}
+
+/** Cómo se listan las reseñas; [stars] null muestra todas. */
+data class ReviewListFilter(val order: ReviewOrder = ReviewOrder.RECENT, val stars: Int? = null)
+
 data class ReviewResult(val review: Review, val average: Double?, val count: Int)
 
 enum class RecommendationRule(val label: String) {

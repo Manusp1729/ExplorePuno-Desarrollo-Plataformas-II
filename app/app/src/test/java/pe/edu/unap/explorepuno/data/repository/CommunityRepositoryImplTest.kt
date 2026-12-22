@@ -15,6 +15,8 @@ import org.junit.Test
 import pe.edu.unap.explorepuno.core.network.ApiException
 import pe.edu.unap.explorepuno.data.remote.api.CommunityApi
 import pe.edu.unap.explorepuno.domain.model.RecommendationRule
+import pe.edu.unap.explorepuno.domain.model.ReviewListFilter
+import pe.edu.unap.explorepuno.domain.model.ReviewOrder
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
@@ -48,7 +50,7 @@ class CommunityRepositoryImplTest {
             "distribucion":{"1":0,"2":0,"3":0,"4":6,"5":6,"9":1},
             "miResena":{"id":3,"calificacion":1,"comentario":"x","autor":"Yo","propia":true,"estado":"OCULTA","motivoModeracion":"Fuera de tema"}}"""))
         val page = repository.reviews(7).getOrThrow()
-        assertEquals("/api/v1/lugares/7/resenas?pagina=1&tamano=10", server.takeRequest().path)
+        assertEquals("/api/v1/lugares/7/resenas?pagina=1&tamano=10&orden=recientes", server.takeRequest().path)
         assertEquals(listOf(1), page.reviews.map { it.id })
         assertEquals(java.time.Instant.parse("2026-12-20T15:00:00Z"), page.reviews[0].createdAt)
         assertNull("sin fecha del servidor no se inventa una", page.mine!!.createdAt)
@@ -57,6 +59,13 @@ class CommunityRepositoryImplTest {
         assertTrue(page.hasMore)
         assertTrue(page.mine!!.isHidden)
         assertEquals("Fuera de tema", page.mine!!.moderationReason)
+    }
+
+    @Test
+    fun `el orden y las estrellas viajan en la consulta`() = runBlocking {
+        server.enqueue(json(200, """{"datos":[],"pagina":2,"total":0,"totalResenas":3}"""))
+        repository.reviews(7, 2, ReviewListFilter(ReviewOrder.WORST, stars = 2)).getOrThrow()
+        assertEquals("/api/v1/lugares/7/resenas?pagina=2&tamano=10&orden=peores&calificacion=2", server.takeRequest().path)
     }
 
     @Test

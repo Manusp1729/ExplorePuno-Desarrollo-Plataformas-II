@@ -8,6 +8,8 @@ import pe.edu.unap.explorepuno.domain.model.Recommendation
 import pe.edu.unap.explorepuno.domain.model.RecommendationRule
 import pe.edu.unap.explorepuno.domain.model.Recommendations
 import pe.edu.unap.explorepuno.domain.model.Review
+import pe.edu.unap.explorepuno.domain.model.ReviewListFilter
+import pe.edu.unap.explorepuno.domain.model.ReviewOrder
 import pe.edu.unap.explorepuno.domain.model.ReviewResult
 import pe.edu.unap.explorepuno.domain.model.RuleDescription
 import pe.edu.unap.explorepuno.domain.repository.CommunityRepository
@@ -39,9 +41,18 @@ class FakeCommunityRepository(
         return (if (visible.isEmpty()) null else visible.map { it.rating }.average()) to visible.size
     }
 
-    override suspend fun reviews(placeId: Int, page: Int) = result {
+    val filters = mutableListOf<ReviewListFilter>()
+
+    override suspend fun reviews(placeId: Int, page: Int, filter: ReviewListFilter) = result {
+        filters += filter
         val (avg, count) = summary()
-        PlaceReviews(placeReviews.toList(), page, placeReviews.size, avg, count, placeReviews.firstOrNull { it.isOwn })
+        val matching = placeReviews.filter { filter.stars == null || it.rating == filter.stars }
+        val shown = when (filter.order) {
+            ReviewOrder.RECENT -> matching
+            ReviewOrder.BEST -> matching.sortedByDescending { it.rating }
+            ReviewOrder.WORST -> matching.sortedBy { it.rating }
+        }
+        PlaceReviews(shown, page, shown.size, avg, count, placeReviews.firstOrNull { it.isOwn })
     }
 
     override suspend fun createReview(placeId: Int, rating: Int, comment: String) = result {

@@ -1,5 +1,6 @@
 package pe.edu.unap.explorepuno.feature.resenas
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -15,6 +17,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +44,8 @@ import kotlin.math.roundToInt
 import pe.edu.unap.explorepuno.core.ui.UiState
 import pe.edu.unap.explorepuno.domain.model.PlaceReviews
 import pe.edu.unap.explorepuno.domain.model.Review
+import pe.edu.unap.explorepuno.domain.model.ReviewListFilter
+import pe.edu.unap.explorepuno.domain.model.ReviewOrder
 import pe.edu.unap.explorepuno.core.designsystem.component.ratingDescription
 import pe.edu.unap.explorepuno.core.designsystem.component.ratingText
 fun stars(rating: Int): String = "★".repeat(rating) + "☆".repeat(5 - rating)
@@ -51,6 +56,8 @@ fun ReviewsSection(
     state: PlaceReviewsUiState,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
+    onOrder: (ReviewOrder) -> Unit,
+    onStars: (Int) -> Unit,
     onWrite: () -> Unit,
     onDelete: () -> Unit,
     onOpenLogin: () -> Unit,
@@ -81,6 +88,9 @@ fun ReviewsSection(
             is UiState.Empty -> Text(reviews.message)
             is UiState.Success -> ReviewsContent(
                 data = reviews.data,
+                filter = state.filter,
+                onOrder = onOrder,
+                onStars = onStars,
                 isSignedIn = state.isSignedIn,
                 isLoadingMore = state.isLoadingMore,
                 onLoadMore = onLoadMore,
@@ -95,6 +105,9 @@ fun ReviewsSection(
 @Composable
 private fun ReviewsContent(
     data: PlaceReviews,
+    filter: ReviewListFilter,
+    onOrder: (ReviewOrder) -> Unit,
+    onStars: (Int) -> Unit,
     isSignedIn: Boolean,
     isLoadingMore: Boolean,
     onLoadMore: () -> Unit,
@@ -125,13 +138,43 @@ private fun ReviewsContent(
             }
         }
     }
+    // Con una sola reseña no hay nada que ordenar ni filtrar.
+    if (data.count > 1) ReviewFilters(filter, onOrder, onStars)
     val others = data.reviews.filterNot { it.isOwn }
-    if (others.isEmpty() && data.mine == null) Text("Nadie ha opinado todavía. ¡Sé el primero!")
+    if (others.isEmpty()) {
+        when {
+            data.count > 1 && filter.stars != null ->
+                Text("No hay otras reseñas de ${filter.stars} " + if (filter.stars == 1) "estrella." else "estrellas.")
+            data.mine == null -> Text("Nadie ha opinado todavía. ¡Sé el primero!")
+        }
+    }
     others.forEach { review ->
         ReviewCard(review)
     }
     if (data.hasMore) {
         TextButton(onClick = onLoadMore, enabled = !isLoadingMore) { Text(if (isLoadingMore) "Cargando…" else "Ver más reseñas") }
+    }
+}
+
+/** Orden y estrellas en una fila que se desliza. */
+@Composable
+private fun ReviewFilters(filter: ReviewListFilter, onOrder: (ReviewOrder) -> Unit, onStars: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("resenas_filtros"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ReviewOrder.entries.forEach { order ->
+            FilterChip(selected = filter.order == order, onClick = { onOrder(order) }, label = { Text(order.label) })
+        }
+        (5 downTo 1).forEach { value ->
+            FilterChip(
+                selected = filter.stars == value,
+                onClick = { onStars(value) },
+                label = {
+                    Text("$value ★", modifier = Modifier.semantics { contentDescription = "Solo $value de 5 estrellas" })
+                },
+            )
+        }
     }
 }
 

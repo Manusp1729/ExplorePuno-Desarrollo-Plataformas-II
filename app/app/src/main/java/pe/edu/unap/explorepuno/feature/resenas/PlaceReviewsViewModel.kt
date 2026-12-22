@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,6 +14,8 @@ import kotlinx.coroutines.launch
 import pe.edu.unap.explorepuno.core.network.ApiException
 import pe.edu.unap.explorepuno.core.ui.UiState
 import pe.edu.unap.explorepuno.domain.model.PlaceReviews
+import pe.edu.unap.explorepuno.domain.model.ReviewListFilter
+import pe.edu.unap.explorepuno.domain.model.ReviewOrder
 import pe.edu.unap.explorepuno.domain.model.SessionState
 import pe.edu.unap.explorepuno.domain.repository.AuthRepository
 import pe.edu.unap.explorepuno.domain.repository.CommunityRepository
@@ -43,6 +46,7 @@ data class ReviewForm(
 data class PlaceReviewsUiState(
     val isSignedIn: Boolean = false,
     val reviews: UiState<PlaceReviews> = UiState.Loading,
+    val filter: ReviewListFilter = ReviewListFilter(),
     val isLoadingMore: Boolean = false,
     val form: ReviewForm? = null,
     val confirmDelete: Boolean = false,
@@ -77,10 +81,17 @@ class PlaceReviewsViewModel @Inject constructor(
 
     private val current: PlaceReviews? get() = (_uiState.value.reviews as? UiState.Success)?.data
 
+    private var loadJob: Job? = null
+    private var loadMoreJob: Job? = null
+
+    /** Primera página con el orden y las estrellas elegidas. Cancela lo pendiente: no se mezclan respuestas de otro filtro. */
     fun load() {
         val id = placeId ?: return
-        viewModelScope.launch {
-            val result = community.reviews(id, page = 1)
+        loadJob?.cancel()
+        loadMoreJob?.cancel()
+        _uiState.update { it.copy(isLoadingMore = false) }
+        loadJob = viewModelScope.launch {
+            val result = community.reviews(id, page = 1, filter = _uiState.value.filter)
             _uiState.update { state ->
                 state.copy(
                     reviews = result.fold(
@@ -92,13 +103,24 @@ class PlaceReviewsViewModel @Inject constructor(
         }
     }
 
+    fun onOrder(order: ReviewOrder) = applyFilter(_uiState.value.filter.copy(order = order))
+
+    /** Tocar otra vez las mismas estrellas quita el filtro. */
+    fun onStars(stars: Int) = _uiState.value.filter.let { applyFilter(it.copy(stars = stars.takeIf { s -> s != it.stars })) }
+
+    private fun applyFilter(filter: ReviewListFilter) {
+        if (filter == _uiState.value.filter) return
+        _uiState.update { it.copy(filter = filter) }
+        load()
+    }
+
     fun loadMore() {
         val id = placeId ?: return
         val loaded = current ?: return
         if (!loaded.hasMore || _uiState.value.isLoadingMore) return
         _uiState.update { it.copy(isLoadingMore = true, actionError = null) }
-        viewModelScope.launch {
-            community.reviews(id, loaded.page + 1).fold(
+        loadMoreJob = viewModelScope.launch {
+            community.reviews(id, loaded.page + 1, _uiState.value.filter).fold(
                 onSuccess = { next ->
                     _uiState.update {
                         it.copy(isLoadingMore = false, reviews = UiState.Success(next.copy(reviews = loaded.reviews + next.reviews)))
