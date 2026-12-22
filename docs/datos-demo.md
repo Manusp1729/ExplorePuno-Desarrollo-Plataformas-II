@@ -23,7 +23,9 @@ Son lugares que existen. Por eso van con `es_demo = false`. Las descripciones y 
 
 Las coordenadas de Cutimbo, Taquile y Amantaní son las menos seguras. En las islas basta con que el punto caiga sobre la isla.
 
-**Imágenes.** 9 de los 10 atractivos tienen foto de Wikimedia Commons con licencia libre (CC BY, CC BY-SA o CC0). El crédito (autor y licencia) se guarda en `imagenes_lugar.credito` y la ficha lo muestra debajo de cada foto, como piden esas licencias. Se eligieron fotos sin personas reconocibles. El mirador Kuntur Wasi no tiene foto libre en Commons y muestra la ilustración de su categoría, igual que los negocios ficticios. Si una foto no carga (sin red), también se ve la ilustración.
+**Imágenes.** Los 10 atractivos tienen foto de Wikimedia Commons con licencia libre (CC BY, CC BY-SA o CC0). El crédito (autor y licencia) se guarda en `imagenes_lugar.credito` y la ficha lo muestra debajo de cada foto, como piden esas licencias. Se eligieron fotos sin personas reconocibles. Los 4 negocios son ficticios (`es_demo`), así que no existe una foto real de ellos: muestran la ilustración de su categoría a propósito. Si una foto no carga (sin red), también se ve la ilustración.
+
+**Revisión del 22/12/2026.** Se comprobó cada archivo con la API de Commons: existe, su licencia permite el uso con crédito y su descripción y categorías corresponden al lugar asignado (no se juzgó solo por el nombre del archivo). Las 14 URL responden. El mirador Kuntur Wasi, que antes mostraba la ilustración, ahora tiene 3 fotos reales del «Registro fotográfico de Puno, noviembre 2023» de Wikimedia Perú.
 
 | Lugar | Archivo en Commons | Autor y licencia |
 |---|---|---|
@@ -37,6 +39,9 @@ Las coordenadas de Cutimbo, Taquile y Amantaní son las menos seguras. En las is
 | Catedral de Puno | [Basílica_Catedral_de_Puno_01.jpg](https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_Catedral_de_Puno_01.jpg) | Omar Vega Ramos, CC BY-SA 4.0 |
 | Arco Deustua | [Arco_Deustua_Puno.jpg](https://commons.wikimedia.org/wiki/File:Arco_Deustua_Puno.jpg) | Jordan Israel, CC BY-SA 4.0 |
 | Museo Carlos Dreyer | [Museo_Carlos_Dreyer_en_Puno_01.jpg](https://commons.wikimedia.org/wiki/File:Museo_Carlos_Dreyer_en_Puno_01.jpg) | Omar Vega Ramos, CC BY-SA 4.0 |
+| Mirador Kuntur Wasi | [Mirador_Kuntur_Wasi,_Puno_05.jpg](https://commons.wikimedia.org/wiki/File:Mirador_Kuntur_Wasi,_Puno_05.jpg) | Ordzonhyd Rudyard Tarco Palomino, CC BY 4.0 |
+| Mirador Kuntur Wasi | [Mirador_Kuntur_Wasi,_Puno_04.jpg](https://commons.wikimedia.org/wiki/File:Mirador_Kuntur_Wasi,_Puno_04.jpg) | Ordzonhyd Rudyard Tarco Palomino, CC BY 4.0 |
+| Mirador Kuntur Wasi | [Mirador_Kuntur_Wasi,_Puno_09.jpg](https://commons.wikimedia.org/wiki/File:Mirador_Kuntur_Wasi,_Puno_09.jpg) | Ordzonhyd Rudyard Tarco Palomino, CC BY 4.0 |
 | Buque Yavari | [Ship_MN_Yavari_1862,_in_Lake_Titicaca,_Puno,_Peru,_2010_a.jpg](https://commons.wikimedia.org/wiki/File:Ship_MN_Yavari_1862%2C_in_Lake_Titicaca%2C_Puno%2C_Peru%2C_2010_a.jpg) | Nils Öberg, CC0 |
 
 Para cambiar o agregar fotos se usa `PATCH /admin/lugares/{id}` con `imagenes: [{ url, descripcion, credito }]`. La `descripcion` la lee el lector de pantalla (RNF-02). La app se identifica ante Wikimedia con su propio User-Agent (`ExplorePunoApp`), porque Commons rechaza las descargas anónimas de `okhttp`.

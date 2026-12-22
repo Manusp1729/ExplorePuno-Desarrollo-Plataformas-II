@@ -20,6 +20,7 @@ El diseño visual (portada del lago, íconos de la barra inferior, ilustraciones
 | 13 | [Administración: catálogo](13-admin-catalogo.png) | Administrador | Publicar u ocultar lugares. |
 | 14 | [Sin conexión](14-sin-conexion.png) | Todos | Error recuperable con "Reintentar". |
 | 15 | [Colores del teléfono](15-colores-del-telefono.png) | Usuario (Android 12+) | Opción de color dinámico, apagada por defecto. |
+| 17 | [Ficha del Mirador Kuntur Wasi](17-ficha-kuntur-wasi.png) | Todos | Foto real de Wikimedia Perú (CC BY 4.0) con su crédito, en lugar de la ilustración. |
 
 Las capturas 06, 07 y 08 son del diseño anterior del mapa y los itinerarios. El actual está en [`diseno-mapa-e-itinerarios.md`](diseno-mapa-e-itinerarios.md).
 
