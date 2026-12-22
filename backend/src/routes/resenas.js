@@ -87,6 +87,17 @@ async function promedioDe(db, lugarId) {
   return { promedio: rows[0] ? Number(rows[0].promedio) : null, totalResenas: rows[0]?.total ?? 0 };
 }
 
+// Cuántas reseñas visibles hay de cada calificación. Las cinco claves van siempre, aunque sean 0.
+async function distribucionDe(db, lugarId) {
+  const { rows } = await db.query(
+    "SELECT calificacion, count(*)::int AS n FROM resenas WHERE lugar_id = $1 AND estado = 'VISIBLE' GROUP BY calificacion",
+    [lugarId],
+  );
+  const distribucion = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  for (const fila of rows) distribucion[fila.calificacion] = fila.n;
+  return distribucion;
+}
+
 // La reseña es de quien la escribió. Otro usuario recibe 403 aunque manipule el id (CA-07).
 async function exigirPropia(db, id, usuarioId) {
   const fila = await leerResena(db, id, { bloquear: true });
@@ -134,6 +145,7 @@ function crearRutaResenasLugar({ db, sesion }) {
         tamano,
         total: resumen.totalResenas,
         ...resumen,
+        distribucion: await distribucionDe(db, lugarId),
         miResena,
       });
     }),

@@ -13,6 +13,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -100,6 +102,7 @@ private fun ReviewsContent(
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.semantics { contentDescription = ratingDescription(data.average, data.count) }.testTag("resenas_promedio"),
     )
+    if (data.count > 0 && data.distribution.isNotEmpty()) RatingDistribution(data.distribution)
     when {
         !isSignedIn -> OutlinedButton(onClick = onOpenLogin) { Text("Inicia sesión para dejar tu reseña") }
         data.mine == null -> Button(onClick = onWrite, modifier = Modifier.testTag("resena_escribir")) { Text("Escribir una reseña") }
@@ -131,6 +134,28 @@ private fun ReviewsContent(
     }
     if (data.hasMore) {
         TextButton(onClick = onLoadMore, enabled = !isLoadingMore) { Text(if (isLoadingMore) "Cargando…" else "Ver más reseñas") }
+    }
+}
+
+/** Una barra por calificación, de 5 a 1 estrellas. TalkBack lee cada fila como una sola frase (RNF-02). */
+@Composable
+private fun RatingDistribution(distribution: Map<Int, Int>) {
+    val total = distribution.values.sum().coerceAtLeast(1)
+    Column(modifier = Modifier.fillMaxWidth().testTag("resenas_distribucion"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        (5 downTo 1).forEach { value ->
+            val count = distribution[value] ?: 0
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
+                    contentDescription = "$value de 5 estrellas: $count " + if (count == 1) "reseña" else "reseñas"
+                },
+            ) {
+                Text("$value ★", style = MaterialTheme.typography.labelMedium)
+                LinearProgressIndicator(progress = { count.toFloat() / total }, modifier = Modifier.weight(1f))
+                Text("$count", style = MaterialTheme.typography.labelMedium)
+            }
+        }
     }
 }
 
