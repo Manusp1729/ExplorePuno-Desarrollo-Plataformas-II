@@ -19,6 +19,7 @@ import pe.edu.unap.explorepuno.domain.model.LocationResult
 import pe.edu.unap.explorepuno.domain.model.PlaceType
 import pe.edu.unap.explorepuno.domain.model.geoPointOrNull
 import pe.edu.unap.explorepuno.domain.repository.CatalogRepository
+import pe.edu.unap.explorepuno.domain.repository.TripRepository
 
 /** Estado del permiso y de la posición, para explicar cada caso en pantalla (CA-03, RNF-06). */
 enum class LocationStatus {
@@ -31,7 +32,8 @@ enum class LocationStatus {
     NO_SIGNAL,
 }
 
-data class MapPlace(val place: CatalogPlace, val point: GeoPoint, val distanceMeters: Double?)
+/** [order]: número de parada cuando el mapa muestra un itinerario (1, 2, 3…); null en el mapa general. */
+data class MapPlace(val place: CatalogPlace, val point: GeoPoint, val distanceMeters: Double?, val order: Int? = null)
 
 data class MapUiState(
     val places: UiState<List<MapPlace>> = UiState.Loading,
@@ -42,7 +44,11 @@ data class MapUiState(
     val locationStatus: LocationStatus = LocationStatus.NOT_REQUESTED,
     /** Lugar que pidió la ficha con «Ver ubicación»; null en la pestaña Mapa. */
     val focusId: Int? = null,
+    /** Nombre del itinerario cuando el mapa muestra su recorrido; null en el mapa general. */
+    val tripName: String? = null,
 ) {
+    val isTripRoute: Boolean get() = tripName != null
+
     val visiblePlaces: List<MapPlace>
         get() = (places as? UiState.Success)?.data.orEmpty().filter { typeFilter == null || it.place.type == typeFilter }
 
@@ -58,16 +64,22 @@ data class MapUiState(
 /**
  * Mapa y lista de lugares (I3, módulo 4, RF-05, RF-06). La ubicación se queda en el dispositivo.
  *
- * Sirve a dos rutas: la pestaña `Mapa` y `UbicacionLugar(lugarId)` (desde la ficha). En la segunda,
- * `lugarId` llega por [SavedStateHandle] y ese lugar empieza seleccionado; la pestaña no lo trae.
+ * Sirve a tres rutas: la pestaña `Mapa`; `UbicacionLugar(lugarId)` (desde la ficha), donde ese lugar
+ * empieza seleccionado; y `MapaItinerario(itinerarioId)`, que muestra solo las paradas del itinerario en
+ * su orden. Los ids llegan por [SavedStateHandle]; la pestaña no trae ninguno.
  */
 @HiltViewModel
 class MapViewModel @Inject constructor(
     private val catalog: CatalogRepository,
     private val locationProvider: LocationProvider,
+    private val trips: TripRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private val focusId: Int? = savedStateHandle.get<Int>(FOCUS_ARG)
+    private val tripId: Int? = savedStateHandle.get<Int>(TRIP_ARG)
+
+    /** Ids de los lugares del itinerario en orden de visita (vacío en el mapa general). */
+    private var routeIds: List<Int> = emptyList()
     private val _uiState = MutableStateFlow(MapUiState(selectedId = focusId, focusId = focusId))
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
 
@@ -83,6 +95,22 @@ class MapViewModel @Inject constructor(
     fun load() {
         _uiState.update { it.copy(places = UiState.Loading) }
         viewModelScope.launch {
+            val id = tripId
+            if (id != null) {
+                trips.get(id).fold(
+                    onSuccess = { trip ->
+                        loadedPlaces = trip.stops.map { it.place }
+                        routeIds = trip.stops.map { it.place.id }
+                        loaded = true
+                        _uiState.update { it.copy(tripName = trip.name) }
+                        publish()
+                    },
+                    onFailure = { error ->
+                        _uiState.update { it.copy(places = UiState.Error(error.message ?: "No se pudo abrir el itinerario.")) }
+                    },
+                )
+                return@launch
+            }
             catalog.allPlaces().fold(
                 onSuccess = { places ->
                     loadedPlaces = places
@@ -135,6 +163,9 @@ class MapViewModel @Inject constructor(
     companion object {
         /** Igual que la propiedad de la ruta `UbicacionLugar(lugarId)` en Rutas.kt. */
         const val FOCUS_ARG = "lugarId"
+
+        /** Igual que la propiedad de la ruta `MapaItinerario(itinerarioId)` en Rutas.kt. */
+        const val TRIP_ARG = "itinerarioId"
     }
 
     /** Calcula las distancias con la posición actual y ordena la lista por cercanía. */
@@ -144,11 +175,20 @@ class MapViewModel @Inject constructor(
         val origin = _uiState.value.userLocation
         val mapped = loadedPlaces.mapNotNull { place ->
             val point = place.geoPointOrNull() ?: return@mapNotNull null
-            MapPlace(place, point, origin?.let { Geo.distanceMeters(it, point) })
-        }.let { list -> if (origin == null) list.sortedBy { it.place.name } else list.sortedBy { it.distanceMeters } }
+            val order = routeIds.indexOf(place.id).takeIf { it >= 0 }?.plus(1)
+            MapPlace(place, point, origin?.let { Geo.distanceMeters(it, point) }, order)
+        }.let { list ->
+            when {
+                routeIds.isNotEmpty() -> list.sortedBy { it.order } // el recorrido se lee en orden de visita
+                origin == null -> list.sortedBy { it.place.name }
+                else -> list.sortedBy { it.distanceMeters }
+            }
+        }
         _uiState.update {
             it.copy(
-                places = if (mapped.isEmpty()) {
+                places = if (mapped.isEmpty() && tripId != null) {
+                    UiState.Empty("Sin paradas en el mapa", "Este itinerario todavía no tiene lugares con ubicación.")
+                } else if (mapped.isEmpty()) {
                     UiState.Empty("Sin lugares en el mapa", "Todavía no hay lugares publicados con ubicación.")
                 } else {
                     UiState.Success(mapped)

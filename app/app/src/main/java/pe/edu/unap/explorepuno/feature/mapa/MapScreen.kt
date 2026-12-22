@@ -52,7 +52,9 @@ import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint as OsmPoint
 import org.osmdroid.views.MapView
+import org.osmdroid.util.BoundingBox
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polyline
 import pe.edu.unap.explorepuno.BuildConfig
 import pe.edu.unap.explorepuno.core.designsystem.component.UiStateContent
 import pe.edu.unap.explorepuno.domain.model.Geo
@@ -108,10 +110,21 @@ fun MapScreen(
             modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val options = listOf(null to "Todos", PlaceType.ATRACTIVO to "Atractivos", PlaceType.NEGOCIO to "Negocios")
-            LazyRow(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(options, key = { it.second }) { (type, label) ->
-                    FilterChip(selected = uiState.typeFilter == type, onClick = { onTypeSelected(type) }, label = { Text(label) })
+            if (uiState.tripName != null) {
+                Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
+                    Text(uiState.tripName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        "${uiState.visiblePlaces.size} paradas en orden de visita",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                val options = listOf(null to "Todos", PlaceType.ATRACTIVO to "Atractivos", PlaceType.NEGOCIO to "Negocios")
+                LazyRow(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(options, key = { it.second }) { (type, label) ->
+                        FilterChip(selected = uiState.typeFilter == type, onClick = { onTypeSelected(type) }, label = { Text(label) })
+                    }
                 }
             }
             TextButton(onClick = onToggleList, modifier = Modifier.testTag("mapa_alternar_lista")) {
@@ -130,6 +143,7 @@ fun MapScreen(
                         userLocation = uiState.userLocation,
                         selectedId = uiState.selectedId,
                         focus = uiState.focused,
+                        isRoute = uiState.isTripRoute,
                         onSelect = onSelect,
                         modifier = Modifier.fillMaxSize().testTag("mapa_osm"),
                     )
@@ -205,7 +219,7 @@ private fun PlaceList(places: List<MapPlace>, onOpenPlace: (Int) -> Unit) {
         items(places, key = { it.place.id }) { item ->
             Card(modifier = Modifier.fillMaxWidth().clickable(onClickLabel = "Abrir ficha") { onOpenPlace(item.place.id) }) {
                 Column(modifier = Modifier.padding(12.dp)) {
-                    Text(item.place.name, fontWeight = FontWeight.Bold)
+                    Text(item.order?.let { "$it. ${item.place.name}" } ?: item.place.name, fontWeight = FontWeight.Bold)
                     Text(
                         listOfNotNull(item.place.type.label, item.place.category?.name, item.place.district).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
@@ -227,7 +241,11 @@ private fun SelectedPlaceCard(
 ) {
     Card(modifier = modifier.fillMaxWidth().testTag("mapa_seleccion")) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(place.place.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                place.order?.let { "Parada $it · ${place.place.name}" } ?: place.place.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
             Text(
                 listOfNotNull(place.place.type.label, place.place.category?.name, place.place.district).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
@@ -256,10 +274,13 @@ private fun OsmMap(
     userLocation: GeoPoint?,
     selectedId: Int?,
     focus: MapPlace?,
+    isRoute: Boolean,
     onSelect: (Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val routeColor = MaterialTheme.colorScheme.primary.toArgb()
+    val routeTextColor = MaterialTheme.colorScheme.onPrimary.toArgb()
     val userColor = MaterialTheme.colorScheme.primary.toArgb()
     val selectedColor = MaterialTheme.colorScheme.tertiary.toArgb()
     val mapView = remember { createMapView(context) }
@@ -280,17 +301,36 @@ private fun OsmMap(
     }
     val centeredOnUser = remember { booleanArrayOf(false) }
     val centeredOnFocus = remember { booleanArrayOf(false) }
+    val fittedRoute = remember { booleanArrayOf(false) }
 
     // clipToBounds: osmdroid dibuja teselas fuera de su vista si se acerca antes del primer layout
     // (pasa al abrir centrado desde la ficha) y taparía los filtros y el aviso de ubicación.
     AndroidView(factory = { mapView }, modifier = modifier.clipToBounds()) { map ->
         map.overlays.clear()
+        // Recorrido de un itinerario: una línea que une las paradas en orden, debajo de los marcadores.
+        if (isRoute && places.size > 1) {
+            map.overlays.add(
+                Polyline(map).apply {
+                    setPoints(places.sortedBy { it.order }.map { OsmPoint(it.point.latitude, it.point.longitude) })
+                    outlinePaint.color = routeColor
+                    outlinePaint.strokeWidth = 8f * context.resources.displayMetrics.density / 2
+                    setOnClickListener { _, _, _ -> false }
+                },
+            )
+        }
         places.sortedBy { it.place.id == selectedId }.forEach { item ->
             val marker = Marker(map).apply {
                 position = OsmPoint(item.point.latitude, item.point.longitude)
                 title = item.place.name
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                if (item.place.id == selectedId) icon = tinted(icon, selectedColor)
+                val order = item.order
+                if (order != null) {
+                    title = "$order. ${item.place.name}"
+                    icon = numberedMarker(context, order, if (item.place.id == selectedId) selectedColor else routeColor, routeTextColor)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                } else if (item.place.id == selectedId) {
+                    icon = tinted(icon, selectedColor)
+                }
                 setOnMarkerClickListener { _, _ ->
                     onSelect(item.place.id)
                     true
@@ -308,10 +348,25 @@ private fun OsmMap(
                     setOnMarkerClickListener { _, _ -> true }
                 },
             )
-            if (!centeredOnUser[0] && focus == null) {
+            if (!centeredOnUser[0] && focus == null && !isRoute) {
                 map.controller.animateTo(OsmPoint(point.latitude, point.longitude))
                 centeredOnUser[0] = true
             }
+        }
+        if (isRoute && places.isNotEmpty() && !fittedRoute[0]) {
+            fittedRoute[0] = true
+            val points = places.map { OsmPoint(it.point.latitude, it.point.longitude) }
+            // Encuadra todas las paradas; con una sola, se acerca a ella. Espera al primer layout para conocer el tamaño.
+            val fit = {
+                if (points.size == 1) {
+                    map.controller.setZoom(FOCUS_ZOOM)
+                    map.controller.setCenter(points.first())
+                } else {
+                    map.zoomToBoundingBox(BoundingBox.fromGeoPoints(points), false, (48 * context.resources.displayMetrics.density).toInt())
+                }
+            }
+            if (map.width > 0 && map.height > 0) fit() else map.addOnFirstLayoutListener { _, _, _, _, _ -> fit() }
+            map.contentDescription = "Mapa del recorrido con ${points.size} paradas numeradas. Usa Ver lista para leerlas en orden."
         }
         if (focus != null && !centeredOnFocus[0]) {
             map.controller.setZoom(FOCUS_ZOOM)
@@ -325,6 +380,25 @@ private fun OsmMap(
 
 /** Acercamiento al abrir un lugar desde su ficha: se ven las calles alrededor (la pestaña abre en 13). */
 private const val FOCUS_ZOOM = 16.0
+
+/** Círculo con el número de parada, para leer el orden del recorrido sobre el mapa. */
+private fun numberedMarker(context: Context, number: Int, fill: Int, text: Int): android.graphics.drawable.Drawable {
+    val density = context.resources.displayMetrics.density
+    val size = (34 * density).toInt()
+    val bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bitmap)
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    paint.color = AndroidColor.WHITE
+    canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
+    paint.color = fill
+    canvas.drawCircle(size / 2f, size / 2f, size / 2f - 2.5f * density, paint)
+    paint.color = text
+    paint.textSize = 15 * density
+    paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
+    paint.textAlign = android.graphics.Paint.Align.CENTER
+    canvas.drawText(number.toString(), size / 2f, size / 2f - (paint.descent() + paint.ascent()) / 2, paint)
+    return android.graphics.drawable.BitmapDrawable(context.resources, bitmap)
+}
 
 private fun tinted(icon: android.graphics.drawable.Drawable?, color: Int): android.graphics.drawable.Drawable? =
     icon?.constantState?.newDrawable()?.mutate()?.apply { setTint(color) } ?: icon

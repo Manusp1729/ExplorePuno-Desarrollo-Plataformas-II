@@ -11,8 +11,8 @@ El diseño visual (portada del lago, íconos de la barra inferior, ilustraciones
 | 04 | [Ficha del lugar](04-ficha.png) | Todos | Foto con su crédito, categoría, favoritos, agregar a itinerario, horario. |
 | 05 | [Ficha: reseñas](05-ficha-resenas.png) | Todos | Promedio, distribución por estrellas y lista de reseñas. |
 | 06 | [Mapa](06-mapa.png) | Todos | Marcadores y aviso de ubicación antes de pedir el permiso. |
-| 07 | [Itinerarios (agenda)](07-itinerarios.png) | Usuario con sesión | Itinerarios ordenados por fecha. |
-| 08 | [Paradas del itinerario](08-itinerario-paradas.png) | Dueño del itinerario | Subir, bajar, quitar y marcar visitado. |
+| 07 | [Itinerarios (agenda)](07-itinerarios.png) | Usuario con sesión | Próximos y ya realizados, con hoja de calendario, «Hoy / En N días», paradas y notas. |
+| 08 | [Itinerario: resumen y recorrido](08-itinerario-paradas.png) | Dueño del itinerario | Resumen (paradas, destino, distancia en línea recta, avance, notas) y paradas numeradas con foto: subir, bajar, quitar (con confirmación) y visitado. |
 | 09 | [Favoritos y recomendaciones](09-favoritos-recomendaciones.png) | Usuario con sesión | Favoritos guardados y recomendaciones con su motivo. |
 | 10 | [Perfil](10-perfil.png) | Usuario con sesión | Nombre, contraseña, modo oscuro, cierre de sesión. |
 | 11 | [Administración: usuarios](11-admin-usuarios.png) | Administrador | Roles, activar y desactivar, clave temporal. |
@@ -20,5 +20,7 @@ El diseño visual (portada del lago, íconos de la barra inferior, ilustraciones
 | 13 | [Administración: catálogo](13-admin-catalogo.png) | Administrador | Publicar u ocultar lugares. |
 | 14 | [Sin conexión](14-sin-conexion.png) | Todos | Error recuperable con "Reintentar". |
 | 15 | [Colores del teléfono](15-colores-del-telefono.png) | Usuario (Android 12+) | Opción de color dinámico, apagada por defecto. |
+| 16 | [Recorrido en el mapa](16-recorrido-en-el-mapa.png) | Dueño del itinerario | El mapa interno con las paradas numeradas y unidas en orden de visita. |
+| 17 | [Ficha del Mirador Kuntur Wasi](17-ficha-kuntur-wasi.png) | Todos | Foto real de Wikimedia Perú (CC BY 4.0) con su crédito, en lugar de la ilustración. |
 
 Las evidencias de cada criterio de aceptación están en [`../06-pruebas/`](../06-pruebas/).

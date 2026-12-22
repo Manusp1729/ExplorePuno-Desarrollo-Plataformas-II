@@ -18,11 +18,13 @@ import pe.edu.unap.explorepuno.domain.model.Trip
 import pe.edu.unap.explorepuno.domain.repository.AuthRepository
 import pe.edu.unap.explorepuno.domain.repository.TripRepository
 
-/** Formulario de nombre y fecha, compartido por "Nuevo itinerario" y "Editar". */
+/** Formulario de nombre, fecha y notas, compartido por "Nuevo itinerario" y "Editar". */
 data class TripForm(
     val name: String = "",
     val date: LocalDate,
+    val notes: String = "",
     val nameError: String? = null,
+    val notesError: String? = null,
     val dateError: String? = null,
     val error: String? = null,
     val isSending: Boolean = false,
@@ -35,9 +37,15 @@ data class TripForm(
             else -> null
         },
         dateError = if (date.isBefore(today.minusYears(1))) "Elige una fecha reciente o futura" else null,
+        notesError = if (notes.trim().length > NOTES_MAX) "Las notas no pueden pasar de $NOTES_MAX caracteres" else null,
     )
 
-    val isValid: Boolean get() = nameError == null && dateError == null
+    val isValid: Boolean get() = nameError == null && dateError == null && notesError == null
+
+    companion object {
+        /** Igual que el máximo de `notas` en la API (VARCHAR(500)). */
+        const val NOTES_MAX = 500
+    }
 
     fun withServerError(error: Throwable): TripForm {
         val fields = (error as? ApiException.Http)?.fieldErrors.orEmpty()
@@ -45,6 +53,7 @@ data class TripForm(
             isSending = false,
             nameError = fields["nombre"] ?: nameError,
             dateError = fields["fecha"] ?: dateError,
+            notesError = fields["notas"] ?: notesError,
             error = error.message ?: "No se pudo guardar el itinerario.",
         )
     }
@@ -87,7 +96,10 @@ class TripsViewModel @Inject constructor(
             val result = trips.list().fold(
                 onSuccess = { list ->
                     if (list.isEmpty()) {
-                        UiState.Empty("Aún no tienes itinerarios", "Crea uno con un nombre y la fecha de tu visita.")
+                        UiState.Empty(
+                            "Aún no tienes itinerarios",
+                            "Crea uno con el día de tu visita y luego agrega lugares desde Explorar o el Mapa con «Agregar a itinerario».",
+                        )
                     } else {
                         UiState.Success(list.sortedWith(compareBy(Trip::date, Trip::id)))
                     }
@@ -107,6 +119,7 @@ class TripsViewModel @Inject constructor(
     fun dismissForm() = _uiState.update { it.copy(form = null) }
     fun onNameChange(value: String) = _uiState.update { s -> s.copy(form = s.form?.copy(name = value, nameError = null, error = null)) }
     fun onDateChange(value: LocalDate) = _uiState.update { s -> s.copy(form = s.form?.copy(date = value, dateError = null, error = null)) }
+    fun onNotesChange(value: String) = _uiState.update { s -> s.copy(form = s.form?.copy(notes = value, notesError = null, error = null)) }
 
     /** Crea el itinerario y devuelve su id para abrirlo. */
     fun create(onCreated: (Int) -> Unit) {
@@ -117,7 +130,7 @@ class TripsViewModel @Inject constructor(
         }
         _uiState.update { it.copy(form = form.copy(isSending = true, error = null)) }
         viewModelScope.launch {
-            trips.create(form.name, form.date).fold(
+            trips.create(form.name, form.date, form.notes).fold(
                 onSuccess = { trip ->
                     _uiState.update { it.copy(form = null) }
                     load()

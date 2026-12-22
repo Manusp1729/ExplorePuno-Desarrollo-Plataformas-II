@@ -33,11 +33,12 @@ class TripRepositoryImpl @Inject constructor(
 
     override suspend fun get(id: Int) = call { api.get(id) }
 
-    override suspend fun create(name: String, date: LocalDate) =
-        call { api.create(TripBody(name = name.trim(), date = date.toString())) }
+    override suspend fun create(name: String, date: LocalDate, notes: String?) =
+        call { api.create(TripBody(name = name.trim(), date = date.toString(), notes = notes?.trim()?.takeIf { it.isNotEmpty() })) }
 
-    override suspend fun update(id: Int, name: String, date: LocalDate) =
-        call { api.update(id, TripBody(name = name.trim(), date = date.toString())) }
+    // Gson omite los null: se manda "" para borrar las notas y null (omitido) para no tocarlas.
+    override suspend fun update(id: Int, name: String, date: LocalDate, notes: String?) =
+        call { api.update(id, TripBody(name = name.trim(), date = date.toString(), notes = notes?.trim())) }
 
     override suspend fun delete(id: Int): Result<Unit> = withContext(ioDispatcher) {
         apiCall {
@@ -73,5 +74,5 @@ fun TripDto.toDomain(): Trip {
             place = place,
         )
     }.sortedBy { it.order }
-    return Trip(id = id, name = name, date = date, notes = notes, stopCount = stopCount ?: stops.size, stops = stops)
+    return Trip(id = id, name = name, date = date, notes = notes?.takeIf { it.isNotBlank() }, stopCount = stopCount ?: stops.size, stops = stops)
 }

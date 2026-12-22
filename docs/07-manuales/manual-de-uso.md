@@ -43,11 +43,15 @@ Todas usan la clave `ExplorePuno2026`. Son datos de prueba marcados como demo en
 
 ## 4. Itinerarios (pestaña Itinerarios, requiere cuenta)
 
-1. **Nuevo itinerario**: nombre y fecha de la visita.
-2. Desde la ficha de un lugar, toca **Agregar a itinerario** y elige uno.
-3. En el itinerario: **↑ Subir** / **↓ Bajar** cambian el orden, **Quitar** retira la parada y la casilla marca la parada como visitada.
-4. **Editar** cambia el nombre o la fecha. **Eliminar** borra el itinerario con sus paradas, después de confirmar.
-5. La **Agenda** lista los itinerarios por fecha.
+1. **+ Nuevo**: nombre, fecha de la visita y notas opcionales (hasta 500 caracteres: qué llevar, horarios…).
+2. Desde la ficha de un lugar, toca **Agregar a itinerario** y elige uno. Dentro de un itinerario, **+ Agregar lugares** te lleva a Explorar para buscarlos.
+3. **Mis itinerarios** separa los **Próximos** de los **Ya realizados** y dice cuánto falta («Hoy», «En 5 días»).
+4. Al abrir uno ves el **resumen**: fecha, número de paradas, distritos de destino, distancia total **en línea recta** entre paradas, cuántas visitaste y tus notas.
+5. El **Recorrido** muestra las paradas numeradas con su foto y categoría, y la distancia en línea recta hasta la siguiente. **↑** / **↓** cambian el orden, **Quitar** retira la parada (pide confirmación), **Visitado** la marca. Toca una parada para abrir su ficha.
+6. **Ver en el mapa** abre el mapa de ExplorePuno solo con esas paradas, numeradas y unidas en orden de visita.
+7. **Editar** cambia nombre, fecha o notas. **Eliminar** borra el itinerario con sus paradas, después de confirmar.
+
+Las distancias son en línea recta con las coordenadas de cada lugar: el camino a pie o en vehículo puede ser más largo. La app no estima duraciones porque no usa un servicio de rutas.
 
 ## 5. Favoritos y recomendaciones (pestaña Favoritos, requiere cuenta)
 

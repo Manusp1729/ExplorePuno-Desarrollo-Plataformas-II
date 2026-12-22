@@ -32,6 +32,8 @@ import pe.edu.unap.explorepuno.R
 /** El mismo mapa de la pestaña Mapa, centrado en un lugar (se abre con «Ver ubicación» desde la ficha). */
 @Serializable data class UbicacionLugar(val lugarId: Int)
 @Serializable data class DetalleItinerario(val itinerarioId: Int)
+/** El mismo mapa, solo con las paradas de un itinerario numeradas y unidas en orden. */
+@Serializable data class MapaItinerario(val itinerarioId: Int)
 
 // Administración (módulo 8).
 @Serializable data object Administracion
@@ -60,6 +62,7 @@ private val titulos: List<Pair<KClass<*>, String>> = listOf(
     MisNegocios::class to "Mis negocios",
     UbicacionLugar::class to "Ubicación en el mapa",
     DetalleItinerario::class to "Itinerario",
+    MapaItinerario::class to "Recorrido en el mapa",
     Administracion::class to "Administración",
 )
 

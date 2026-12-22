@@ -42,6 +42,10 @@ class TripDetailViewModel @Inject constructor(
         load()
     }
 
+    /** Hoy según el reloj inyectado: para «En 5 días» y para validar la fecha. */
+    fun today(): java.time.LocalDate =
+        java.time.Instant.ofEpochMilli(clock.currentTimeMillis()).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+
     private val current: Trip? get() = (_uiState.value.trip as? UiState.Success)?.data
 
     fun load() {
@@ -87,25 +91,25 @@ class TripDetailViewModel @Inject constructor(
 
     fun openEdit() {
         val trip = current ?: return
-        _uiState.update { it.copy(form = TripForm(name = trip.name, date = trip.date)) }
+        _uiState.update { it.copy(form = TripForm(name = trip.name, date = trip.date, notes = trip.notes.orEmpty())) }
     }
 
     fun dismissForm() = _uiState.update { it.copy(form = null) }
     fun onNameChange(value: String) = _uiState.update { s -> s.copy(form = s.form?.copy(name = value, nameError = null, error = null)) }
     fun onDateChange(value: java.time.LocalDate) =
         _uiState.update { s -> s.copy(form = s.form?.copy(date = value, dateError = null, error = null)) }
+    fun onNotesChange(value: String) = _uiState.update { s -> s.copy(form = s.form?.copy(notes = value, notesError = null, error = null)) }
 
     fun saveEdit() {
         val trip = current ?: return
-        val today = java.time.Instant.ofEpochMilli(clock.currentTimeMillis()).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-        val form = _uiState.value.form?.validated(today) ?: return
+        val form = _uiState.value.form?.validated(today()) ?: return
         if (!form.isValid || form.isSending) {
             _uiState.update { it.copy(form = form) }
             return
         }
         _uiState.update { it.copy(form = form.copy(isSending = true)) }
         viewModelScope.launch {
-            trips.update(trip.id, form.name, form.date).fold(
+            trips.update(trip.id, form.name, form.date, form.notes).fold(
                 onSuccess = { updated -> _uiState.update { it.copy(trip = UiState.Success(updated), form = null) } },
                 onFailure = { error -> _uiState.update { s -> s.copy(form = s.form?.withServerError(error)) } },
             )

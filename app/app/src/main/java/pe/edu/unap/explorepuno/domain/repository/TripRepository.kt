@@ -7,8 +7,9 @@ import pe.edu.unap.explorepuno.domain.model.Trip
 interface TripRepository {
     suspend fun list(): Result<List<Trip>>
     suspend fun get(id: Int): Result<Trip>
-    suspend fun create(name: String, date: LocalDate): Result<Trip>
-    suspend fun update(id: Int, name: String, date: LocalDate): Result<Trip>
+    suspend fun create(name: String, date: LocalDate, notes: String? = null): Result<Trip>
+    /** [notes] en blanco borra las notas. */
+    suspend fun update(id: Int, name: String, date: LocalDate, notes: String? = null): Result<Trip>
     suspend fun delete(id: Int): Result<Unit>
     suspend fun addStop(tripId: Int, placeId: Int): Result<Trip>
     suspend fun reorder(tripId: Int, stopIds: List<Int>): Result<Trip>

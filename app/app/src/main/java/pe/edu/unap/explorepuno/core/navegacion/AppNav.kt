@@ -158,7 +158,12 @@ fun AppNav(
                 TripDetailRoute(
                     onDeleted = { navController.popBackStack() },
                     onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) },
+                    onShowOnMap = { itinerarioId -> navController.navigate(MapaItinerario(itinerarioId)) },
+                    onExplore = { navController.irAPestana(pestanas.first { it.ruta == Explorar }) },
                 )
+            }
+            composable<MapaItinerario> {
+                MapRoute(onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) })
             }
 
             // ---------- Favoritos y recomendaciones (I4)

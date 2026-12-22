@@ -45,11 +45,14 @@ class FakeTripRepository : TripRepository {
 
     override suspend fun list() = result { trips.values.map { it.copy(stops = emptyList()) } }
     override suspend fun get(id: Int) = runCatching { find(id) }
-    override suspend fun create(name: String, date: LocalDate) = result {
+    override suspend fun create(name: String, date: LocalDate, notes: String?) = result {
         val id = (trips.keys.maxOrNull() ?: 0) + 1
-        save(Trip(id, name.trim(), date, null, 0))
+        save(Trip(id, name.trim(), date, notes?.trim()?.takeIf { it.isNotEmpty() }, 0))
     }
-    override suspend fun update(id: Int, name: String, date: LocalDate) = result { save(find(id).copy(name = name, date = date)) }
+    override suspend fun update(id: Int, name: String, date: LocalDate, notes: String?) = result {
+        val trip = find(id)
+        save(trip.copy(name = name, date = date, notes = if (notes == null) trip.notes else notes.trim().takeIf { it.isNotEmpty() }))
+    }
     override suspend fun delete(id: Int) = result { trips.remove(id); Unit }
     override suspend fun addStop(tripId: Int, placeId: Int) = result {
         val trip = find(tripId)

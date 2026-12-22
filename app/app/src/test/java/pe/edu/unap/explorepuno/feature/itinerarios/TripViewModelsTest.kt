@@ -17,6 +17,8 @@ import pe.edu.unap.explorepuno.core.testing.FakeAuthRepository
 import pe.edu.unap.explorepuno.core.testing.FakeClock
 import pe.edu.unap.explorepuno.core.testing.FakeTripRepository
 import pe.edu.unap.explorepuno.core.testing.MainDispatcherRule
+import pe.edu.unap.explorepuno.core.testing.tripStop
+import pe.edu.unap.explorepuno.domain.model.summary
 import pe.edu.unap.explorepuno.core.ui.UiState
 import pe.edu.unap.explorepuno.domain.model.Role
 import pe.edu.unap.explorepuno.domain.model.SessionState
@@ -71,9 +73,16 @@ class TripViewModelsTest {
 
         vm.onNameChange("Ruta al lago")
         vm.onDateChange(LocalDate.of(2027, 2, 1))
+        vm.onNotesChange("x".repeat(501))
+        vm.create { opened = it }
+        advanceUntilIdle()
+        assertEquals("Las notas no pueden pasar de 500 caracteres", vm.uiState.value.form!!.notesError)
+        assertNull(opened)
+        vm.onNotesChange("  Llevar abrigo  ")
         vm.create { opened = it }
         advanceUntilIdle()
         assertEquals(2, opened)
+        assertEquals("Llevar abrigo", repo.trips[2]!!.notes)
         assertNull(vm.uiState.value.form)
         assertEquals(listOf("Fin de semana", "Ruta al lago"), (vm.uiState.value.trips as UiState.Success).data.map { it.name })
     }
@@ -152,5 +161,44 @@ class TripViewModelsTest {
         vm.add(trip, placeId = 999)
         advanceUntilIdle()
         assertEquals("Ese lugar ya está en el itinerario", vm.uiState.value.error)
+    }
+
+    @Test
+    fun `editar cambia las notas y dejarlas en blanco las borra`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = detail()
+        advanceUntilIdle()
+        vm.openEdit()
+        assertEquals("", vm.uiState.value.form!!.notes)
+        vm.onNotesChange("Salir temprano al muelle")
+        vm.saveEdit()
+        advanceUntilIdle()
+        assertEquals("Salir temprano al muelle", (vm.uiState.value.trip as UiState.Success).data.notes)
+
+        vm.openEdit()
+        assertEquals("Salir temprano al muelle", vm.uiState.value.form!!.notes)
+        vm.onNotesChange("   ")
+        vm.saveEdit()
+        advanceUntilIdle()
+        assertNull((vm.uiState.value.trip as UiState.Success).data.notes)
+    }
+
+    @Test
+    fun `el resumen usa solo datos reales, distritos, visitadas y tramos en linea recta`() {
+        val uros = tripStop(1, 1, 10).let { it.copy(visited = true, place = it.place.copy(latitude = -15.8189, longitude = -69.9689, district = "Puno")) }
+        val catedral = tripStop(2, 2, 20).let { it.copy(place = it.place.copy(latitude = -15.8403, longitude = -70.0283, district = "Puno")) }
+        val taquile = tripStop(3, 3, 30).let { it.copy(place = it.place.copy(latitude = -15.77, longitude = -69.685, district = "Amantaní")) }
+        val trip = pe.edu.unap.explorepuno.domain.model.Trip(9, "Ruta", LocalDate.of(2027, 1, 1), null, 3, listOf(uros, catedral, taquile))
+        val summary = trip.summary()
+        assertEquals(listOf("Puno", "Amantaní"), summary.districts)
+        assertEquals(1, summary.visitedCount)
+        assertEquals(2, summary.legsMeters.size)
+        // Uros → Catedral ≈ 6.7 km en línea recta (haversine con las coordenadas del catálogo).
+        assertEquals(6700.0, summary.legsMeters[0]!!, 300.0)
+        assertEquals(summary.legsMeters[0]!! + summary.legsMeters[1]!!, summary.straightLineMeters!!, 0.01)
+
+        // Si a una parada le faltan coordenadas no se inventa un total.
+        val sinPunto = trip.copy(stops = listOf(uros, catedral.copy(place = catedral.place.copy(latitude = null))))
+        assertNull(sinPunto.summary().legsMeters.single())
+        assertNull(sinPunto.summary().straightLineMeters)
     }
 }
