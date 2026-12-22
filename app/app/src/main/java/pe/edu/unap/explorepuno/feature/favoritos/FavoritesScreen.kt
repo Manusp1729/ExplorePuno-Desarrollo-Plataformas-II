@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pe.edu.unap.explorepuno.core.designsystem.component.InlineError
 import pe.edu.unap.explorepuno.core.designsystem.component.UiStateContent
@@ -42,6 +43,10 @@ fun FavoritesRoute(
     viewModel: FavoritesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("favoritos"),
         contentPadding = PaddingValues(16.dp),

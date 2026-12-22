@@ -10,6 +10,7 @@ Parte de Alain (I4). Prueba automática del backend: `backend/tests/resenas-favo
 | CA-06 Reseña inválida | Calificación 0, 6 o 3.5; comentario de 2 letras o sin comentario | 400 con el campo que falla; no se guarda nada |
 | RF-10 Anti-duplicado | La misma persona califica otra vez el mismo lugar | 409 `RESENA_REPETIDA` |
 | RF-11 Promedio | Uros con dos reseñas demo (5 y 4) | 4.5 con 2 reseñas; el correo del autor nunca aparece |
+| RF-11 Desglose por estrellas | `distribucion` en `GET /lugares/{id}/resenas` de Uros, antes y después de ocultar una reseña | Una de 5 y una de 4, y las demás claves en 0; la reseña oculta deja de contar |
 | RF-10 Editar y borrar la propia | `PATCH` y `DELETE /resenas/{id}` como autor | El promedio pasa a 3 y luego a "sin reseñas" |
 | CA-07 Reseña ajena | turista intenta cambiar o borrar la de turista2 | 403 y la reseña no cambia |
 | Reglas de negocio | El responsable califica su propio restaurante; alguien califica el café oculto | 403; 404 |
@@ -26,7 +27,7 @@ Pruebas automáticas (`cd app` y `gradlew.bat :app:testDebugUnitTest`):
 | Archivo | Qué comprueba |
 |---|---|
 | `PlaceReviewsViewModelTest` (5) | Promedio y lista sin sesión; CA-06: una reseña inválida no se envía y una válida actualiza el promedio; editar abre el formulario lleno y borrar la quita; una repetida muestra el mensaje del servidor; sin red, error recuperable |
-| `FavoritesViewModelTest` (5) | Sin sesión hay recomendaciones pero no favoritos; CA-05: los favoritos vienen del servidor y quitar uno actualiza la lista; si quitar falla, la lista queda igual; con permiso la cercanía se calcula en el teléfono y se puede ordenar; la estrella de la ficha guarda y quita |
+| `FavoritesViewModelTest` (6) | Sin sesión hay recomendaciones pero no favoritos; CA-05: los favoritos vienen del servidor y quitar uno actualiza la lista; al volver a la pestaña aparece lo guardado en la ficha y, sin red, la lista no se pierde; si quitar falla, la lista queda igual; con permiso la cercanía se calcula en el teléfono y se puede ordenar; la estrella de la ficha guarda y quita |
 | `CommunityRepositoryImplTest` (4) | Rutas, métodos y cuerpos de `/lugares/{id}/resenas`, `/resenas`, `/favoritos` y `/recomendaciones`; reseña con calificación inválida descartada; 409 de una repetida; regla desconocida descartada |
 
 Resultado en el entorno de Claude (21/12/2026): 105 de 106 pruebas pasan. La que falla es `RoamReadyPreferencesDataSourceTest`, que ya fallaba antes en Windows (DataStore no puede renombrar su archivo temporal) y pasa en Linux.
@@ -42,6 +43,8 @@ Resultado en el entorno de Claude (21/12/2026): 105 de 106 pruebas pasan. La que
 | 5 | En la ficha, "☆ Guardar en favoritos"; cerrar la app por completo y volver a abrir Favoritos | El lugar sigue en la lista (CA-05) | ✅ Cumple. Isla Amantaní sigue en Favoritos tras force-stop [evidencia](evidencias/20-favoritos-tras-reiniciar.png) |
 | 6 | En Favoritos, "¿Cómo se eligen?" | Las cuatro reglas, incluida la de cercanía en el teléfono | Se vieron las recomendaciones con sus reglas (Por tus favoritos, Popular, Del catálogo) y la distancia [evidencia](evidencias/21-recomendaciones.png); el diálogo de reglas no se abrió a mano |
 | 7 | En Swagger (`/docs`) como admin: `PATCH /admin/resenas/{id}` con `estado: OCULTA` y un motivo | La reseña desaparece de la ficha y el promedio cambia; su autor ve el motivo (CA-08) | No se hizo a mano; lo cubre resenas-favoritos.test.js (ocultar con motivo, auditoría y promedio) |
+| 8 | Con sesión, abrir Favoritos, entrar a un lugar recomendado, "☆ Guardar en favoritos" y volver atrás | El lugar ya aparece en Mis favoritos, sin reiniciar la app | Pendiente |
+| 9 | Abrir la ficha de Uros y bajar a Reseñas | Bajo "★ 4.5 (2)", cinco barras: 5 ★ con 1, 4 ★ con 1 y el resto en 0 | Pendiente |
 
 ## Privacidad (RNF-06)
 

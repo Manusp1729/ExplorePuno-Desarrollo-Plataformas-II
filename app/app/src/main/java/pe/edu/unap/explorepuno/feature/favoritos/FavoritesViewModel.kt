@@ -71,8 +71,20 @@ class FavoritesViewModel @Inject constructor(
         loadRecommendations()
     }
 
-    private fun loadFavorites() {
-        _uiState.update { it.copy(favorites = UiState.Loading) }
+    /**
+     * Al volver a la pestaña (por ejemplo, tras guardar un lugar en su ficha) se vuelve a pedir todo.
+     * Lo que ya se ve sigue en pantalla mientras llega la respuesta, y también si no hay red.
+     */
+    fun refresh() {
+        val state = _uiState.value
+        if (state.isSignedIn && state.favorites !is UiState.Loading) loadFavorites(keepVisible = state.favorites !is UiState.Error)
+        if (state.recommendations !is UiState.Loading) {
+            loadRecommendations(keepVisible = state.recommendations !is UiState.Error)
+        }
+    }
+
+    private fun loadFavorites(keepVisible: Boolean = false) {
+        if (!keepVisible) _uiState.update { it.copy(favorites = UiState.Loading) }
         viewModelScope.launch {
             val result = community.favorites().fold(
                 onSuccess = { list ->
@@ -84,12 +96,13 @@ class FavoritesViewModel @Inject constructor(
                 },
                 onFailure = { UiState.Error(it.message ?: "No se pudieron cargar tus favoritos.") },
             )
+            if (keepVisible && result is UiState.Error) return@launch
             _uiState.update { it.copy(favorites = result) }
         }
     }
 
-    private fun loadRecommendations() {
-        _uiState.update { it.copy(recommendations = UiState.Loading) }
+    private fun loadRecommendations(keepVisible: Boolean = false) {
+        if (!keepVisible) _uiState.update { it.copy(recommendations = UiState.Loading) }
         viewModelScope.launch {
             community.recommendations(size = 10).fold(
                 onSuccess = { recs ->
@@ -116,6 +129,7 @@ class FavoritesViewModel @Inject constructor(
                     }
                 },
                 onFailure = { error ->
+                    if (keepVisible) return@launch
                     _uiState.update { it.copy(recommendations = UiState.Error(error.message ?: "No se pudieron cargar las recomendaciones.")) }
                 },
             )

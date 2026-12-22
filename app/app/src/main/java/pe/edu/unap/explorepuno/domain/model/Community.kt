@@ -21,6 +21,8 @@ data class PlaceReviews(
     val average: Double?,
     val count: Int,
     val mine: Review?,
+    /** Reseñas visibles por calificación (1 a 5); vacío si el servidor no lo envía. */
+    val distribution: Map<Int, Int> = emptyMap(),
 ) {
     val hasMore: Boolean get() = page * PAGE_SIZE < total
 

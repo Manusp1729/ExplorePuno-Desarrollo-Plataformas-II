@@ -56,6 +56,23 @@ class FavoritesViewModelTest {
     }
 
     @Test
+    fun `al volver a la pestana aparece lo guardado en la ficha y sin red la lista no se pierde`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = FavoritesViewModel(repo, FakeLocationProvider(), FakeAuthRepository(signedIn))
+        advanceUntilIdle()
+        repo.setFavorite(9, favorite = true)
+        vm.refresh()
+        assertTrue("la lista no parpadea mientras se actualiza", vm.uiState.value.favorites is UiState.Success)
+        advanceUntilIdle()
+        assertEquals(listOf(9, 1, 2), (vm.uiState.value.favorites as UiState.Success).data.map { it.id })
+
+        repo.failNext = ApiException.Network()
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(listOf(9, 1, 2), (vm.uiState.value.favorites as UiState.Success).data.map { it.id })
+        assertEquals(2, vm.uiState.value.visibleRecommendations.size)
+    }
+
+    @Test
     fun `si quitar falla la lista queda igual y se explica`() = runTest(mainDispatcherRule.dispatcher) {
         val vm = FavoritesViewModel(repo, FakeLocationProvider(), FakeAuthRepository(signedIn))
         advanceUntilIdle()

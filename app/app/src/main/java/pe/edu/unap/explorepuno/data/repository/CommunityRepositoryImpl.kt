@@ -50,6 +50,9 @@ class CommunityRepositoryImpl @Inject constructor(
                 average = dto.average,
                 count = dto.count ?: 0,
                 mine = dto.mine?.toDomainOrNull(),
+                distribution = dto.distribution.orEmpty()
+                    .mapNotNull { (stars, n) -> stars.toIntOrNull()?.takeIf { it in 1..5 }?.let { it to n } }
+                    .toMap(),
             )
         }
     }
