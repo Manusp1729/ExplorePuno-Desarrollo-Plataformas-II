@@ -53,6 +53,23 @@ class FavoritesViewModelTest {
     }
 
     @Test
+    fun `al cambiar de cuenta sin red no se ven los favoritos de la anterior`() = runTest(mainDispatcherRule.dispatcher) {
+        val auth = FakeAuthRepository(signedIn)
+        val vm = FavoriteToggleViewModel(repo, auth)
+        advanceUntilIdle()
+        assertEquals(setOf(1, 2), vm.uiState.value.favoriteIds)
+
+        auth.session.value = SessionState.Guest
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.favoriteIds.isEmpty())
+
+        repo.failNext = ApiException.Network()
+        auth.session.value = SessionState.SignedIn(User(3, "Turista Dos", "turista2@explorepuno.pe", Role.USUARIO, false))
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.favoriteIds.isEmpty())
+    }
+
+    @Test
     fun `al volver a la pestana aparece lo guardado en la ficha y sin red la lista no se pierde`() = runTest(mainDispatcherRule.dispatcher) {
         val vm = FavoritesViewModel(repo, FakeAuthRepository(signedIn))
         advanceUntilIdle()

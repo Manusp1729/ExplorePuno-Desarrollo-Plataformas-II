@@ -32,7 +32,12 @@ class FavoriteToggleViewModel @Inject constructor(
         viewModelScope.launch { community.favoriteIds.collect { ids -> _uiState.update { it.copy(favoriteIds = ids) } } }
         // Con cada sesión nueva se lee la lista del servidor (puede ser otra cuenta).
         viewModelScope.launch {
-            auth.session.collect { if (it is SessionState.SignedIn) community.favorites() }
+            auth.session.collect { session ->
+                if (session == SessionState.Loading) return@collect
+                val userId = (session as? SessionState.SignedIn)?.user?.id
+                community.useAccount(userId)
+                if (userId != null) community.favorites()
+            }
         }
     }
 

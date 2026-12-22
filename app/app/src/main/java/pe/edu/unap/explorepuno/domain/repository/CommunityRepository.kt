@@ -15,6 +15,8 @@ interface CommunityRepository {
 
     /** Ids de los favoritos conocidos, para pintar la estrella en la ficha sin otra consulta. */
     val favoriteIds: StateFlow<Set<Int>>
+    /** Indica de quién es la sesión (null sin sesión). Al cambiar de cuenta se olvidan los ids de la anterior. */
+    fun useAccount(userId: Int?)
     suspend fun favorites(): Result<List<CatalogPlace>>
     suspend fun setFavorite(placeId: Int, favorite: Boolean): Result<Unit>
 

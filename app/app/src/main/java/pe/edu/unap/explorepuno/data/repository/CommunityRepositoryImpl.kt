@@ -40,6 +40,14 @@ class CommunityRepositoryImpl @Inject constructor(
     private val _favoriteIds = MutableStateFlow<Set<Int>>(emptySet())
     override val favoriteIds: StateFlow<Set<Int>> = _favoriteIds.asStateFlow()
 
+    @Volatile private var accountId: Int? = null
+
+    override fun useAccount(userId: Int?) {
+        if (userId == accountId) return
+        accountId = userId
+        _favoriteIds.value = emptySet()
+    }
+
     override suspend fun reviews(placeId: Int, page: Int): Result<PlaceReviews> = withContext(ioDispatcher) {
         apiCall {
             val dto = api.reviews(placeId, page, PlaceReviews.PAGE_SIZE)

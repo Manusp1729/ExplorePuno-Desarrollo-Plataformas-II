@@ -63,6 +63,12 @@ class FakeCommunityRepository(
 
     override suspend fun deleteReview(reviewId: Int) = result { placeReviews.removeAll { it.id == reviewId && it.isOwn }; Unit }
 
+    private var accountId: Int? = null
+    override fun useAccount(userId: Int?) {
+        if (userId != accountId) favoriteIds.value = emptySet()
+        accountId = userId
+    }
+
     override suspend fun favorites() = result { favoritePlaces.toList() }.onSuccess { list -> favoriteIds.value = list.map { it.id }.toSet() }
 
     override suspend fun setFavorite(placeId: Int, favorite: Boolean) = result {
