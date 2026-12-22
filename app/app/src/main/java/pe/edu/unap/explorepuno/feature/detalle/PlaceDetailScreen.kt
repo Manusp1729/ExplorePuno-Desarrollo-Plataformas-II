@@ -117,6 +117,8 @@ fun PlaceDetailRoute(
                     state = reviewState,
                     onRetry = reviews::load,
                     onLoadMore = reviews::loadMore,
+                    onOrder = reviews::onOrder,
+                    onStars = reviews::onStars,
                     onWrite = reviews::openForm,
                     onDelete = reviews::askDelete,
                     onOpenLogin = onOpenLogin,

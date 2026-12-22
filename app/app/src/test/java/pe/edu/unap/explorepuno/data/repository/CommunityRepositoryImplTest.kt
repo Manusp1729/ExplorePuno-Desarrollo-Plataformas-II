@@ -15,6 +15,8 @@ import org.junit.Test
 import pe.edu.unap.explorepuno.core.network.ApiException
 import pe.edu.unap.explorepuno.data.remote.api.CommunityApi
 import pe.edu.unap.explorepuno.domain.model.RecommendationRule
+import pe.edu.unap.explorepuno.domain.model.ReviewListFilter
+import pe.edu.unap.explorepuno.domain.model.ReviewOrder
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
@@ -43,18 +45,27 @@ class CommunityRepositoryImplTest {
 
     @Test
     fun `lee las resenas, el promedio y la propia oculta con su motivo`() = runBlocking {
-        server.enqueue(json(200, """{"datos":[{"id":1,"calificacion":5,"comentario":"Bien","autor":"Ana","propia":false},
+        server.enqueue(json(200, """{"datos":[{"id":1,"calificacion":5,"comentario":"Bien","autor":"Ana","propia":false,"creadoEn":"2026-12-20T15:00:00.000Z"},
             {"id":2,"calificacion":9,"comentario":"inválida"}],"pagina":1,"tamano":10,"total":12,"promedio":4.5,"totalResenas":12,
             "distribucion":{"1":0,"2":0,"3":0,"4":6,"5":6,"9":1},
             "miResena":{"id":3,"calificacion":1,"comentario":"x","autor":"Yo","propia":true,"estado":"OCULTA","motivoModeracion":"Fuera de tema"}}"""))
         val page = repository.reviews(7).getOrThrow()
-        assertEquals("/api/v1/lugares/7/resenas?pagina=1&tamano=10", server.takeRequest().path)
+        assertEquals("/api/v1/lugares/7/resenas?pagina=1&tamano=10&orden=recientes", server.takeRequest().path)
         assertEquals(listOf(1), page.reviews.map { it.id })
+        assertEquals(java.time.Instant.parse("2026-12-20T15:00:00Z"), page.reviews[0].createdAt)
+        assertNull("sin fecha del servidor no se inventa una", page.mine!!.createdAt)
         assertEquals(4.5, page.average!!, 0.001)
         assertEquals(mapOf(1 to 0, 2 to 0, 3 to 0, 4 to 6, 5 to 6), page.distribution)
         assertTrue(page.hasMore)
         assertTrue(page.mine!!.isHidden)
         assertEquals("Fuera de tema", page.mine!!.moderationReason)
+    }
+
+    @Test
+    fun `el orden y las estrellas viajan en la consulta`() = runBlocking {
+        server.enqueue(json(200, """{"datos":[],"pagina":2,"total":0,"totalResenas":3}"""))
+        repository.reviews(7, 2, ReviewListFilter(ReviewOrder.WORST, stars = 2)).getOrThrow()
+        assertEquals("/api/v1/lugares/7/resenas?pagina=2&tamano=10&orden=peores&calificacion=2", server.takeRequest().path)
     }
 
     @Test

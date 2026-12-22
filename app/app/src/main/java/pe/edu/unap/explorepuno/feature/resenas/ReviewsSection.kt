@@ -1,22 +1,29 @@
 package pe.edu.unap.explorepuno.feature.resenas
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,9 +39,13 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import java.util.Locale
+import kotlin.math.roundToInt
 import pe.edu.unap.explorepuno.core.ui.UiState
 import pe.edu.unap.explorepuno.domain.model.PlaceReviews
 import pe.edu.unap.explorepuno.domain.model.Review
+import pe.edu.unap.explorepuno.domain.model.ReviewListFilter
+import pe.edu.unap.explorepuno.domain.model.ReviewOrder
 import pe.edu.unap.explorepuno.core.designsystem.component.ratingDescription
 import pe.edu.unap.explorepuno.core.designsystem.component.ratingText
 fun stars(rating: Int): String = "★".repeat(rating) + "☆".repeat(5 - rating)
@@ -45,6 +56,8 @@ fun ReviewsSection(
     state: PlaceReviewsUiState,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
+    onOrder: (ReviewOrder) -> Unit,
+    onStars: (Int) -> Unit,
     onWrite: () -> Unit,
     onDelete: () -> Unit,
     onOpenLogin: () -> Unit,
@@ -75,6 +88,9 @@ fun ReviewsSection(
             is UiState.Empty -> Text(reviews.message)
             is UiState.Success -> ReviewsContent(
                 data = reviews.data,
+                filter = state.filter,
+                onOrder = onOrder,
+                onStars = onStars,
                 isSignedIn = state.isSignedIn,
                 isLoadingMore = state.isLoadingMore,
                 onLoadMore = onLoadMore,
@@ -89,6 +105,9 @@ fun ReviewsSection(
 @Composable
 private fun ReviewsContent(
     data: PlaceReviews,
+    filter: ReviewListFilter,
+    onOrder: (ReviewOrder) -> Unit,
+    onStars: (Int) -> Unit,
     isSignedIn: Boolean,
     isLoadingMore: Boolean,
     onLoadMore: () -> Unit,
@@ -96,18 +115,14 @@ private fun ReviewsContent(
     onDelete: () -> Unit,
     onOpenLogin: () -> Unit,
 ) {
-    Text(
-        ratingText(data.average, data.count),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.semantics { contentDescription = ratingDescription(data.average, data.count) }.testTag("resenas_promedio"),
-    )
-    if (data.count > 0 && data.distribution.isNotEmpty()) RatingDistribution(data.distribution)
+    RatingSummary(data)
     when {
         !isSignedIn -> OutlinedButton(onClick = onOpenLogin) { Text("Inicia sesión para dejar tu reseña") }
         data.mine == null -> Button(onClick = onWrite, modifier = Modifier.testTag("resena_escribir")) { Text("Escribir una reseña") }
         else -> Card(modifier = Modifier.fillMaxWidth().testTag("resena_propia")) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Tu reseña", fontWeight = FontWeight.Bold)
+                ReviewDate(data.mine)
                 ReviewBody(data.mine)
                 if (data.mine.isHidden) {
                     Text(
@@ -123,24 +138,110 @@ private fun ReviewsContent(
             }
         }
     }
+    // Con una sola reseña no hay nada que ordenar ni filtrar.
+    if (data.count > 1) ReviewFilters(filter, onOrder, onStars)
     val others = data.reviews.filterNot { it.isOwn }
-    if (others.isEmpty() && data.mine == null) Text("Nadie ha opinado todavía. ¡Sé el primero!")
-    others.forEach { review ->
-        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(review.author + if (review.isEdited) " · editada" else "", fontWeight = FontWeight.Bold)
-            ReviewBody(review)
+    if (others.isEmpty()) {
+        when {
+            data.count > 1 && filter.stars != null ->
+                Text("No hay otras reseñas de ${filter.stars} " + if (filter.stars == 1) "estrella." else "estrellas.")
+            data.mine == null -> Text("Nadie ha opinado todavía. ¡Sé el primero!")
         }
+    }
+    others.forEach { review ->
+        ReviewCard(review)
     }
     if (data.hasMore) {
         TextButton(onClick = onLoadMore, enabled = !isLoadingMore) { Text(if (isLoadingMore) "Cargando…" else "Ver más reseñas") }
     }
 }
 
+/** Orden y estrellas en una fila que se desliza. */
+@Composable
+private fun ReviewFilters(filter: ReviewListFilter, onOrder: (ReviewOrder) -> Unit, onStars: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("resenas_filtros"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ReviewOrder.entries.forEach { order ->
+            FilterChip(selected = filter.order == order, onClick = { onOrder(order) }, label = { Text(order.label) })
+        }
+        (5 downTo 1).forEach { value ->
+            FilterChip(
+                selected = filter.stars == value,
+                onClick = { onStars(value) },
+                label = {
+                    Text("$value ★", modifier = Modifier.semantics { contentDescription = "Solo $value de 5 estrellas" })
+                },
+            )
+        }
+    }
+}
+
+/** Promedio grande con sus estrellas y, al lado, el desglose. TalkBack lee el promedio como una sola frase. */
+@Composable
+private fun RatingSummary(data: PlaceReviews) {
+    val average = data.average
+    if (average == null || data.count == 0) {
+        Text(ratingText(average, data.count), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("resenas_promedio"))
+        return
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .testTag("resenas_promedio")
+                .clearAndSetSemantics { contentDescription = ratingDescription(average, data.count) },
+        ) {
+            Text(
+                "%.1f".format(Locale.ROOT, average),
+                style = MaterialTheme.typography.displayMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(stars(average.roundToInt().coerceIn(1, 5)), color = MaterialTheme.colorScheme.primary)
+            Text(
+                "${data.count} " + if (data.count == 1) "reseña" else "reseñas",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (data.distribution.isNotEmpty()) RatingDistribution(data.distribution, Modifier.weight(1f))
+    }
+}
+
+/** Reseña de otra persona: inicial, nombre, fecha, estrellas y comentario. */
+@Composable
+private fun ReviewCard(review: Review) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(40.dp).clearAndSetSemantics { },
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(review.author.trim().take(1).uppercase(), fontWeight = FontWeight.Bold)
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(review.author, fontWeight = FontWeight.Bold)
+                ReviewDate(review)
+                ReviewBody(review)
+            }
+        }
+    }
+}
+
 /** Una barra por calificación, de 5 a 1 estrellas. TalkBack lee cada fila como una sola frase (RNF-02). */
 @Composable
-private fun RatingDistribution(distribution: Map<Int, Int>) {
+private fun RatingDistribution(distribution: Map<Int, Int>, modifier: Modifier = Modifier) {
     val total = distribution.values.sum().coerceAtLeast(1)
-    Column(modifier = Modifier.fillMaxWidth().testTag("resenas_distribucion"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = modifier.testTag("resenas_distribucion"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         (5 downTo 1).forEach { value ->
             val count = distribution[value] ?: 0
             Row(
@@ -156,6 +257,13 @@ private fun RatingDistribution(distribution: Map<Int, Int>) {
             }
         }
     }
+}
+
+@Composable
+private fun ReviewDate(review: Review) {
+    val text = listOfNotNull(review.createdAt?.let { reviewDateText(it) }, "Editada".takeIf { review.isEdited }).joinToString(" · ")
+    if (text.isEmpty()) return
+    Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

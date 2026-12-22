@@ -18,7 +18,13 @@ import retrofit2.http.Query
 /** Rutas de I4 (Alain): reseñas, favoritos y recomendaciones. */
 interface CommunityApi {
     @GET("lugares/{id}/resenas")
-    suspend fun reviews(@Path("id") placeId: Int, @Query("pagina") page: Int, @Query("tamano") size: Int): ReviewPageDto
+    suspend fun reviews(
+        @Path("id") placeId: Int,
+        @Query("pagina") page: Int,
+        @Query("tamano") size: Int,
+        @Query("orden") order: String,
+        @Query("calificacion") stars: Int?,
+    ): ReviewPageDto
 
     @POST("lugares/{id}/resenas")
     suspend fun createReview(@Path("id") placeId: Int, @Body body: ReviewBody): ReviewResultDto

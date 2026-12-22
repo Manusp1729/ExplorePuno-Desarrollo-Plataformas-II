@@ -39,6 +39,7 @@ class FavoritesViewModel @Inject constructor(
         viewModelScope.launch {
             auth.session.collect { session ->
                 val signedIn = session is SessionState.SignedIn
+                if (session != SessionState.Loading) community.useAccount((session as? SessionState.SignedIn)?.user?.id)
                 if (!started || signedIn != _uiState.value.isSignedIn) {
                     started = true
                     _uiState.update { it.copy(isSignedIn = signedIn) }

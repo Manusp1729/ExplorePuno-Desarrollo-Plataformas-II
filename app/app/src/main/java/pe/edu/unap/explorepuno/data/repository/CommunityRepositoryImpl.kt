@@ -1,5 +1,6 @@
 package pe.edu.unap.explorepuno.data.repository
 
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
@@ -22,6 +23,7 @@ import pe.edu.unap.explorepuno.domain.model.Recommendation
 import pe.edu.unap.explorepuno.domain.model.RecommendationRule
 import pe.edu.unap.explorepuno.domain.model.Recommendations
 import pe.edu.unap.explorepuno.domain.model.Review
+import pe.edu.unap.explorepuno.domain.model.ReviewListFilter
 import pe.edu.unap.explorepuno.domain.model.ReviewResult
 import pe.edu.unap.explorepuno.domain.model.RuleDescription
 import pe.edu.unap.explorepuno.domain.repository.CommunityRepository
@@ -40,9 +42,17 @@ class CommunityRepositoryImpl @Inject constructor(
     private val _favoriteIds = MutableStateFlow<Set<Int>>(emptySet())
     override val favoriteIds: StateFlow<Set<Int>> = _favoriteIds.asStateFlow()
 
-    override suspend fun reviews(placeId: Int, page: Int): Result<PlaceReviews> = withContext(ioDispatcher) {
+    @Volatile private var accountId: Int? = null
+
+    override fun useAccount(userId: Int?) {
+        if (userId == accountId) return
+        accountId = userId
+        _favoriteIds.value = emptySet()
+    }
+
+    override suspend fun reviews(placeId: Int, page: Int, filter: ReviewListFilter): Result<PlaceReviews> = withContext(ioDispatcher) {
         apiCall {
-            val dto = api.reviews(placeId, page, PlaceReviews.PAGE_SIZE)
+            val dto = api.reviews(placeId, page, PlaceReviews.PAGE_SIZE, filter.order.apiValue, filter.stars)
             PlaceReviews(
                 reviews = dto.data.orEmpty().mapNotNull { it.toDomainOrNull() },
                 page = dto.page ?: page,
@@ -113,6 +123,7 @@ fun ReviewDto.toDomainOrNull(): Review? {
         isEdited = edited ?: false,
         isHidden = status == "OCULTA",
         moderationReason = moderationReason?.takeIf { it.isNotBlank() },
+        createdAt = createdAt?.let { runCatching { Instant.parse(it) }.getOrNull() },
     )
 }
 

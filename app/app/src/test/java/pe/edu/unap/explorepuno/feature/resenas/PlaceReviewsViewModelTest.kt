@@ -16,6 +16,7 @@ import pe.edu.unap.explorepuno.core.testing.FakeCommunityRepository
 import pe.edu.unap.explorepuno.core.testing.MainDispatcherRule
 import pe.edu.unap.explorepuno.core.ui.UiState
 import pe.edu.unap.explorepuno.domain.model.PlaceReviews
+import pe.edu.unap.explorepuno.domain.model.ReviewOrder
 import pe.edu.unap.explorepuno.domain.model.Role
 import pe.edu.unap.explorepuno.domain.model.SessionState
 import pe.edu.unap.explorepuno.domain.model.User
@@ -103,6 +104,37 @@ class PlaceReviewsViewModelTest {
         advanceUntilIdle()
         assertEquals("Ya calificaste este lugar. Puedes editar tu reseña.", vm.uiState.value.form!!.error)
         assertEquals(60, vm.uiState.value.data.mine!!.id)
+    }
+
+    @Test
+    fun `ordenar y filtrar piden de nuevo y tocar las mismas estrellas quita el filtro`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = viewModel(SessionState.Guest)
+        advanceUntilIdle()
+        vm.onOrder(ReviewOrder.WORST)
+        advanceUntilIdle()
+        assertEquals(listOf(4, 5), vm.uiState.value.data.reviews.map { it.rating })
+
+        vm.onStars(5)
+        advanceUntilIdle()
+        assertEquals(listOf(5), vm.uiState.value.data.reviews.map { it.rating })
+        assertEquals("el promedio sigue siendo de todas", 2, vm.uiState.value.data.count)
+
+        vm.onStars(5)
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.filter.stars)
+        assertEquals(2, vm.uiState.value.data.reviews.size)
+    }
+
+    @Test
+    fun `si se cambia de filtro muy rapido solo cuenta el ultimo`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = viewModel(SessionState.Guest)
+        advanceUntilIdle()
+        repo.filters.clear()
+        vm.onStars(4)
+        vm.onStars(5)
+        advanceUntilIdle()
+        assertEquals(5, repo.filters.last().stars)
+        assertEquals(listOf(5), vm.uiState.value.data.reviews.map { it.rating })
     }
 
     @Test
