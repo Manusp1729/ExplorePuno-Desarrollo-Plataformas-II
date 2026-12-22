@@ -135,6 +135,10 @@ pruebaBd('el admin crea y edita categorías con auditoría; GET /categorias mues
 
   const todas = await api.get('/categorias');
   assert.ok(!todas.cuerpo.datos.some((c) => c.id === id), 'una categoría inactiva no aparece');
+  const delAdmin = await api.get('/admin/categorias', { token: admin });
+  assert.equal(delAdmin.status, 200);
+  assert.equal(delAdmin.cuerpo.datos.find((c) => c.id === id)?.activa, false, 'el admin sí ve la inactiva');
+  assert.equal((await api.get('/admin/categorias')).status, 401);
   assert.equal((await api.patch('/admin/categorias/99999', { activa: true }, { token: admin })).status, 404);
 
   const { rows } = await pool.query(
