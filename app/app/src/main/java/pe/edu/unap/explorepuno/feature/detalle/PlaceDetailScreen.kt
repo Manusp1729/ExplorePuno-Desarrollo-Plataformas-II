@@ -3,7 +3,7 @@ package pe.edu.unap.explorepuno.feature.detalle
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -217,15 +217,16 @@ private fun ImageGallery(images: List<PlaceImage>, placeName: String, categorySl
     ) {
         items(images, key = { it.url }) { image ->
             Column(modifier = Modifier.width(if (images.size == 1) 340.dp else 280.dp)) {
-                AsyncImage(
-                    model = image.url,
-                    contentDescription = image.description.ifBlank { "Foto de $placeName" },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp)
-                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                    contentScale = ContentScale.Crop,
-                )
+                // La ilustración queda debajo por si la foto no carga (sin red).
+                Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
+                    PlaceArtwork(categorySlug = categorySlug, modifier = Modifier.fillMaxSize())
+                    AsyncImage(
+                        model = image.url,
+                        contentDescription = image.description.ifBlank { "Foto de $placeName" },
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
                 image.credit?.let {
                     Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

@@ -36,4 +36,16 @@ class PreferencesDataSourceTest {
         source.setDarkMode(false)
         assertFalse(source.settings.first().darkModeEnabled)
     }
+
+    @Test
+    fun `los colores del telefono se activan y desactivan sin tocar el modo oscuro`() = runTest {
+        val source = PreferencesDataSource(InMemoryDataStore())
+
+        source.setDynamicColor(true)
+        assertTrue(source.settings.first().dynamicColorEnabled)
+        assertFalse(source.settings.first().darkModeEnabled)
+
+        source.setDynamicColor(false)
+        assertFalse(source.settings.first().dynamicColorEnabled)
+    }
 }
