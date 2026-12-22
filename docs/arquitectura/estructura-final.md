@@ -99,7 +99,7 @@ La evidencia en la app está en `docs/06-pruebas/ca01-ca02-ca08-catalogo.md` (11
 
 ## Pruebas
 
-- `app/src/test/`: pruebas unitarias. Hay 87 y corren en la PC sin emulador (`gradlew testDebugUnitTest`). Siguen la misma organización: `feature/catalogo/CatalogViewModelTest.kt`, `data/repository/…`, y los dobles de prueba en `core/testing/`.
+- `app/src/test/`: pruebas unitarias. Hay 88 y corren en la PC sin emulador (`gradlew testDebugUnitTest`). Siguen la misma organización: `feature/catalogo/CatalogViewModelTest.kt`, `data/repository/…`, y los dobles de prueba en `core/testing/`.
 - `app/src/androidTest/`: solo queda `ExampleInstrumentedTest`. Las pruebas instrumentadas que había eran de pantallas de la plantilla.
 - `backend/tests/`: 56 pruebas de la API con PostgreSQL (`npm test`).
 
