@@ -55,9 +55,9 @@ Todas tienen la clave `ExplorePuno2026` y están marcadas como demo en la base.
 
 ## App Android
 
-Requisitos: un Android Studio reciente con soporte para AGP 9.2 y Kotlin 2.2, y JDK 17. Android 8.0 (API 26) como mínimo.
+Requisitos: un Android Studio reciente con soporte para AGP 9.2 y Kotlin 2.2 (probado con Android Studio 2026.1.3, que trae su propio JDK; no hace falta instalar otro). Android 8.0 (API 26) como mínimo.
 
-1. En Android Studio, elegir **Open** y abrir la carpeta `app/` (no la raíz del repositorio).
+1. En Android Studio, elegir **Open** y abrir la carpeta `app/`: la que contiene `settings.gradle.kts` y `gradlew.bat`. No la raíz del repositorio ni `app/app/` (el módulo). Si aparece "Task 'prepareKotlinBuildScriptModel' not found in project ':app'", se abrió la carpeta equivocada: ver la sección 5 de [`docs/07-manuales/manual-de-instalacion.md`](docs/07-manuales/manual-de-instalacion.md).
 2. Con el backend corriendo, ejecutar la configuración `app` en un emulador. La app llega al backend en `http://10.0.2.2:3000/api/v1/` (10.0.2.2 es la PC vista desde el emulador).
 3. Para un celular real en la misma red Wi-Fi, agregar en `app/local.properties` la IP de la PC y volver a compilar:
    ```
