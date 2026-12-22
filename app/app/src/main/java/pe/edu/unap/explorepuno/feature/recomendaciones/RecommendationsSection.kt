@@ -2,10 +2,12 @@ package pe.edu.unap.explorepuno.feature.recomendaciones
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -17,13 +19,18 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import pe.edu.unap.explorepuno.core.designsystem.component.PlaceArtwork
 import pe.edu.unap.explorepuno.core.designsystem.component.UiStateContent
 import pe.edu.unap.explorepuno.core.ui.UiState
+import pe.edu.unap.explorepuno.domain.model.CatalogPlace
 import pe.edu.unap.explorepuno.domain.model.Geo
 
 /**
@@ -77,17 +84,42 @@ fun LazyListScope.recommendationsSection(
                     .clickable(onClickLabel = "Abrir ficha") { onOpenPlace(item.recommendation.place.id) }
                     .testTag("recomendacion_${item.recommendation.place.id}"),
             ) {
-                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(item.recommendation.place.name, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PlaceThumbnail(item.recommendation.place)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            item.recommendation.place.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
                         RuleLabel(item.recommendation.rule.label)
+                        Text(item.recommendation.reason, style = MaterialTheme.typography.bodySmall)
+                        item.distanceMeters?.let { Text("A ${Geo.formatDistance(it)} de ti", style = MaterialTheme.typography.labelMedium) }
                     }
-                    Text(item.recommendation.reason, style = MaterialTheme.typography.bodySmall)
-                    item.distanceMeters?.let { Text("A ${Geo.formatDistance(it)} de ti", style = MaterialTheme.typography.labelMedium) }
                 }
             }
         }
         else -> item { UiStateContent(state = recs, onRetry = onRetry, loadingMessage = "Buscando recomendaciones…") {} }
+    }
+}
+
+/** Miniatura decorativa: el nombre va al lado. La ilustración se ve si no hay foto o no carga (sin red). */
+@Composable
+private fun PlaceThumbnail(place: CatalogPlace) {
+    Box(modifier = Modifier.size(96.dp).clip(MaterialTheme.shapes.medium)) {
+        PlaceArtwork(categorySlug = place.category?.slug, modifier = Modifier.size(96.dp))
+        if (place.mainImageUrl != null) {
+            AsyncImage(
+                model = place.mainImageUrl,
+                contentDescription = null,
+                modifier = Modifier.size(96.dp),
+                contentScale = ContentScale.Crop,
+            )
+        }
     }
 }
 
