@@ -1,13 +1,16 @@
 package pe.edu.unap.explorepuno.feature.resenas
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -17,6 +20,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,6 +36,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import java.util.Locale
+import kotlin.math.roundToInt
 import pe.edu.unap.explorepuno.core.ui.UiState
 import pe.edu.unap.explorepuno.domain.model.PlaceReviews
 import pe.edu.unap.explorepuno.domain.model.Review
@@ -96,12 +102,7 @@ private fun ReviewsContent(
     onDelete: () -> Unit,
     onOpenLogin: () -> Unit,
 ) {
-    Text(
-        ratingText(data.average, data.count),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.semantics { contentDescription = ratingDescription(data.average, data.count) }.testTag("resenas_promedio"),
-    )
-    if (data.count > 0 && data.distribution.isNotEmpty()) RatingDistribution(data.distribution)
+    RatingSummary(data)
     when {
         !isSignedIn -> OutlinedButton(onClick = onOpenLogin) { Text("Inicia sesión para dejar tu reseña") }
         data.mine == null -> Button(onClick = onWrite, modifier = Modifier.testTag("resena_escribir")) { Text("Escribir una reseña") }
@@ -127,22 +128,77 @@ private fun ReviewsContent(
     val others = data.reviews.filterNot { it.isOwn }
     if (others.isEmpty() && data.mine == null) Text("Nadie ha opinado todavía. ¡Sé el primero!")
     others.forEach { review ->
-        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(review.author, fontWeight = FontWeight.Bold)
-            ReviewDate(review)
-            ReviewBody(review)
-        }
+        ReviewCard(review)
     }
     if (data.hasMore) {
         TextButton(onClick = onLoadMore, enabled = !isLoadingMore) { Text(if (isLoadingMore) "Cargando…" else "Ver más reseñas") }
     }
 }
 
+/** Promedio grande con sus estrellas y, al lado, el desglose. TalkBack lee el promedio como una sola frase. */
+@Composable
+private fun RatingSummary(data: PlaceReviews) {
+    val average = data.average
+    if (average == null || data.count == 0) {
+        Text(ratingText(average, data.count), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("resenas_promedio"))
+        return
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .testTag("resenas_promedio")
+                .clearAndSetSemantics { contentDescription = ratingDescription(average, data.count) },
+        ) {
+            Text(
+                "%.1f".format(Locale.ROOT, average),
+                style = MaterialTheme.typography.displayMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(stars(average.roundToInt().coerceIn(1, 5)), color = MaterialTheme.colorScheme.primary)
+            Text(
+                "${data.count} " + if (data.count == 1) "reseña" else "reseñas",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (data.distribution.isNotEmpty()) RatingDistribution(data.distribution, Modifier.weight(1f))
+    }
+}
+
+/** Reseña de otra persona: inicial, nombre, fecha, estrellas y comentario. */
+@Composable
+private fun ReviewCard(review: Review) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(40.dp).clearAndSetSemantics { },
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(review.author.trim().take(1).uppercase(), fontWeight = FontWeight.Bold)
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(review.author, fontWeight = FontWeight.Bold)
+                ReviewDate(review)
+                ReviewBody(review)
+            }
+        }
+    }
+}
+
 /** Una barra por calificación, de 5 a 1 estrellas. TalkBack lee cada fila como una sola frase (RNF-02). */
 @Composable
-private fun RatingDistribution(distribution: Map<Int, Int>) {
+private fun RatingDistribution(distribution: Map<Int, Int>, modifier: Modifier = Modifier) {
     val total = distribution.values.sum().coerceAtLeast(1)
-    Column(modifier = Modifier.fillMaxWidth().testTag("resenas_distribucion"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = modifier.testTag("resenas_distribucion"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         (5 downTo 1).forEach { value ->
             val count = distribution[value] ?: 0
             Row(
