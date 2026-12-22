@@ -56,6 +56,7 @@ pruebaBd('CA-06: una reseña válida se guarda y se refleja en el promedio; una 
   // Uros tiene dos reseñas demo (5 y 4): el promedio es 4.5.
   const uros = await api.get(`/lugares/${await idPorSlug(pool, 'islas-flotantes-de-los-uros')}/resenas`);
   assert.deepEqual([uros.cuerpo.promedio, uros.cuerpo.totalResenas], [4.5, 2]);
+  assert.deepEqual(uros.cuerpo.distribucion, { 1: 0, 2: 0, 3: 0, 4: 1, 5: 1 });
   assert.ok(!JSON.stringify(uros.cuerpo).includes('@'), 'nunca se publica el correo del autor');
 });
 
@@ -110,6 +111,7 @@ pruebaBd('CA-08: el admin oculta una reseña con motivo, sale del promedio y que
 
   const publica = await api.get(`/lugares/${uros}/resenas`);
   assert.ok(publica.cuerpo.datos.every((r) => r.id !== id), 'la oculta no se muestra');
+  assert.deepEqual(publica.cuerpo.distribucion, { 1: 0, 2: 0, 3: 0, 4: 0, 5: 1 }, 'la oculta tampoco cuenta en el desglose');
   // Su autor sí la ve, con el motivo, para saber qué pasó.
   const propia = await api.get(`/lugares/${uros}/resenas`, { token: turista2 });
   assert.deepEqual([propia.cuerpo.miResena.estado, propia.cuerpo.miResena.motivoModeracion], ['OCULTA', 'Lenguaje ofensivo']);
