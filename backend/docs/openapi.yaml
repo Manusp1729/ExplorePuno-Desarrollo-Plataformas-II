@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: ExplorePuno API
-  version: 0.4.0
+  version: 0.5.0
   description: |
     API REST de ExplorePuno. Cada integrante escribe aquí sus rutas antes de programarlas (contrato primero).
 
@@ -953,6 +953,41 @@ paths:
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
 
+  /resenas/{id}/reportes:
+    post:
+      summary: Reportar una reseña ajena para que el administrador la revise
+      description: |
+        Un reporte por persona y reseña. Reportar no la oculta: eso lo decide el administrador.
+        403 si la reseña es propia; 404 si no existe o ya está oculta.
+      tags: [Reseñas]
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReporteEntrada' }
+            example: { motivo: FUERA_DE_TEMA, detalle: Habla de otra isla }
+      responses:
+        '201':
+          description: Reporte registrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resenaId: { type: integer }
+                  reportada: { type: boolean }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: Ya reportaste esta reseña (`REPORTE_REPETIDO`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /favoritos:
     get:
       summary: Lugares guardados por el usuario (siguen publicados), el último primero
@@ -1041,16 +1076,17 @@ paths:
 
   /admin/resenas:
     get:
-      summary: Todas las reseñas para moderar (solo ADMIN)
+      summary: Todas las reseñas para moderar, las más reportadas primero (solo ADMIN)
       tags: [Moderación]
       parameters:
         - { name: estado, in: query, schema: { type: string, enum: [VISIBLE, OCULTA] } }
         - { name: lugarId, in: query, schema: { type: integer } }
+        - { name: reportadas, in: query, schema: { type: boolean }, description: 'true = solo las que tienen reportes pendientes' }
         - { $ref: '#/components/parameters/Pagina' }
         - { $ref: '#/components/parameters/Tamano' }
       responses:
         '200':
-          description: Página de reseñas con su estado
+          description: Página de reseñas con su estado y sus reportes pendientes
           content:
             application/json:
               schema:
@@ -1065,7 +1101,8 @@ paths:
 
   /admin/resenas/{id}:
     patch:
-      summary: Ocultar una reseña (con motivo) o volver a mostrarla; queda en auditoría
+      summary: Ocultar una reseña (con motivo) o dejarla visible; queda en auditoría
+      description: Los reportes pendientes de la reseña pasan a atendidos con cualquiera de las dos decisiones.
       tags: [Moderación]
       parameters:
         - { $ref: '#/components/parameters/Id' }
@@ -1300,6 +1337,7 @@ components:
         editada: { type: boolean }
         estado: { type: string, enum: [VISIBLE, OCULTA], description: Solo en la reseña propia }
         motivoModeracion: { type: string, nullable: true, description: Solo en la reseña propia }
+        reportada: { type: boolean, description: 'Solo con sesión y en reseñas ajenas: si ya la reportaste' }
         creadoEn: { type: string, format: date-time }
         actualizadoEn: { type: string, format: date-time }
     ResenaConPromedio:
@@ -1315,6 +1353,21 @@ components:
           properties:
             usuarioId: { type: integer }
             lugarNombre: { type: string }
+            reportesPendientes:
+              type: array
+              description: Solo en la lista. No dice quién reportó.
+              items:
+                type: object
+                properties:
+                  motivo: { type: string, enum: [OFENSIVA, SPAM, FUERA_DE_TEMA, FALSA, OTRO] }
+                  detalle: { type: string, nullable: true }
+                  creadoEn: { type: string, format: date-time }
+    ReporteEntrada:
+      type: object
+      required: [motivo]
+      properties:
+        motivo: { type: string, enum: [OFENSIVA, SPAM, FUERA_DE_TEMA, FALSA, OTRO] }
+        detalle: { type: string, maxLength: 300, description: Obligatorio (5 letras o más) si el motivo es OTRO }
   responses:
     Validacion:
       description: Datos inválidos; `detalles` dice qué campo falló

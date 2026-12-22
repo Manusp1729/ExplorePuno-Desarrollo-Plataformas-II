@@ -10,7 +10,7 @@ App Android (Kotlin y Jetpack Compose) con backend propio (Node.js + Express) y 
 ├── app/        Proyecto de Android Studio, a partir de RoamReady-Android (MIT)
 ├── backend/    API REST en Node.js + Express con PostgreSQL
 │   ├── src/            app.js, server.js, config/, routes/, middleware/, utils/
-│   ├── db/migrations/  una migración por módulo (001 a 004)
+│   ├── db/migrations/  una migración por módulo (001 a 005)
 │   ├── db/seeds/       datos demo
 │   ├── docs/openapi.yaml  contrato de la API
 │   └── tests/          pruebas automáticas (npm test)

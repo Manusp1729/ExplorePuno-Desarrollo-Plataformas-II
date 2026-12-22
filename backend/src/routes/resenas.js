@@ -9,6 +9,7 @@ const { z, idParam, paginacion } = require('../utils/esquemas');
 // Módulo 6 (I4): calificaciones de 1 a 5 con comentario (RF-10, RF-11, CA-06).
 // Cada persona deja una reseña por lugar, solo cambia o borra la suya (CA-07) y el
 // administrador puede ocultar una reseña con un motivo que queda en auditoría (CA-08).
+// Cualquier usuario con sesión puede reportar una reseña ajena para que el administrador la revise.
 
 const calificacion = z.coerce
   .number({ error: 'La calificación debe ser un número' })
@@ -38,6 +39,7 @@ const ESTADOS_RESENA = ['VISIBLE', 'OCULTA'];
 const esquemaListadoAdmin = z.object({
   estado: z.enum(ESTADOS_RESENA, { error: 'El estado debe ser VISIBLE u OCULTA' }).optional(),
   lugarId: z.coerce.number().int().positive().optional(),
+  reportadas: z.enum(['true', 'false'], { error: 'reportadas debe ser true o false' }).optional(),
   ...paginacion,
 });
 
@@ -49,6 +51,18 @@ const esquemaModeracion = z
   .refine((d) => d.estado !== 'OCULTA' || (d.motivo && d.motivo.length >= 5), {
     path: ['motivo'],
     message: 'Para ocultar una reseña escribe el motivo (al menos 5 caracteres)',
+  });
+
+const MOTIVOS_REPORTE = ['OFENSIVA', 'SPAM', 'FUERA_DE_TEMA', 'FALSA', 'OTRO'];
+
+const esquemaReporte = z
+  .object({
+    motivo: z.enum(MOTIVOS_REPORTE, { error: `El motivo debe ser uno de: ${MOTIVOS_REPORTE.join(', ')}` }),
+    detalle: z.string().trim().max(300, 'El detalle no puede pasar de 300 caracteres').optional(),
+  })
+  .refine((d) => d.motivo !== 'OTRO' || (d.detalle && d.detalle.length >= 5), {
+    path: ['detalle'],
+    message: 'Si eliges OTRO, explica el motivo (al menos 5 caracteres)',
   });
 
 const COLUMNAS_RESENA = `r.id, r.lugar_id, r.usuario_id, r.calificacion, r.comentario, r.estado, r.motivo_moderacion,
@@ -70,6 +84,8 @@ function resenaPublica(fila, usuarioId) {
   };
   // Al autor se le dice si su reseña fue ocultada y por qué.
   if (base.propia) Object.assign(base, { estado: fila.estado, motivoModeracion: fila.motivo_moderacion });
+  // Con sesión, la app sabe qué reseñas ajenas ya reportó esta persona.
+  else if (usuarioId != null) base.reportada = fila.reportada ?? false;
   return base;
 }
 
@@ -114,10 +130,12 @@ function crearRutaResenasLugar({ db, sesion }) {
 
       const usuarioId = req.usuario?.id ?? null;
       const { rows } = await db.query(
-        `SELECT ${COLUMNAS_RESENA} ${DESDE_RESENA}
+        `SELECT ${COLUMNAS_RESENA},
+                EXISTS (SELECT 1 FROM reportes_resena p WHERE p.resena_id = r.id AND p.usuario_id = $4) AS reportada
+           ${DESDE_RESENA}
           WHERE r.lugar_id = $1 AND r.estado = 'VISIBLE'
           ORDER BY r.creado_en DESC, r.id DESC LIMIT $2 OFFSET $3`,
-        [lugarId, tamano, (pagina - 1) * tamano],
+        [lugarId, tamano, (pagina - 1) * tamano, usuarioId],
       );
       let miResena = null;
       if (usuarioId) {
@@ -173,7 +191,7 @@ function crearRutaResenasLugar({ db, sesion }) {
   return router;
 }
 
-// Rutas bajo /resenas/{id}: editar o borrar la propia.
+// Rutas bajo /resenas/{id}: editar o borrar la propia y reportar una ajena.
 function crearRutaResenas({ db, sesion }) {
   const router = express.Router();
   router.use(sesion.autenticar);
@@ -209,6 +227,30 @@ function crearRutaResenas({ db, sesion }) {
     }),
   );
 
+  // POST /resenas/{id}/reportes: avisar al administrador. Uno por persona y reseña.
+  // Reportar no la oculta: eso lo decide el administrador.
+  router.post(
+    '/:id/reportes',
+    validar(idParam, 'params'),
+    validar(esquemaReporte),
+    ruta(async (req, res) => {
+      const { motivo, detalle } = req.body;
+      await enTransaccion(db, async (cliente) => {
+        const fila = await leerResena(cliente, req.params.id, { bloquear: true });
+        if (fila && fila.usuario_id === req.usuario.id) throw errores.prohibido('No puedes reportar tu propia reseña');
+        // Una reseña ya oculta no se muestra a nadie más: para quien reporta, no existe.
+        if (!fila || fila.estado !== 'VISIBLE') throw errores.noEncontrado('Reseña no encontrada');
+        const { rowCount } = await cliente.query(
+          `INSERT INTO reportes_resena (resena_id, usuario_id, motivo, detalle) VALUES ($1, $2, $3, $4)
+           ON CONFLICT (resena_id, usuario_id) DO NOTHING`,
+          [fila.id, req.usuario.id, motivo, detalle || null],
+        );
+        if (!rowCount) throw errores.conflicto('REPORTE_REPETIDO', 'Ya reportaste esta reseña. El administrador la revisará.');
+      });
+      res.status(201).json({ resenaId: req.params.id, reportada: true });
+    }),
+  );
+
   return router;
 }
 
@@ -217,21 +259,34 @@ function crearRutaAdminResenas({ db, sesion }) {
   const router = express.Router();
   router.use('/resenas', sesion.autenticar, sesion.exigirRol('ADMIN'));
 
+  // GET /admin/resenas: las más reportadas primero. No se dice quién reportó, solo el motivo.
   router.get(
     '/resenas',
     validar(esquemaListadoAdmin, 'query'),
     ruta(async (req, res) => {
-      const { estado, lugarId, pagina, tamano } = req.consulta;
-      const condicion = '($1::text IS NULL OR r.estado = $1) AND ($2::int IS NULL OR r.lugar_id = $2)';
-      const valores = [estado ?? null, lugarId ?? null];
+      const { estado, lugarId, reportadas, pagina, tamano } = req.consulta;
+      const pendientes = 'SELECT 1 FROM reportes_resena p WHERE p.resena_id = r.id AND p.atendido_en IS NULL';
+      const condicion = `($1::text IS NULL OR r.estado = $1) AND ($2::int IS NULL OR r.lugar_id = $2)
+        AND ($3::boolean IS NULL OR EXISTS (${pendientes}) = $3)`;
+      const valores = [estado ?? null, lugarId ?? null, reportadas ? reportadas === 'true' : null];
       const total = await db.query(`SELECT count(*)::int AS n FROM resenas r WHERE ${condicion}`, valores);
       const { rows } = await db.query(
-        `SELECT ${COLUMNAS_RESENA}, l.nombre AS lugar_nombre ${DESDE_RESENA} JOIN lugares l ON l.id = r.lugar_id
-          WHERE ${condicion} ORDER BY r.creado_en DESC, r.id DESC LIMIT $3 OFFSET $4`,
+        `SELECT ${COLUMNAS_RESENA}, l.nombre AS lugar_nombre, rep.reportes
+           ${DESDE_RESENA}
+           JOIN lugares l ON l.id = r.lugar_id
+           CROSS JOIN LATERAL (
+             SELECT count(*)::int AS total,
+                    coalesce(json_agg(json_build_object('motivo', p.motivo, 'detalle', p.detalle, 'creadoEn', p.creado_en)
+                             ORDER BY p.creado_en), '[]') AS reportes
+               FROM reportes_resena p
+              WHERE p.resena_id = r.id AND p.atendido_en IS NULL
+           ) rep
+          WHERE ${condicion}
+          ORDER BY rep.total DESC, r.creado_en DESC, r.id DESC LIMIT $4 OFFSET $5`,
         [...valores, tamano, (pagina - 1) * tamano],
       );
       res.json({
-        datos: rows.map((f) => ({ ...resenaAdmin(f), lugarNombre: f.lugar_nombre })),
+        datos: rows.map((f) => ({ ...resenaAdmin(f), lugarNombre: f.lugar_nombre, reportesPendientes: f.reportes })),
         pagina,
         tamano,
         total: total.rows[0].n,
@@ -239,7 +294,8 @@ function crearRutaAdminResenas({ db, sesion }) {
     }),
   );
 
-  // PATCH /admin/resenas/{id}: ocultar (con motivo) o volver a mostrar. Queda en auditoría.
+  // PATCH /admin/resenas/{id}: ocultar (con motivo) o dejar visible. Queda en auditoría
+  // y los reportes pendientes de esa reseña pasan a atendidos.
   router.patch(
     '/resenas/:id',
     validar(idParam, 'params'),
@@ -251,6 +307,10 @@ function crearRutaAdminResenas({ db, sesion }) {
         if (!antes) throw errores.noEncontrado('Reseña no encontrada');
         const nuevoMotivo = estado === 'OCULTA' ? motivo : null;
         await cliente.query('UPDATE resenas SET estado = $2, motivo_moderacion = $3 WHERE id = $1', [antes.id, estado, nuevoMotivo]);
+        const reportes = await cliente.query(
+          'UPDATE reportes_resena SET atendido_en = now() WHERE resena_id = $1 AND atendido_en IS NULL',
+          [antes.id],
+        );
         await audit(cliente, {
           usuarioId: req.usuario.id,
           accion: estado === 'OCULTA' ? 'OCULTAR_RESENA' : 'MOSTRAR_RESENA',
@@ -258,6 +318,7 @@ function crearRutaAdminResenas({ db, sesion }) {
           entidadId: antes.id,
           detalle: {
             lugarId: antes.lugar_id,
+            reportesAtendidos: reportes.rowCount,
             antes: { estado: antes.estado, motivo: antes.motivo_moderacion },
             despues: { estado, motivo: nuevoMotivo },
           },

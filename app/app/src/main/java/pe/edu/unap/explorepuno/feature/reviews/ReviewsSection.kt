@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -16,6 +18,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import pe.edu.unap.explorepuno.core.ui.UiState
 import pe.edu.unap.explorepuno.domain.model.PlaceReviews
+import pe.edu.unap.explorepuno.domain.model.ReportReason
 import pe.edu.unap.explorepuno.domain.model.Review
 import pe.edu.unap.explorepuno.feature.catalog.ratingDescription
 import pe.edu.unap.explorepuno.feature.catalog.ratingText
@@ -46,6 +50,7 @@ fun ReviewsSection(
     onLoadMore: () -> Unit,
     onWrite: () -> Unit,
     onDelete: () -> Unit,
+    onReport: (Int) -> Unit,
     onOpenLogin: () -> Unit,
     onClearMessage: () -> Unit,
 ) {
@@ -79,6 +84,7 @@ fun ReviewsSection(
                 onLoadMore = onLoadMore,
                 onWrite = onWrite,
                 onDelete = onDelete,
+                onReport = onReport,
                 onOpenLogin = onOpenLogin,
             )
         }
@@ -93,6 +99,7 @@ private fun ReviewsContent(
     onLoadMore: () -> Unit,
     onWrite: () -> Unit,
     onDelete: () -> Unit,
+    onReport: (Int) -> Unit,
     onOpenLogin: () -> Unit,
 ) {
     Text(
@@ -127,6 +134,19 @@ private fun ReviewsContent(
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(review.author + if (review.isEdited) " · editada" else "", fontWeight = FontWeight.Bold)
             ReviewBody(review)
+            when {
+                review.isReported -> Text(
+                    "Ya la reportaste",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                isSignedIn -> TextButton(
+                    onClick = { onReport(review.id) },
+                    modifier = Modifier
+                        .semantics { contentDescription = "Reportar la reseña de ${review.author}" }
+                        .testTag("resena_reportar_${review.id}"),
+                ) { Text("Reportar") }
+            }
         }
     }
     if (data.hasMore) {
@@ -193,6 +213,63 @@ fun ReviewFormDialog(
         confirmButton = {
             Button(onClick = onSubmit, enabled = !form.isSending, modifier = Modifier.testTag("resena_publicar")) {
                 Text(if (form.isSending) "Enviando…" else "Publicar")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !form.isSending) { Text("Cancelar") } },
+    )
+}
+
+/** Reportar una reseña ajena: motivo de una lista corta y detalle opcional. */
+@Composable
+fun ReportReviewDialog(
+    form: ReportForm,
+    onReason: (ReportReason) -> Unit,
+    onDetail: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = { if (!form.isSending) onDismiss() },
+        title = { Text("Reportar la reseña de ${form.author}") },
+        text = {
+            // Con texto grande el diálogo no entra completo: se puede desplazar (RNF-02).
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text("El administrador la revisará. La otra persona no sabrá quién la reportó.")
+                Column(modifier = Modifier.selectableGroup()) {
+                    ReportReason.entries.forEach { reason ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .sizeIn(minHeight = 48.dp)
+                                .selectable(selected = form.reason == reason, enabled = !form.isSending, role = Role.RadioButton) { onReason(reason) }
+                                .testTag("motivo_${reason.code}"),
+                        ) {
+                            RadioButton(selected = form.reason == reason, onClick = null, enabled = !form.isSending)
+                            Text(reason.label)
+                        }
+                    }
+                }
+                form.reasonError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                OutlinedTextField(
+                    value = form.detail,
+                    onValueChange = onDetail,
+                    label = { Text(if (form.reason == ReportReason.OTHER) "Explica el motivo" else "Detalle (opcional)") },
+                    isError = form.detailError != null,
+                    supportingText = { Text(form.detailError ?: "${form.detail.trim().length}/${ReportForm.MAX_DETAIL}") },
+                    enabled = !form.isSending,
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth().testTag("reporte_detalle"),
+                )
+                form.error?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onSubmit, enabled = !form.isSending, modifier = Modifier.testTag("reporte_enviar")) {
+                Text(if (form.isSending) "Enviando…" else "Reportar")
             }
         },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !form.isSending) { Text("Cancelar") } },

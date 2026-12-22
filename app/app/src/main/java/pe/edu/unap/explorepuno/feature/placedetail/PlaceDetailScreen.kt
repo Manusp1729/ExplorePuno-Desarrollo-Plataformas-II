@@ -51,6 +51,7 @@ import pe.edu.unap.explorepuno.feature.catalog.ratingText
 import pe.edu.unap.explorepuno.feature.favorites.FavoriteToggleViewModel
 import pe.edu.unap.explorepuno.feature.reviews.DeleteReviewDialog
 import pe.edu.unap.explorepuno.feature.reviews.PlaceReviewsViewModel
+import pe.edu.unap.explorepuno.feature.reviews.ReportReviewDialog
 import pe.edu.unap.explorepuno.feature.reviews.ReviewFormDialog
 import pe.edu.unap.explorepuno.feature.reviews.ReviewsSection
 import pe.edu.unap.explorepuno.feature.trips.AddToTripDialog
@@ -111,6 +112,7 @@ fun PlaceDetailRoute(
                     onLoadMore = reviews::loadMore,
                     onWrite = reviews::openForm,
                     onDelete = reviews::askDelete,
+                    onReport = reviews::openReport,
                     onOpenLogin = onOpenLogin,
                     onClearMessage = reviews::clearMessage,
                 )
@@ -123,6 +125,15 @@ fun PlaceDetailRoute(
                 onComment = reviews::onComment,
                 onSubmit = reviews::submit,
                 onDismiss = reviews::dismissForm,
+            )
+        }
+        reviewState.report?.let { report ->
+            ReportReviewDialog(
+                form = report,
+                onReason = reviews::onReportReason,
+                onDetail = reviews::onReportDetail,
+                onSubmit = reviews::submitReport,
+                onDismiss = reviews::dismissReport,
             )
         }
         if (reviewState.confirmDelete) DeleteReviewDialog(onConfirm = reviews::delete, onDismiss = reviews::dismissDelete)

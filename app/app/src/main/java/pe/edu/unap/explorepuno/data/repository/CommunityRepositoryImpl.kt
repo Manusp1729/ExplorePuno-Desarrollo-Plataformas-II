@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 import pe.edu.unap.explorepuno.core.common.dispatcher.IoDispatcher
 import pe.edu.unap.explorepuno.core.network.ApiException
 import pe.edu.unap.explorepuno.core.network.CommunityApi
+import pe.edu.unap.explorepuno.core.network.ReportBody
 import pe.edu.unap.explorepuno.core.network.ReviewBody
 import pe.edu.unap.explorepuno.core.network.ReviewDto
 import pe.edu.unap.explorepuno.core.network.ReviewResultDto
@@ -21,6 +22,7 @@ import pe.edu.unap.explorepuno.domain.model.PlaceReviews
 import pe.edu.unap.explorepuno.domain.model.Recommendation
 import pe.edu.unap.explorepuno.domain.model.RecommendationRule
 import pe.edu.unap.explorepuno.domain.model.Recommendations
+import pe.edu.unap.explorepuno.domain.model.ReportReason
 import pe.edu.unap.explorepuno.domain.model.Review
 import pe.edu.unap.explorepuno.domain.model.ReviewResult
 import pe.edu.unap.explorepuno.domain.model.RuleDescription
@@ -64,6 +66,10 @@ class CommunityRepositoryImpl @Inject constructor(
 
     override suspend fun deleteReview(reviewId: Int): Result<Unit> = withContext(ioDispatcher) {
         apiCall { api.deleteReview(reviewId).orThrow() }
+    }
+
+    override suspend fun reportReview(reviewId: Int, reason: ReportReason, detail: String): Result<Unit> = withContext(ioDispatcher) {
+        apiCall { api.reportReview(reviewId, ReportBody(reason.code, detail.trim().ifEmpty { null })).orThrow() }
     }
 
     override suspend fun favorites(): Result<List<CatalogPlace>> = withContext(ioDispatcher) {
@@ -110,6 +116,7 @@ fun ReviewDto.toDomainOrNull(): Review? {
         isEdited = edited ?: false,
         isHidden = status == "OCULTA",
         moderationReason = moderationReason?.takeIf { it.isNotBlank() },
+        isReported = reported ?: false,
     )
 }
 

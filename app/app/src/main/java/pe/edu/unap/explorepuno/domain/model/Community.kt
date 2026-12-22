@@ -12,7 +12,18 @@ data class Review(
     /** true si el administrador la ocultó; solo se sabe de la reseña propia. */
     val isHidden: Boolean,
     val moderationReason: String?,
+    /** true si esta persona ya la reportó; el servidor solo lo dice de reseñas ajenas y con sesión. */
+    val isReported: Boolean = false,
 )
+
+/** Motivos que acepta `POST /resenas/{id}/reportes`. [code] es el valor que viaja al servidor. */
+enum class ReportReason(val code: String, val label: String) {
+    OFFENSIVE("OFENSIVA", "Es ofensiva o agresiva"),
+    SPAM("SPAM", "Es publicidad o spam"),
+    OFF_TOPIC("FUERA_DE_TEMA", "No habla de este lugar"),
+    FAKE("FALSA", "Parece falsa"),
+    OTHER("OTRO", "Otro motivo"),
+}
 
 data class PlaceReviews(
     val reviews: List<Review>,

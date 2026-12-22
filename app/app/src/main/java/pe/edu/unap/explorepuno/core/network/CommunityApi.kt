@@ -26,6 +26,9 @@ interface CommunityApi {
     @DELETE("resenas/{id}")
     suspend fun deleteReview(@Path("id") reviewId: Int): Response<Unit>
 
+    @POST("resenas/{id}/reportes")
+    suspend fun reportReview(@Path("id") reviewId: Int, @Body body: ReportBody): Response<Unit>
+
     @GET("favoritos")
     suspend fun favorites(): FavoriteListDto
 
@@ -49,6 +52,7 @@ data class ReviewDto(
     @SerializedName("estado") val status: String?,
     @SerializedName("motivoModeracion") val moderationReason: String?,
     @SerializedName("creadoEn") val createdAt: String?,
+    @SerializedName("reportada") val reported: Boolean?,
 )
 
 data class ReviewPageDto(
@@ -70,6 +74,11 @@ data class ReviewResultDto(
 data class ReviewBody(
     @SerializedName("calificacion") val rating: Int? = null,
     @SerializedName("comentario") val comment: String? = null,
+)
+
+data class ReportBody(
+    @SerializedName("motivo") val reason: String,
+    @SerializedName("detalle") val detail: String? = null,
 )
 
 data class FavoriteListDto(@SerializedName("datos") val data: List<PlaceDto>?)

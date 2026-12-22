@@ -1,5 +1,5 @@
-// Datos demo de I4: reseñas de ejemplo (marcadas como demo en el texto), una oculta por moderación
-// y favoritos del turista. Se puede correr varias veces: la reseña es única por lugar y usuario.
+// Datos demo de I4: reseñas de ejemplo (marcadas como demo en el texto), una oculta por moderación,
+// un reporte pendiente y favoritos del turista. Se puede correr varias veces: la reseña es única por lugar y usuario.
 
 const RESENAS = [
   { correo: 'turista@explorepuno.pe', lugar: 'islas-flotantes-de-los-uros', calificacion: 5, comentario: '(Demo) Muy buena visita, la explicación de cómo hacen las islas con totora fue lo mejor.' },
@@ -15,6 +15,11 @@ const RESENAS = [
 
 const FAVORITOS = [
   { correo: 'turista@explorepuno.pe', lugares: ['complejo-arqueologico-de-sillustani', 'isla-taquile'] },
+];
+
+// turista reporta la reseña de turista2 en el restaurante demo: el administrador la encuentra en ?reportadas=true.
+const REPORTES = [
+  { correo: 'turista@explorepuno.pe', autor: 'turista2@explorepuno.pe', lugar: 'demo-restaurante-totora', motivo: 'FALSA', detalle: '(Demo) Reporte de ejemplo para la moderación' },
 ];
 
 async function id(db, sql, valor) {
@@ -33,6 +38,14 @@ async function sembrar(db) {
       `INSERT INTO resenas (lugar_id, usuario_id, calificacion, comentario, estado, motivo_moderacion)
        VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (lugar_id, usuario_id) DO NOTHING`,
       [l, u, r.calificacion, r.comentario, r.estado ?? 'VISIBLE', r.motivo ?? null],
+    );
+  }
+  for (const p of REPORTES) {
+    await db.query(
+      `INSERT INTO reportes_resena (resena_id, usuario_id, motivo, detalle)
+       SELECT r.id, $1, $4, $5 FROM resenas r WHERE r.usuario_id = $2 AND r.lugar_id = $3
+       ON CONFLICT (resena_id, usuario_id) DO NOTHING`,
+      [await usuarioId(db, p.correo), await usuarioId(db, p.autor), await lugarId(db, p.lugar), p.motivo, p.detalle],
     );
   }
   for (const f of FAVORITOS) {

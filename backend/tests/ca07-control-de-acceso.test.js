@@ -73,9 +73,15 @@ const RUTAS = [
     esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 403 },
   },
   { metodo: 'delete', ruta: '/resenas/1', esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 403 } },
+  // Reportar está abierto a cualquier cuenta que no sea la autora.
+  {
+    metodo: 'post', ruta: '/resenas/1/reportes', cuerpo: { motivo: 'SPAM' },
+    esperado: { visitante: 401, turista2: 201, responsable: 201, admin: 201 },
+  },
   { metodo: 'get', ruta: '/favoritos', esperado: { visitante: 401, turista2: 200, responsable: 200, admin: 200 } },
   { metodo: 'get', ruta: '/recomendaciones', esperado: { visitante: 200, turista2: 200, responsable: 200, admin: 200 } },
   { metodo: 'get', ruta: '/admin/resenas', esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 200 } },
+  { metodo: 'get', ruta: '/admin/resenas?reportadas=true', esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 200 } },
   {
     metodo: 'patch', ruta: '/admin/resenas/1', cuerpo: { estado: 'VISIBLE' },
     esperado: { visitante: 401, turista2: 403, responsable: 403, admin: 200 },

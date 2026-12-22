@@ -55,9 +55,10 @@ Cada integrante agrega aquí sus filas y sus rutas al arreglo `RUTAS` de la prue
 | I3 | `GET`, `PATCH`, `DELETE /itinerarios/1` y `POST /itinerarios/1/paradas` | Sesión | El 1 es de turista: a los demás les responde 404 (ni el admin lo ve) | 401 | 404 | 404 | 404 |
 | I4 | `GET /lugares/1/resenas` | Ninguno | Solo las VISIBLE; el correo del autor nunca sale | 200 | 200 | 200 | 200 |
 | I4 | `PATCH`, `DELETE /resenas/1` | Sesión | La 1 es de turista: 403 para todos los demás, también el admin (él solo modera) | 401 | 403 | 403 | 403 |
+| I4 | `POST /resenas/1/reportes` | Sesión | Cualquiera menos quien la escribió (403 en `resenas-favoritos.test.js`) | 401 | 201 | 201 | 201 |
 | I4 | `GET /favoritos` | Sesión | Solo los propios | 401 | 200 | 200 | 200 |
 | I4 | `GET /recomendaciones` | Ninguno | Con sesión usa los favoritos propios | 200 | 200 | 200 | 200 |
-| I4 | `GET /admin/resenas`, `PATCH /admin/resenas/1` | ADMIN | Ocultar exige motivo; auditado | 401 | 403 | 403 | 200 |
+| I4 | `GET /admin/resenas` (también con `?reportadas=true`), `PATCH /admin/resenas/1` | ADMIN | Ocultar exige motivo; auditado; no dice quién reportó | 401 | 403 | 403 | 200 |
 
 Otros casos negativos de I2, I3 e I4 (lugar oculto, parada repetida, reseña repetida, responsable que califica su propio negocio) están en `catalogo.test.js`, `itinerarios.test.js` y `resenas-favoritos.test.js`.
 
@@ -72,3 +73,5 @@ Resultado de `npm test` (pegar la salida con fecha y PC):
 ```
 
 Entorno de Claude, 21/12/2026, con I2, I3 e I4 (PostgreSQL 16 local): `npm test` → `tests 56, pass 56, fail 0`. La tabla de CA-07 prueba 29 rutas con 4 actores cada una.
+
+Entorno de Claude, 22/12/2026, con los reportes de reseñas: `npm test` → `tests 57, pass 57, fail 0`. La tabla pasa a 31 rutas.

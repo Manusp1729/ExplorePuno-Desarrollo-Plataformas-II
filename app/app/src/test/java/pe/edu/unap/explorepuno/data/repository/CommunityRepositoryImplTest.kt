@@ -15,6 +15,7 @@ import org.junit.Test
 import pe.edu.unap.explorepuno.core.network.ApiException
 import pe.edu.unap.explorepuno.core.network.CommunityApi
 import pe.edu.unap.explorepuno.domain.model.RecommendationRule
+import pe.edu.unap.explorepuno.domain.model.ReportReason
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
@@ -68,6 +69,22 @@ class CommunityRepositoryImplTest {
         val error = repository.createReview(7, 4, "Otra vez").exceptionOrNull() as ApiException.Http
         assertEquals(409, error.status)
         assertEquals("RESENA_REPETIDA", error.codigo)
+    }
+
+    @Test
+    fun `reportar manda el motivo, omite el detalle vacio y lee la marca del servidor`() = runBlocking {
+        server.enqueue(json(201, """{"resenaId":2,"reportada":true}"""))
+        repository.reportReview(2, ReportReason.OFF_TOPIC, "  ").getOrThrow()
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/api/v1/resenas/2/reportes", request.path)
+        assertEquals("""{"motivo":"FUERA_DE_TEMA"}""", request.body.readUtf8())
+
+        server.enqueue(json(409, """{"error":{"codigo":"REPORTE_REPETIDO","mensaje":"Ya reportaste esta reseña."}}"""))
+        assertEquals(409, (repository.reportReview(2, ReportReason.SPAM, "").exceptionOrNull() as ApiException.Http).status)
+
+        server.enqueue(json(200, """{"datos":[{"id":2,"calificacion":4,"reportada":true},{"id":3,"calificacion":4}]}"""))
+        assertEquals(listOf(true, false), repository.reviews(7).getOrThrow().reviews.map { it.isReported })
     }
 
     @Test

@@ -7,6 +7,7 @@ import pe.edu.unap.explorepuno.domain.model.PlaceReviews
 import pe.edu.unap.explorepuno.domain.model.Recommendation
 import pe.edu.unap.explorepuno.domain.model.RecommendationRule
 import pe.edu.unap.explorepuno.domain.model.Recommendations
+import pe.edu.unap.explorepuno.domain.model.ReportReason
 import pe.edu.unap.explorepuno.domain.model.Review
 import pe.edu.unap.explorepuno.domain.model.ReviewResult
 import pe.edu.unap.explorepuno.domain.model.RuleDescription
@@ -26,6 +27,7 @@ class FakeCommunityRepository(
 ) : CommunityRepository {
     var failNext: ApiException? = null
     val created = mutableListOf<Triple<Int, Int, String>>()
+    val reports = mutableListOf<Triple<Int, ReportReason, String>>()
 
     override val favoriteIds = MutableStateFlow(favoritePlaces.map { it.id }.toSet())
 
@@ -62,6 +64,13 @@ class FakeCommunityRepository(
     }
 
     override suspend fun deleteReview(reviewId: Int) = result { placeReviews.removeAll { it.id == reviewId && it.isOwn }; Unit }
+
+    override suspend fun reportReview(reviewId: Int, reason: ReportReason, detail: String) = result {
+        if (reports.any { it.first == reviewId }) {
+            throw ApiException.Http(409, "REPORTE_REPETIDO", "Ya reportaste esta reseña. El administrador la revisará.")
+        }
+        reports += Triple(reviewId, reason, detail)
+    }
 
     override suspend fun favorites() = result { favoritePlaces.toList() }.onSuccess { list -> favoriteIds.value = list.map { it.id }.toSet() }
 

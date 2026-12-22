@@ -16,11 +16,12 @@ import pe.edu.unap.explorepuno.core.testing.FakeCommunityRepository
 import pe.edu.unap.explorepuno.core.testing.MainDispatcherRule
 import pe.edu.unap.explorepuno.core.ui.UiState
 import pe.edu.unap.explorepuno.domain.model.PlaceReviews
+import pe.edu.unap.explorepuno.domain.model.ReportReason
 import pe.edu.unap.explorepuno.domain.model.Role
 import pe.edu.unap.explorepuno.domain.model.SessionState
 import pe.edu.unap.explorepuno.domain.model.User
 
-/** Reseñas en la ficha (I4, CA-06): validar, publicar, editar, borrar y el aviso de repetida. */
+/** Reseñas en la ficha (I4, CA-06): validar, publicar, editar, borrar, reportar y el aviso de repetida. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlaceReviewsViewModelTest {
     @get:Rule
@@ -103,6 +104,66 @@ class PlaceReviewsViewModelTest {
         advanceUntilIdle()
         assertEquals("Ya calificaste este lugar. Puedes editar tu reseña.", vm.uiState.value.form!!.error)
         assertEquals(60, vm.uiState.value.data.mine!!.id)
+    }
+
+    @Test
+    fun `reportar pide el motivo, se envia una vez y la resena queda marcada`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.openReport(2)
+        vm.submitReport()
+        assertEquals("Elige un motivo", vm.uiState.value.report!!.reasonError)
+        vm.onReportReason(ReportReason.OTHER)
+        vm.submitReport()
+        assertEquals("Explica el motivo (al menos 5 caracteres)", vm.uiState.value.report!!.detailError)
+        assertTrue(repo.reports.isEmpty())
+
+        vm.onReportDetail("Habla de otra isla")
+        vm.submitReport()
+        advanceUntilIdle()
+        assertEquals(listOf(Triple(2, ReportReason.OTHER, "Habla de otra isla")), repo.reports)
+        val state = vm.uiState.value
+        assertNull(state.report)
+        assertEquals("Gracias. El administrador revisará la reseña.", state.message)
+        assertEquals(listOf(2), state.data.reviews.filter { it.isReported }.map { it.id })
+        assertEquals(2, state.data.count)
+
+        vm.openReport(2)
+        assertNull("una ya reportada no se vuelve a abrir", vm.uiState.value.report)
+    }
+
+    @Test
+    fun `un reporte repetido se marca y sin red el formulario sigue abierto`() = runTest(mainDispatcherRule.dispatcher) {
+        repo.reports += Triple(1, ReportReason.SPAM, "")
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.openReport(1)
+        vm.onReportReason(ReportReason.SPAM)
+        repo.failNext = ApiException.Network()
+        vm.submitReport()
+        advanceUntilIdle()
+        val report = vm.uiState.value.report!!
+        assertTrue(report.error!!.startsWith("No se pudo conectar"))
+        assertEquals(ReportReason.SPAM, report.reason)
+        assertFalse(report.isSending)
+
+        vm.submitReport()
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.report)
+        assertEquals("Ya reportaste esta reseña. El administrador la revisará.", vm.uiState.value.message)
+        assertTrue(vm.uiState.value.data.reviews.first { it.id == 1 }.isReported)
+    }
+
+    @Test
+    fun `no se reporta sin sesion ni la resena propia`() = runTest(mainDispatcherRule.dispatcher) {
+        repo.placeReviews.add(pe.edu.unap.explorepuno.core.testing.review(50, 2, own = true))
+        val guest = viewModel(SessionState.Guest)
+        val mine = viewModel()
+        advanceUntilIdle()
+        guest.openReport(1)
+        mine.openReport(50)
+        assertNull(guest.uiState.value.report)
+        assertNull(mine.uiState.value.report)
     }
 
     @Test

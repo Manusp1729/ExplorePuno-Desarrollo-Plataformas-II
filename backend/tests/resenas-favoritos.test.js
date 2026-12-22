@@ -1,5 +1,5 @@
 // Pruebas de I4: CA-05 favoritos que persisten, CA-06 reseña válida e inválida con su promedio,
-// CA-07 reseña ajena, CA-08 moderación con auditoría y RF-12 recomendaciones con reglas.
+// CA-07 reseña ajena, CA-08 moderación y reportes con auditoría, y RF-12 recomendaciones con reglas.
 // La tabla de resultados está en docs/06-pruebas/ca05-ca06-resenas-favoritos.md.
 const assert = require('node:assert/strict');
 const { pruebaBd } = require('./helpers/bd');
@@ -126,6 +126,55 @@ pruebaBd('CA-08: el admin oculta una reseña con motivo, sale del promedio y que
   const visible = await api.patch(`/admin/resenas/${id}`, { estado: 'VISIBLE' }, { token: admin });
   assert.deepEqual([visible.cuerpo.promedio, visible.cuerpo.totalResenas], [4.5, 2]);
   assert.equal(visible.cuerpo.resena.motivoModeracion, null);
+});
+
+pruebaBd('Reportes: una persona reporta una vez, el admin lo ve sin saber quién y al moderar queda atendido', async ({ api, pool }) => {
+  const admin = await api.login('admin@explorepuno.pe');
+  const turista = await api.login('turista@explorepuno.pe');
+  const turista2 = await api.login('turista2@explorepuno.pe');
+  const taquile = await idPorSlug(pool, 'isla-taquile');
+  const id = await resenaDe(pool, 'turista2@explorepuno.pe', 'isla-taquile');
+  const reportar = (cuerpo, token) => api.post(`/resenas/${id}/reportes`, cuerpo, { token });
+  const reportada = async (token) => (await api.get(`/lugares/${taquile}/resenas`, { token })).cuerpo.datos.find((r) => r.id === id).reportada;
+
+  // Casos inválidos: motivo desconocido, OTRO sin explicar, sin sesión, la propia y una que no existe.
+  const desconocido = await reportar({ motivo: 'NO_ME_GUSTA' }, turista);
+  assert.equal(desconocido.status, 400);
+  assert.equal(desconocido.cuerpo.error.detalles[0].campo, 'motivo');
+  const sinDetalle = await reportar({ motivo: 'OTRO' }, turista);
+  assert.equal(sinDetalle.status, 400);
+  assert.equal(sinDetalle.cuerpo.error.detalles[0].campo, 'detalle');
+  assert.equal((await reportar({ motivo: 'SPAM' })).status, 401);
+  assert.equal((await reportar({ motivo: 'SPAM' }, turista2)).status, 403);
+  assert.equal((await api.post('/resenas/999999/reportes', { motivo: 'SPAM' }, { token: turista })).status, 404);
+  assert.equal(await reportada(turista), false);
+
+  assert.equal((await reportar({ motivo: 'OTRO', detalle: 'Habla de otra isla' }, turista)).status, 201);
+  const repetido = await reportar({ motivo: 'SPAM' }, turista);
+  assert.equal(repetido.status, 409);
+  assert.equal(repetido.cuerpo.error.codigo, 'REPORTE_REPETIDO');
+  assert.equal(await reportada(turista), true);
+  assert.equal(await reportada(undefined), undefined, 'al visitante no se le dice nada de reportes');
+  assert.equal((await api.get(`/lugares/${taquile}`)).cuerpo.totalResenas, 1, 'reportar no la oculta');
+
+  const enCola = async () => (await api.get('/admin/resenas?reportadas=true', { token: admin })).cuerpo.datos.find((r) => r.id === id);
+  const pendiente = await enCola();
+  assert.deepEqual(pendiente.reportesPendientes.map((p) => [p.motivo, p.detalle]), [['OTRO', 'Habla de otra isla']]);
+  assert.deepEqual(Object.keys(pendiente.reportesPendientes[0]).sort(), ['creadoEn', 'detalle', 'motivo'], 'no revela quién reportó');
+  assert.equal((await api.get('/admin/resenas?reportadas=quizas', { token: admin })).status, 400);
+  const sinReportes = await api.get('/admin/resenas?reportadas=false', { token: admin });
+  assert.ok(sinReportes.cuerpo.datos.length > 0 && sinReportes.cuerpo.datos.every((r) => r.id !== id && !r.reportesPendientes.length));
+
+  // El admin la oculta: sale de la cola, y la auditoría dice cuántos reportes atendió.
+  assert.equal((await api.patch(`/admin/resenas/${id}`, { estado: 'OCULTA', motivo: 'Habla de otro lugar' }, { token: admin })).status, 200);
+  assert.equal(await enCola(), undefined);
+  const { rows } = await pool.query(
+    "SELECT detalle FROM auditoria WHERE accion = 'OCULTAR_RESENA' AND entidad_id = $1 ORDER BY id DESC LIMIT 1",
+    [String(id)],
+  );
+  assert.equal(rows[0].detalle.reportesAtendidos, 1);
+  assert.equal((await reportar({ motivo: 'SPAM' }, turista)).status, 404, 'una oculta ya no se reporta');
+  assert.equal((await api.patch(`/admin/resenas/${id}`, { estado: 'VISIBLE' }, { token: admin })).status, 200);
 });
 
 pruebaBd('RF-12: las recomendaciones dicen por qué y siguen las reglas publicadas', async ({ api, pool }) => {
