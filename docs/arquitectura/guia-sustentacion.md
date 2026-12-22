@@ -1,6 +1,8 @@
-# Guía para explicar la arquitectura en la sustentación
+# Guía de estudio: la arquitectura de ExplorePuno
 
-Explicada paso a paso, con los nombres reales de los archivos. Rutas relativas a `app/app/src/main/java/pe/edu/unap/explorepuno/`.
+Explicada paso a paso, con los nombres reales de los archivos. Rutas relativas a `app/app/src/main/java/pe/edu/unap/explorepuno/`. El árbol completo, la tabla de pantallas y los diagramas están en `estructura-final.md`.
+
+**La idea en una frase:** cada pantalla (`feature/`) tiene un ViewModel que pide datos a un repositorio (`domain/repository/`); su implementación (`data/repository/`) llama a una interfaz Retrofit (`data/remote/api/`), que habla con el backend Node.js, y este con PostgreSQL. Hilt (`di/`) arma todas esas piezas.
 
 ## 1. ¿Cómo empieza la app?
 
@@ -34,7 +36,7 @@ Se pasa solo el número, no el objeto completo.
 
 Cada pantalla tiene dos funciones `@Composable`:
 - `CatalogRoute`: conecta. Pide el ViewModel con `hiltViewModel()`, lee `uiState` con `collectAsStateWithLifecycle()` y pasa las acciones (`viewModel::onQueryChange`…).
-- `CatalogScreen`: solo dibuja. Recibe el estado y las acciones, y llama a funciones más pequeñas: `TypeChips` para los filtros, `CatalogPlaceCard` para cada tarjeta y `LoadMoreFooter` para "cargar más".
+- `CatalogScreen`: solo dibuja. Recibe el estado y las acciones, y llama a funciones más pequeñas: `TypeChips` para los filtros, `CatalogPlaceCard` para cada tarjeta (en `core/designsystem/component/PlaceCard.kt`, porque también la usa Favoritos) y `LoadMoreFooter` para "cargar más".
 
 El ViewModel guarda el estado en un `StateFlow` y nunca toca la vista. Por ejemplo, `CatalogViewModel` tiene `onQueryChange`, `onTypeSelected`, `onCategorySelected`, `clearFilters`, `retry` y `loadMore`. El estado de cada lista es un `UiState`: `Loading`, `Empty`, `Error` o `Success`. `UiStateContent` dibuja el que corresponda.
 
@@ -45,8 +47,8 @@ El ViewModel guarda el estado en un `StateFlow` y nunca toca la vista. Por ejemp
   - La implementación está en `data/repository/CatalogRepositoryImpl.kt`. El ViewModel solo conoce la interfaz, así en las pruebas se usa un repositorio falso (`core/testing/CatalogFakes.kt`).
 - **Hilt:**
   - `di/RepositoryModule.kt` dice "cuando alguien pida `CatalogRepository`, entrega `CatalogRepositoryImpl`".
-  - `di/NetworkModule.kt` crea un solo `Retrofit` con OkHttp y el `AuthInterceptor`, que agrega el token. Con ese Retrofit fabrica cada interfaz (`CatalogApi`, `ItinerariesApi`, `CommunityApi`, `AdminApi`…).
-- **Retrofit:** `core/network/CatalogApi.kt` declara `@GET("lugares") suspend fun getPlaces(...)`. Retrofit arma la URL `http://10.0.2.2:3000/api/v1/lugares?q=…`, la envía y convierte el JSON en `PlaceDto` con Gson. `apiCall { }` (`core/network/ApiError.kt`) convierte cualquier fallo en un mensaje en español; la app nunca se cierra por un error de red.
+  - `di/NetworkModule.kt` crea un solo `Retrofit` con OkHttp y el `AuthInterceptor`, que agrega el token. Con ese Retrofit fabrica cada interfaz (`AuthApi`, `CategoryApi`, `CatalogApi`, `ItinerariesApi`, `CommunityApi`, `AdminApi`).
+- **Retrofit:** `data/remote/api/CatalogApi.kt` declara `@GET("lugares") suspend fun getPlaces(...)`. Retrofit arma la URL `http://10.0.2.2:3000/api/v1/lugares?q=…`, la envía y convierte el JSON en `PlaceDto` (`data/remote/dto/CatalogDtos.kt`) con Gson. `apiCall { }` (`core/network/ApiError.kt`) convierte cualquier fallo en un mensaje en español; la app nunca se cierra por un error de red.
 
 ## 5. Node.js y PostgreSQL
 
@@ -76,7 +78,7 @@ Buscar "amantani" en Explorar:
 | 2 | `feature/catalogo/CatalogViewModel.kt` | `onQueryChange` guarda el texto y llama a `search(...)`, que espera a que termines de escribir (*debounce*) y pone `results = UiState.Loading` |
 | 3 | `domain/repository/CatalogRepository.kt` | El ViewModel llama a `catalog.searchPlaces(filter, page = 1)` |
 | 4 | `data/repository/CatalogRepositoryImpl.kt` | `searchPlaces` llama a `api.getPlaces(query, type, category, page, size)` dentro de `apiCall { }` y convierte la respuesta con `toDomain()` (`data/mapper/CatalogMappers.kt`) |
-| 5 | `core/network/CatalogApi.kt` | Retrofit hace `GET /api/v1/lugares?q=amantani&pagina=1&tamano=…` |
+| 5 | `data/remote/api/CatalogApi.kt` | Retrofit hace `GET /api/v1/lugares?q=amantani&pagina=1&tamano=…` |
 | 6 | `backend/src/routes/lugares.js` | Valida, arma el filtro público y consulta PostgreSQL |
 | 7 | PostgreSQL | Tablas `lugares` y `categorias` |
 | 8 | De vuelta en `CatalogViewModel` | `results = UiState.Success(page.places)`, o `Empty` / `Error` |
@@ -97,4 +99,43 @@ Buscar "amantani" en Explorar:
 - **Jonathan (I3):**
   - El mapa usa `CatalogRepository.allPlaces()` y `LocationProvider`.
   - Los itinerarios guardan IDs de lugares del catálogo.
-- **Alain (I4):** los favoritos y las recomendaciones devuelven `CatalogPlace`, y la tarjeta es la misma `CatalogPlaceCard` del catálogo.
+- **Alain (I4):**
+  - Favoritos (`feature/favoritos`) y recomendaciones (`feature/recomendaciones`) devuelven `CatalogPlace`, y la tarjeta es la misma `CatalogPlaceCard` del catálogo.
+  - La pestaña Favoritos muestra los dos: `FavoritesViewModel` y `RecommendationsViewModel`. Al quitar un favorito, la pantalla le avisa al segundo para que actualice la lista.
+- **Datos guardados en el teléfono** (`data/local/`): solo la caché de categorías (Room) y el modo oscuro (DataStore). Todo lo demás vive en el servidor, por eso los favoritos siguen ahí tras reinstalar (CA-05).
+
+## 9. Mi módulo I2 (Manuel) en detalle
+
+Módulo 2 (atractivos) y módulo 3 (negocios), más la parte del catálogo en la administración.
+
+**App:**
+
+| Archivo | Qué tiene |
+|---|---|
+| `feature/catalogo/CatalogScreen.kt` | `CatalogRoute` (conecta el ViewModel) y `CatalogScreen` (buscador, `TypeChips` Todos/Atractivos/Negocios, categorías, contador de resultados y `LoadMoreFooter`) |
+| `feature/catalogo/CatalogViewModel.kt` | `CatalogUiState`: `filter`, `categories`, `results`, `total`, `hasMore`, `isLoadingMore`, `loadMoreError`. Acciones: `onQueryChange`, `onTypeSelected`, `onCategorySelected`, `clearFilters`, `retry`, `loadMore` |
+| `feature/detalle/PlaceDetailScreen.kt` + `PlaceDetailViewModel.kt` | Ficha. El ViewModel lee `lugarId` (`PLACE_ID_ARG`) del `SavedStateHandle` y llama a `load()` → `catalog.getPlace(id)` |
+| `feature/negocios/MyBusinessesScreen.kt` + `MyBusinessesViewModel.kt` | El responsable ve sus negocios (`load()`), abre el formulario (`openForm`), lo valida en el teléfono y lo envía con `send()` como solicitud de cambio; no edita directo |
+| `domain/model/Catalog.kt` | `CatalogPlace`, `CatalogPlaceDetail`, `CatalogFilter`, `CatalogPage`, `Business`, `ChangeRequest` |
+| `domain/repository/CatalogRepository.kt` | `searchPlaces`, `getPlace`, `allPlaces`, `getMyBusinesses`, `sendChangeRequest` |
+| `data/repository/CatalogRepositoryImpl.kt` | Implementación con `apiCall { }` y los mapeos de `data/mapper/CatalogMappers.kt` |
+| `data/repository/CategoryRepositoryImpl.kt` | Categorías: las muestra desde Room al instante y las actualiza desde `CategoryApi` |
+| `data/remote/api/CatalogApi.kt` · `data/remote/dto/CatalogDtos.kt` | Rutas `lugares` y `negocios` y la forma de su JSON |
+
+**Backend:**
+
+| Archivo | Rutas |
+|---|---|
+| `backend/src/routes/lugares.js` | `GET /lugares` (búsqueda sin tildes, filtros, paginación; solo publicados) y `GET /lugares/:id` |
+| `backend/src/routes/negocios.js` | `GET /negocios/mios` y `POST /negocios/:id/solicitudes` (solo el responsable de ese negocio) |
+| `backend/src/routes/admin-catalogo.js` | `/admin/lugares` (listar, crear, editar, publicar u ocultar), `/admin/lugares/:id/responsables` y `/admin/solicitudes` (aprobar o rechazar, con auditoría) |
+| `backend/src/utils/lugares.js` · `utils/esquemas-catalogo.js` | Columnas y forma pública de un lugar; validación zod de sus campos |
+| `backend/db/migrations/002_lugares_negocios.sql` | Tablas `lugares`, `imagenes_lugar`, `negocio_responsables`, `solicitudes_cambio` |
+| `backend/db/seeds/002_lugares_negocios.js` | Datos demo: 10 atractivos reales de Puno y negocios ficticios (fuentes en `docs/datos-demo.md`) |
+
+**Preguntas que pueden hacerte:**
+- *¿Por qué el responsable no edita su negocio directamente?* Porque la guía pide moderación: envía una solicitud y el administrador la aprueba en Administración → Solicitudes. El servidor revisa en `negocio_responsables` que el negocio sea suyo.
+- *¿Cómo evitas pedir al servidor en cada letra?* `CatalogViewModel.search` espera a que termines de escribir (*debounce*) y cancela la búsqueda anterior.
+- *¿Qué pasa sin red?* `apiCall` devuelve un `Result` fallido con un mensaje en español; `results` pasa a `UiState.Error` y aparece "Reintentar" (`retry`).
+- *¿Por qué el ViewModel no usa Retrofit?* Solo conoce la interfaz `CatalogRepository`. Así las pruebas (`CatalogViewModelTest`) usan `FakeCatalogRepository` sin servidor.
+- *¿Dónde se decide que un visitante no ve borradores?* En el servidor: `filtroPublico` en `lugares.js` solo devuelve `estado = 'PUBLICADO'`.
