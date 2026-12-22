@@ -22,8 +22,10 @@ import pe.edu.unap.explorepuno.domain.repository.TripRepository
 data class TripForm(
     val name: String = "",
     val date: LocalDate,
+    val notes: String = "",
     val nameError: String? = null,
     val dateError: String? = null,
+    val notesError: String? = null,
     val error: String? = null,
     val isSending: Boolean = false,
 ) {
@@ -35,9 +37,10 @@ data class TripForm(
             else -> null
         },
         dateError = if (date.isBefore(today.minusYears(1))) "Elige una fecha reciente o futura" else null,
+        notesError = if (notes.trim().length > MAX_NOTES) "Las notas no pueden pasar de $MAX_NOTES caracteres" else null,
     )
 
-    val isValid: Boolean get() = nameError == null && dateError == null
+    val isValid: Boolean get() = nameError == null && dateError == null && notesError == null
 
     fun withServerError(error: Throwable): TripForm {
         val fields = (error as? ApiException.Http)?.fieldErrors.orEmpty()
@@ -45,8 +48,13 @@ data class TripForm(
             isSending = false,
             nameError = fields["nombre"] ?: nameError,
             dateError = fields["fecha"] ?: dateError,
+            notesError = fields["notas"] ?: notesError,
             error = error.message ?: "No se pudo guardar el itinerario.",
         )
+    }
+
+    companion object {
+        const val MAX_NOTES = 500
     }
 }
 
@@ -82,7 +90,8 @@ class TripsViewModel @Inject constructor(
 
     fun load() {
         if (!_uiState.value.isSignedIn) return
-        _uiState.update { it.copy(trips = UiState.Loading) }
+        // Si ya hay itinerarios en pantalla se quedan mientras llega la lista nueva, para que no parpadee.
+        if (_uiState.value.trips !is UiState.Success) _uiState.update { it.copy(trips = UiState.Loading) }
         viewModelScope.launch {
             val result = trips.list().fold(
                 onSuccess = { list ->
@@ -107,6 +116,7 @@ class TripsViewModel @Inject constructor(
     fun dismissForm() = _uiState.update { it.copy(form = null) }
     fun onNameChange(value: String) = _uiState.update { s -> s.copy(form = s.form?.copy(name = value, nameError = null, error = null)) }
     fun onDateChange(value: LocalDate) = _uiState.update { s -> s.copy(form = s.form?.copy(date = value, dateError = null, error = null)) }
+    fun onNotesChange(value: String) = _uiState.update { s -> s.copy(form = s.form?.copy(notes = value, notesError = null, error = null)) }
 
     /** Crea el itinerario y devuelve su id para abrirlo. */
     fun create(onCreated: (Int) -> Unit) {
@@ -117,7 +127,7 @@ class TripsViewModel @Inject constructor(
         }
         _uiState.update { it.copy(form = form.copy(isSending = true, error = null)) }
         viewModelScope.launch {
-            trips.create(form.name, form.date).fold(
+            trips.create(form.name, form.date, form.notes).fold(
                 onSuccess = { trip ->
                     _uiState.update { it.copy(form = null) }
                     load()

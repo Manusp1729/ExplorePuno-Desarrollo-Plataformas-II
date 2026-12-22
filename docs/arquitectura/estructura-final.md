@@ -23,7 +23,8 @@ ExplorePunoApp.kt            Arranca Hilt (@HiltAndroidApp)
 │   ├── location/            LocationProvider (GPS, solo con permiso)
 │   ├── designsystem/
 │   │   ├── theme/           Color · Theme (ExplorePunoTheme) · Type
-│   │   └── component/       ContentStates · UiStateContent · SearchTextField · FormFields · FormErrorBanner · PlaceCard
+│   │   ├── component/       ContentStates · UiStateContent · SearchTextField · FormFields · FormErrorBanner · PlaceCard
+│   │   └── travel/          Letra, formas, íconos por categoría y fotos del mapa y los itinerarios (I3)
 │   ├── ui/                  UiState: Loading, Empty, Error, Success
 │   └── common/              Dispatchers de corrutinas y reloj
 │
@@ -100,7 +101,7 @@ No existe carpeta `usecase`: los ViewModels llaman directo a los repositorios. L
 | Ficha (`DetalleLugar`) | `detalle/PlaceDetailScreen.kt` | `PlaceDetailViewModel` | `CatalogRepository` | `CatalogApi` | `lugares.js` |
 | ↳ Reseñas en la ficha | `resenas/ReviewsSection.kt` | `PlaceReviewsViewModel` | `CommunityRepository` | `CommunityApi` | `resenas.js` |
 | ↳ Estrella de favorito | `detalle/PlaceDetailScreen.kt` | `FavoriteToggleViewModel` | `CommunityRepository` | `CommunityApi` | `favoritos.js` |
-| ↳ Agregar a itinerario | `itinerarios/AddToTripDialog.kt` | `AddToTripViewModel` | `TripRepository` | `ItinerariesApi` | `itinerarios.js` |
+| ↳ Agregar a itinerario | `itinerarios/AddToTripSheet.kt` | `AddToTripViewModel` | `TripRepository` | `ItinerariesApi` | `itinerarios.js` |
 | Mis negocios (`MisNegocios`) | `negocios/MyBusinessesScreen.kt` | `MyBusinessesViewModel` | `CatalogRepository` | `CatalogApi` | `negocios.js` |
 | Mapa (`Mapa`) | `mapa/MapScreen.kt` | `MapViewModel` | `CatalogRepository` + `LocationProvider` | `CatalogApi` | `lugares.js` |
 | Itinerarios (`Itinerarios`) | `itinerarios/TripsScreen.kt` | `TripsViewModel` | `TripRepository` | `ItinerariesApi` | `itinerarios.js` |

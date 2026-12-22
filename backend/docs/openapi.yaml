@@ -750,6 +750,7 @@ paths:
         '404': { $ref: '#/components/responses/NoEncontrado' }
     patch:
       summary: Cambiar nombre, fecha o notas
+      description: Solo cambia lo que se envía. Unas notas vacías borran las que había.
       tags: [Itinerarios]
       requestBody:
         required: true
@@ -844,6 +845,7 @@ paths:
       - { name: paradaId, in: path, required: true, schema: { type: integer } }
     patch:
       summary: Marcar una parada como visitada o cambiar su nota
+      description: Solo cambia lo que se envía. Una nota vacía borra la que había.
       tags: [Itinerarios]
       requestBody:
         required: true
@@ -1287,6 +1289,8 @@ components:
         fecha: { type: string, format: date }
         notas: { type: string, nullable: true }
         totalParadas: { type: integer }
+        totalVisitadas: { type: integer, description: Paradas marcadas como visitadas }
+        portada: { type: string, nullable: true, description: 'URL de la foto de la primera parada que tenga una; null si ninguna tiene' }
         creadoEn: { type: string, format: date-time }
         actualizadoEn: { type: string, format: date-time }
     Parada:

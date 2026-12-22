@@ -33,10 +33,13 @@ class MapViewModelTest {
     private val sinCoordenadas = catalogPlace(4, name = "Sin punto").copy(latitude = null, longitude = null)
     private val catalog = FakeCatalogRepository(listOf(uros, sillustani, hostal, sinCoordenadas))
 
+    private fun mapViewModel(location: FakeLocationProvider, savedState: SavedStateHandle = SavedStateHandle()) =
+        MapViewModel(catalog, location, savedState)
+
     @Test
     fun `sin permiso el mapa carga igual y no pide la ubicacion`() = runTest(mainDispatcherRule.dispatcher) {
         val location = FakeLocationProvider(permission = false)
-        val vm = MapViewModel(catalog, location, SavedStateHandle())
+        val vm = mapViewModel(location)
         advanceUntilIdle()
         val state = vm.uiState.value
         assertEquals(LocationStatus.NOT_REQUESTED, state.locationStatus)
@@ -47,7 +50,7 @@ class MapViewModelTest {
 
     @Test
     fun `CA-03 permiso denegado se explica y el mapa sigue funcionando`() = runTest(mainDispatcherRule.dispatcher) {
-        val vm = MapViewModel(catalog, FakeLocationProvider(), SavedStateHandle())
+        val vm = mapViewModel(FakeLocationProvider())
         advanceUntilIdle()
         vm.onPermissionResult(granted = false)
         assertEquals(LocationStatus.PERMISSION_DENIED, vm.uiState.value.locationStatus)
@@ -58,7 +61,7 @@ class MapViewModelTest {
     fun `CA-03 permiso concedido ordena por distancia desde la posicion`() = runTest(mainDispatcherRule.dispatcher) {
         val plaza = GeoPoint(-15.8402, -70.0219)
         val location = FakeLocationProvider(permission = true, result = LocationResult.Found(plaza))
-        val vm = MapViewModel(catalog, location, SavedStateHandle())
+        val vm = mapViewModel(location)
         advanceUntilIdle()
         val state = vm.uiState.value
         assertEquals(LocationStatus.FOUND, state.locationStatus)
@@ -71,7 +74,7 @@ class MapViewModelTest {
     @Test
     fun `sin senal o con la ubicacion apagada se avisa con un estado propio`() = runTest(mainDispatcherRule.dispatcher) {
         val location = FakeLocationProvider(permission = true, result = LocationResult.NoSignal)
-        val vm = MapViewModel(catalog, location, SavedStateHandle())
+        val vm = mapViewModel(location)
         advanceUntilIdle()
         assertEquals(LocationStatus.NO_SIGNAL, vm.uiState.value.locationStatus)
         location.result = LocationResult.Disabled
@@ -82,7 +85,7 @@ class MapViewModelTest {
 
     @Test
     fun `filtrar y seleccionar un punto, y error de red recuperable`() = runTest(mainDispatcherRule.dispatcher) {
-        val vm = MapViewModel(catalog, FakeLocationProvider(), SavedStateHandle())
+        val vm = mapViewModel(FakeLocationProvider())
         advanceUntilIdle()
         vm.select(1)
         assertEquals("Uros", vm.uiState.value.selected?.place?.name)
@@ -111,6 +114,9 @@ class MapViewModelTest {
         assertEquals(-15.7208, state.focused!!.point.latitude, 0.0001)
         assertEquals(LocationStatus.FOUND, state.locationStatus)
         assertFalse(state.focusNotFound)
+        // El mapa abre en Sillustani y no salta a la posición de la persona.
+        assertEquals(MapCamera(GeoPoint(-15.7208, -70.1578), 16.0), vm.camera)
+        assertNull(state.moveTo)
     }
 
     @Test
@@ -132,5 +138,52 @@ class MapViewModelTest {
         assertEquals("850 m", Geo.formatDistance(850.4))
         assertEquals("12.4 km", Geo.formatDistance(12_400.0))
         assertEquals(0.0, Geo.distanceMeters(GeoPoint(-15.0, -70.0), GeoPoint(-15.0, -70.0)), 0.001)
+    }
+
+    @Test
+    fun `permiso bloqueado manda a Ajustes y al volver con permiso ubica solo`() = runTest(mainDispatcherRule.dispatcher) {
+        val location = FakeLocationProvider(result = LocationResult.Found(Geo.PUNO_CENTER))
+        val vm = mapViewModel(location)
+        advanceUntilIdle()
+        vm.onPermissionResult(granted = false, canAskAgain = false)
+        assertEquals(LocationStatus.PERMISSION_BLOCKED, vm.uiState.value.locationStatus)
+
+        vm.onReturnFromSettings() // volvió sin cambiar nada
+        advanceUntilIdle()
+        assertEquals(LocationStatus.PERMISSION_BLOCKED, vm.uiState.value.locationStatus)
+        assertEquals(0, location.calls)
+
+        location.permission = true
+        vm.onReturnFromSettings()
+        advanceUntilIdle()
+        assertEquals(LocationStatus.FOUND, vm.uiState.value.locationStatus)
+    }
+
+    @Test
+    fun `la posicion del mapa se conserva al salir y volver a la pantalla`() = runTest(mainDispatcherRule.dispatcher) {
+        val savedState = SavedStateHandle()
+        val sillustaniView = MapCamera(GeoPoint(-15.7208, -70.1578), 16.0)
+        assertEquals(MapCamera.INITIAL, mapViewModel(FakeLocationProvider(), savedState).camera)
+        mapViewModel(FakeLocationProvider(), savedState).onCameraChanged(sillustaniView)
+        assertEquals(sillustaniView, mapViewModel(FakeLocationProvider(), savedState).camera)
+    }
+
+    @Test
+    fun `lejos de Puno se avisa y el mapa no se mueve de la ciudad`() = runTest(mainDispatcherRule.dispatcher) {
+        val lima = GeoPoint(-12.0464, -77.0428)
+        val vm = mapViewModel(FakeLocationProvider(permission = true, result = LocationResult.Found(lima)))
+        advanceUntilIdle()
+        vm.locate()
+        advanceUntilIdle()
+        val state = vm.uiState.value
+        assertEquals(LocationStatus.FOUND, state.locationStatus)
+        assertTrue(state.farFromPunoMeters!! > 800_000)
+        assertNull(state.moveTo)
+    }
+
+    @Test
+    fun `los puntos que se tapan forman un grupo y los demas quedan sueltos`() {
+        val groups = groupNearby(listOf("a" to 0.0, "b" to 10.0, "c" to 100.0), radius = 30.0) { (_, x) -> x to 0.0 }
+        assertEquals(listOf(listOf("a", "b"), listOf("c")), groups.map { group -> group.map { it.first } })
     }
 }

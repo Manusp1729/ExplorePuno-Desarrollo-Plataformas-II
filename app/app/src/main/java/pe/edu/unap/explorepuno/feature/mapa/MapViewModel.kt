@@ -27,11 +27,20 @@ enum class LocationStatus {
     LOCATING,
     FOUND,
     PERMISSION_DENIED,
+    /** Android ya no vuelve a preguntar: solo se puede cambiar en los Ajustes de la app. */
+    PERMISSION_BLOCKED,
     DISABLED,
     NO_SIGNAL,
 }
 
 data class MapPlace(val place: CatalogPlace, val point: GeoPoint, val distanceMeters: Double?)
+
+/** Qué parte del mapa se está viendo. Se guarda para volver al mismo lugar. */
+data class MapCamera(val center: GeoPoint, val zoom: Double) {
+    companion object {
+        val INITIAL = MapCamera(Geo.PUNO_CENTER, 14.5)
+    }
+}
 
 data class MapUiState(
     val places: UiState<List<MapPlace>> = UiState.Loading,
@@ -40,9 +49,17 @@ data class MapUiState(
     val selectedId: Int? = null,
     val userLocation: GeoPoint? = null,
     val locationStatus: LocationStatus = LocationStatus.NOT_REQUESTED,
+    /** La persona cerró el aviso de ubicación; vuelve a salir si el estado cambia. */
+    val noticeDismissed: Boolean = false,
+    /** Punto al que el mapa debe moverse una vez. */
+    val moveTo: MapCamera? = null,
     /** Lugar que pidió la ficha con «Ver ubicación»; null en la pestaña Mapa. */
     val focusId: Int? = null,
 ) {
+    /** Distancia a la ciudad si la persona está fuera de la región; null si está cerca o no se sabe. */
+    val farFromPunoMeters: Double?
+        get() = userLocation?.let { Geo.distanceMeters(it, Geo.PUNO_CENTER) }?.takeIf { it > Geo.FAR_FROM_PUNO_METERS }
+
     val visiblePlaces: List<MapPlace>
         get() = (places as? UiState.Success)?.data.orEmpty().filter { typeFilter == null || it.place.type == typeFilter }
 
@@ -65,9 +82,9 @@ data class MapUiState(
 class MapViewModel @Inject constructor(
     private val catalog: CatalogRepository,
     private val locationProvider: LocationProvider,
-    savedStateHandle: SavedStateHandle,
+    private val savedState: SavedStateHandle,
 ) : ViewModel() {
-    private val focusId: Int? = savedStateHandle.get<Int>(FOCUS_ARG)
+    private val focusId: Int? = savedState.get<Int>(FOCUS_ARG)
     private val _uiState = MutableStateFlow(MapUiState(selectedId = focusId, focusId = focusId))
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
 
@@ -77,8 +94,24 @@ class MapViewModel @Inject constructor(
     init {
         load()
         // Si el permiso ya se dio antes, se busca la posición sin volver a preguntar.
-        if (locationProvider.hasPermission()) locate()
+        // No se mueve el mapa que la persona dejó ni el que está centrado en un lugar.
+        if (locationProvider.hasPermission()) locate(moveMap = focusId == null && !savedState.contains(CAMERA_KEY))
     }
+
+    /**
+     * Última vista del mapa: sobrevive a cambiar de pestaña, abrir una ficha o ver la lista.
+     * La primera vez es el lugar pedido por la ficha o, si no hay, la ciudad de Puno.
+     */
+    val camera: MapCamera
+        get() = savedState.get<DoubleArray>(CAMERA_KEY)?.let { (lat, lon, zoom) -> MapCamera(GeoPoint(lat, lon), zoom) }
+            ?: _uiState.value.focused?.let { MapCamera(it.point, FOCUS_ZOOM) }
+            ?: MapCamera.INITIAL
+
+    fun onCameraChanged(camera: MapCamera) {
+        savedState[CAMERA_KEY] = doubleArrayOf(camera.center.latitude, camera.center.longitude, camera.zoom)
+    }
+
+    fun onMoveHandled() = _uiState.update { it.copy(moveTo = null) }
 
     fun load() {
         _uiState.update { it.copy(places = UiState.Loading) }
@@ -96,22 +129,40 @@ class MapViewModel @Inject constructor(
         }
     }
 
-    /** Se llama después de que la persona responde al diálogo de permiso. */
-    fun onPermissionResult(granted: Boolean) {
+    /**
+     * Se llama después de que la persona responde al diálogo de permiso. Si [canAskAgain] es false,
+     * Android no volverá a mostrar el diálogo y solo queda abrir los Ajustes de la app.
+     */
+    fun onPermissionResult(granted: Boolean, canAskAgain: Boolean = true) {
         if (granted) {
             locate()
         } else {
-            _uiState.update { it.copy(locationStatus = LocationStatus.PERMISSION_DENIED) }
+            val status = if (canAskAgain) LocationStatus.PERMISSION_DENIED else LocationStatus.PERMISSION_BLOCKED
+            _uiState.update { it.copy(locationStatus = status, noticeDismissed = false) }
         }
     }
 
-    fun locate() {
+    /** Al volver de Ajustes: si ya hay permiso, busca la posición sin que haya que tocar nada más. */
+    fun onReturnFromSettings() {
+        val waiting = _uiState.value.locationStatus in
+            setOf(LocationStatus.PERMISSION_DENIED, LocationStatus.PERMISSION_BLOCKED, LocationStatus.DISABLED)
+        if (waiting && locationProvider.hasPermission()) locate()
+    }
+
+    fun dismissNotice() = _uiState.update { it.copy(noticeDismissed = true) }
+
+    /** Busca la posición y, si está en la región, mueve el mapa hacia ella. */
+    fun locate(moveMap: Boolean = true) {
         if (_uiState.value.locationStatus == LocationStatus.LOCATING) return
-        _uiState.update { it.copy(locationStatus = LocationStatus.LOCATING) }
+        _uiState.update { it.copy(locationStatus = LocationStatus.LOCATING, noticeDismissed = false) }
         viewModelScope.launch {
             val status = when (val result = locationProvider.currentLocation()) {
                 is LocationResult.Found -> {
-                    _uiState.update { it.copy(userLocation = result.point) }
+                    _uiState.update { state ->
+                        val located = state.copy(userLocation = result.point)
+                        val move = moveMap && located.farFromPunoMeters == null
+                        located.copy(moveTo = if (move) MapCamera(result.point, LOCATED_ZOOM) else state.moveTo)
+                    }
                     LocationStatus.FOUND
                 }
                 LocationResult.PermissionDenied -> LocationStatus.PERMISSION_DENIED
@@ -132,11 +183,6 @@ class MapViewModel @Inject constructor(
 
     fun select(placeId: Int?) = _uiState.update { it.copy(selectedId = placeId) }
 
-    companion object {
-        /** Igual que la propiedad de la ruta `UbicacionLugar(lugarId)` en Rutas.kt. */
-        const val FOCUS_ARG = "lugarId"
-    }
-
     /** Calcula las distancias con la posición actual y ordena la lista por cercanía. */
     private fun publish() {
         // Si la posición llega antes que los lugares, la lista se arma cuando terminen de cargar.
@@ -155,5 +201,15 @@ class MapViewModel @Inject constructor(
                 },
             )
         }
+    }
+
+    companion object {
+        /** Igual que la propiedad de la ruta `UbicacionLugar(lugarId)` en Rutas.kt. */
+        const val FOCUS_ARG = "lugarId"
+        private const val CAMERA_KEY = "mapa_camara"
+        private const val LOCATED_ZOOM = 15.5
+
+        /** Al abrir un lugar desde su ficha se ven las calles de alrededor. */
+        private const val FOCUS_ZOOM = 16.0
     }
 }

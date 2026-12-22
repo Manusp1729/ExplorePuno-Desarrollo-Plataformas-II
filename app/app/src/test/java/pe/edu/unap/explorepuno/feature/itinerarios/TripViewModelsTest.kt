@@ -35,6 +35,10 @@ class TripViewModelsTest {
 
     private fun detail(id: Int = 1) = TripDetailViewModel(SavedStateHandle(mapOf(TripDetailViewModel.TRIP_ID_ARG to id)), repo, clock)
 
+    private fun addToTrip(session: SessionState = signedIn) = AddToTripViewModel(repo, FakeAuthRepository(session), clock)
+
+    private val TripDetailViewModel.shown get() = (uiState.value.trip as UiState.Success).data
+
     @Test
     fun `sin sesion la agenda no consulta el servidor`() = runTest(mainDispatcherRule.dispatcher) {
         val vm = TripsViewModel(repo, FakeAuthRepository(SessionState.Guest), clock)
@@ -138,7 +142,7 @@ class TripViewModelsTest {
 
     @Test
     fun `agregar desde la ficha avisa si el lugar ya estaba`() = runTest(mainDispatcherRule.dispatcher) {
-        val vm = AddToTripViewModel(repo)
+        val vm = addToTrip()
         vm.open()
         advanceUntilIdle()
         val trip = (vm.uiState.value.trips as UiState.Success).data.first()
@@ -152,5 +156,123 @@ class TripViewModelsTest {
         vm.add(trip, placeId = 999)
         advanceUntilIdle()
         assertEquals("Ese lugar ya está en el itinerario", vm.uiState.value.error)
+    }
+
+    @Test
+    fun `las notas del itinerario se crean, se editan y se pueden borrar`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = detail()
+        advanceUntilIdle()
+        vm.openEdit()
+        vm.onNotesChange("x".repeat(501))
+        vm.saveEdit()
+        advanceUntilIdle()
+        assertEquals("Las notas no pueden pasar de 500 caracteres", vm.uiState.value.form!!.notesError)
+
+        vm.onNotesChange(" Salir a las 7 ")
+        vm.saveEdit()
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.form)
+        assertEquals("Salir a las 7", vm.shown.notes)
+
+        vm.openEdit()
+        assertEquals("Salir a las 7", vm.uiState.value.form!!.notes)
+        vm.onNotesChange("")
+        vm.saveEdit()
+        advanceUntilIdle()
+        assertNull(vm.shown.notes)
+    }
+
+    @Test
+    fun `la nota de una parada se guarda, y si falla la red no se pierde lo escrito`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = detail()
+        advanceUntilIdle()
+        vm.openNote(2)
+        vm.onNoteChange("Llevar abrigo")
+        repo.failNext = ApiException.Network()
+        vm.saveNote()
+        advanceUntilIdle()
+        assertEquals("Llevar abrigo", vm.uiState.value.noteForm!!.text)
+        assertTrue(vm.uiState.value.noteForm!!.error!!.startsWith("No se pudo conectar"))
+
+        vm.saveNote()
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.noteForm)
+        assertEquals("Llevar abrigo", vm.shown.stops[1].note)
+
+        vm.openNote(2)
+        vm.onNoteChange("x".repeat(301))
+        vm.saveNote()
+        assertEquals("La nota no puede pasar de 300 caracteres", vm.uiState.value.noteForm!!.error)
+    }
+
+    @Test
+    fun `deshacer devuelve la parada a su sitio con su nota y su marca`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = detail()
+        advanceUntilIdle()
+        repo.setNote(1, 2, "Comprar entradas")
+        repo.setVisited(1, 2, true)
+        vm.load()
+        advanceUntilIdle()
+
+        vm.remove(2)
+        advanceUntilIdle()
+        assertEquals(listOf(10, 30), vm.shown.stops.map { it.place.id })
+        assertEquals(20, vm.uiState.value.removed!!.stop.place.id)
+
+        vm.undoRemove()
+        advanceUntilIdle()
+        assertEquals(listOf(10, 20, 30), vm.shown.stops.map { it.place.id })
+        assertEquals("Comprar entradas", vm.shown.stops[1].note)
+        assertTrue(vm.shown.stops[1].visited)
+        assertNull(vm.uiState.value.removed)
+    }
+
+    @Test
+    fun `al volver del mapa el detalle muestra los lugares nuevos`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = detail()
+        advanceUntilIdle()
+        repo.addStop(1, 999)
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(listOf(10, 20, 30, 999), vm.shown.stops.map { it.place.id })
+    }
+
+    @Test
+    fun `agregar sin sesion invita a entrar y no consulta el servidor`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = addToTrip(SessionState.Guest)
+        vm.open()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.isOpen)
+        assertTrue(vm.uiState.value.needsLogin)
+        assertTrue(vm.uiState.value.trips is UiState.Loading)
+    }
+
+    @Test
+    fun `reintentar vuelve a pedir los itinerarios`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = addToTrip()
+        repo.failNext = ApiException.Network()
+        vm.open()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.trips is UiState.Error)
+        vm.load()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.trips is UiState.Success)
+    }
+
+    @Test
+    fun `desde un lugar se puede crear un itinerario nuevo que ya lo incluye`() = runTest(mainDispatcherRule.dispatcher) {
+        val vm = addToTrip()
+        vm.open()
+        advanceUntilIdle()
+        vm.openCreate()
+        vm.createAndAdd(placeId = 999)
+        assertEquals("El nombre debe tener al menos 3 caracteres", vm.uiState.value.form!!.nameError)
+
+        vm.onNameChange("Islas del lago")
+        vm.createAndAdd(placeId = 999)
+        advanceUntilIdle()
+        assertEquals("Agregado a «Islas del lago».", vm.uiState.value.message)
+        assertFalse(vm.uiState.value.isOpen)
+        assertEquals(listOf(999), repo.trips.getValue(2).stops.map { it.place.id })
     }
 }

@@ -33,11 +33,11 @@ class TripRepositoryImpl @Inject constructor(
 
     override suspend fun get(id: Int) = call { api.get(id) }
 
-    override suspend fun create(name: String, date: LocalDate) =
-        call { api.create(TripBody(name = name.trim(), date = date.toString())) }
+    override suspend fun create(name: String, date: LocalDate, notes: String) =
+        call { api.create(TripBody(name = name.trim(), date = date.toString(), notes = notes.trim().ifEmpty { null })) }
 
-    override suspend fun update(id: Int, name: String, date: LocalDate) =
-        call { api.update(id, TripBody(name = name.trim(), date = date.toString())) }
+    override suspend fun update(id: Int, name: String, date: LocalDate, notes: String) =
+        call { api.update(id, TripBody(name = name.trim(), date = date.toString(), notes = notes.trim())) }
 
     override suspend fun delete(id: Int): Result<Unit> = withContext(ioDispatcher) {
         apiCall {
@@ -46,12 +46,15 @@ class TripRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun addStop(tripId: Int, placeId: Int) = call { api.addStop(tripId, StopBody(placeId)) }
+    override suspend fun addStop(tripId: Int, placeId: Int, note: String?) = call { api.addStop(tripId, StopBody(placeId, note)) }
 
     override suspend fun reorder(tripId: Int, stopIds: List<Int>) = call { api.reorder(tripId, OrderBody(stopIds)) }
 
     override suspend fun setVisited(tripId: Int, stopId: Int, visited: Boolean) =
-        call { api.updateStop(tripId, stopId, StopUpdateBody(visited)) }
+        call { api.updateStop(tripId, stopId, StopUpdateBody(visited = visited)) }
+
+    override suspend fun setNote(tripId: Int, stopId: Int, note: String) =
+        call { api.updateStop(tripId, stopId, StopUpdateBody(note = note.trim())) }
 
     override suspend fun removeStop(tripId: Int, stopId: Int) = call { api.removeStop(tripId, stopId) }
 }
@@ -73,5 +76,14 @@ fun TripDto.toDomain(): Trip {
             place = place,
         )
     }.sortedBy { it.order }
-    return Trip(id = id, name = name, date = date, notes = notes, stopCount = stopCount ?: stops.size, stops = stops)
+    return Trip(
+        id = id,
+        name = name,
+        date = date,
+        notes = notes?.takeIf { it.isNotBlank() },
+        stopCount = stopCount ?: stops.size,
+        stops = stops,
+        visitedCount = visitedCount ?: stops.count { it.visited },
+        coverUrl = coverUrl,
+    )
 }

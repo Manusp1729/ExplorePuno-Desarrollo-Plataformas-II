@@ -131,7 +131,10 @@ fun AppNav(
 
             // ---------- Mapa e itinerarios (I3)
             composable<Mapa> {
-                MapRoute(onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) })
+                MapRoute(
+                    onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) },
+                    onOpenLogin = { navController.navigate(IniciarSesion) },
+                )
             }
             // «Ver ubicación» de la ficha: la misma pantalla de Mapa, centrada en el lugar. Su ViewModel lee
             // `lugarId` de la ruta. Desde la tarjeta del lugar se vuelve a la ficha que sigue debajo en la pila,
@@ -146,6 +149,7 @@ fun AppNav(
                             navController.navigate(DetalleLugar(id))
                         }
                     },
+                    onOpenLogin = { navController.navigate(IniciarSesion) },
                 )
             }
             composable<Itinerarios> {
@@ -158,6 +162,8 @@ fun AppNav(
                 TripDetailRoute(
                     onDeleted = { navController.popBackStack() },
                     onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) },
+                    // «Agregar lugares» va a la pestaña Mapa; el itinerario abierto queda guardado en la suya.
+                    onExplore = { navController.irAPestana(pestanas.first { it.ruta == Mapa }) },
                 )
             }
 

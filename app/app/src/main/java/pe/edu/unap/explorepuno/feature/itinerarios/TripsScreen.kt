@@ -1,55 +1,56 @@
 package pe.edu.unap.explorepuno.feature.itinerarios
 
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-import pe.edu.unap.explorepuno.core.designsystem.component.EmptyState
+import pe.edu.unap.explorepuno.R
 import pe.edu.unap.explorepuno.core.designsystem.component.UiStateContent
-import pe.edu.unap.explorepuno.core.designsystem.component.FormTextField
-private val DATE_FORMAT = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-PE"))
+import pe.edu.unap.explorepuno.core.designsystem.travel.TextileBand
+import pe.edu.unap.explorepuno.core.designsystem.travel.TravelMessage
+import pe.edu.unap.explorepuno.core.designsystem.travel.TravelTheme
+import pe.edu.unap.explorepuno.core.ui.UiState
+import pe.edu.unap.explorepuno.domain.model.Trip
 
-fun LocalDate.toSpanishText(): String = format(DATE_FORMAT).replaceFirstChar { it.uppercase() }
-
-/** Pestaña Itinerarios (I3, boceto P-04): agenda por fecha. */
+/** Pestaña Itinerarios (I3, boceto P-08): agenda por fecha. */
 @Composable
 fun TripsRoute(
     onOpenTrip: (Int) -> Unit,
@@ -61,117 +62,189 @@ fun TripsRoute(
         viewModel.refresh()
         onPauseOrDispose { }
     }
-    if (!uiState.isSignedIn) {
-        EmptyState(
-            title = "Inicia sesión para tus itinerarios",
-            message = "Tus itinerarios se guardan en tu cuenta y los ves en cualquier teléfono.",
-            actionLabel = "Iniciar sesión",
-            onAction = onOpenLogin,
-        )
-        return
-    }
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(modifier = Modifier.fillMaxWidth().padding(16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Agenda", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            Button(onClick = viewModel::openCreate, modifier = Modifier.testTag("itinerario_nuevo")) { Text("Nuevo itinerario") }
-        }
-        UiStateContent(
-            state = uiState.trips,
+    TravelTheme {
+        TripsScreen(
+            uiState = uiState,
+            today = viewModel.today(),
+            onOpenTrip = onOpenTrip,
+            onOpenLogin = onOpenLogin,
             onRetry = viewModel::load,
-            loadingMessage = "Cargando tus itinerarios…",
-            emptyActionLabel = "Crear itinerario",
-            onEmptyAction = viewModel::openCreate,
-        ) { trips ->
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().testTag("itinerarios_lista"),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(trips, key = { it.id }) { trip ->
-                    val past = trip.date.isBefore(viewModel.today())
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("itinerario_${trip.id}")
-                            .clickable(onClickLabel = "Abrir itinerario") { onOpenTrip(trip.id) },
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(trip.date.toSpanishText(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                            Text(trip.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text(
-                                (if (trip.stopCount == 1) "1 lugar" else "${trip.stopCount} lugares") + if (past) " · ya pasó" else "",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                    }
-                }
+            onCreate = viewModel::openCreate,
+        )
+        uiState.form?.let { form ->
+            TripFormSheet(
+                title = "Nuevo itinerario",
+                form = form,
+                onNameChange = viewModel::onNameChange,
+                onDateChange = viewModel::onDateChange,
+                onNotesChange = viewModel::onNotesChange,
+                onConfirm = { viewModel.create(onOpenTrip) },
+                onDismiss = viewModel::dismissForm,
+            )
+        }
+    }
+}
+
+@Composable
+fun TripsScreen(
+    uiState: TripsUiState,
+    today: LocalDate,
+    onOpenTrip: (Int) -> Unit,
+    onOpenLogin: () -> Unit,
+    onRetry: () -> Unit,
+    onCreate: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        val trips = uiState.trips
+        when {
+            !uiState.isSignedIn -> CenteredMessage {
+                TravelMessage(
+                    icon = R.drawable.ic_viaje_agenda,
+                    title = "Arma tu viaje por Puno",
+                    message = "Elige lugares, ponles fecha y marca los que ya visitaste. Tus itinerarios se guardan en tu cuenta.",
+                    actionLabel = "Iniciar sesión",
+                    onAction = onOpenLogin,
+                )
+            }
+            trips is UiState.Empty -> CenteredMessage {
+                TravelMessage(
+                    icon = R.drawable.ic_viaje_ruta,
+                    title = trips.title,
+                    message = trips.message,
+                    actionLabel = "Crear itinerario",
+                    onAction = onCreate,
+                )
+            }
+            trips is UiState.Error -> CenteredMessage {
+                TravelMessage(
+                    icon = R.drawable.ic_viaje_sin_conexion,
+                    title = "No pudimos abrir tu agenda",
+                    message = trips.message,
+                    actionLabel = "Reintentar",
+                    onAction = onRetry,
+                )
+            }
+            else -> UiStateContent(state = trips, onRetry = onRetry, loadingMessage = "Cargando tus itinerarios…") { list ->
+                AgendaList(agenda = agendaOf(list, today), today = today, onOpenTrip = onOpenTrip, onCreate = onCreate)
             }
         }
     }
-    uiState.form?.let { form ->
-        TripFormDialog(
-            title = "Nuevo itinerario",
-            form = form,
-            onNameChange = viewModel::onNameChange,
-            onDateChange = viewModel::onDateChange,
-            onConfirm = { viewModel.create(onOpenTrip) },
-            onDismiss = viewModel::dismissForm,
+}
+
+@Composable
+private fun CenteredMessage(content: @Composable () -> Unit) {
+    Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) { content() }
+}
+
+@Composable
+private fun AgendaList(agenda: Agenda, today: LocalDate, onOpenTrip: (Int) -> Unit, onCreate: () -> Unit) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().testTag("itinerarios_lista"),
+            // Abajo queda sitio para que el botón no tape el último itinerario.
+            contentPadding = PaddingValues(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            agenda.upcoming.forEach { month ->
+                item(key = "mes_${month.month}") { SectionTitle(month.month.toSpanishText()) }
+                items(month.trips, key = { it.id }) { trip ->
+                    AgendaRow(
+                        trip = trip,
+                        today = today,
+                        featured = trip.id == agenda.next?.id,
+                        onOpen = { onOpenTrip(trip.id) },
+                        modifier = Modifier.animateItem(),
+                    )
+                }
+            }
+            if (agenda.past.isNotEmpty()) {
+                item(key = "anteriores") { SectionTitle("Anteriores") }
+                items(agenda.past, key = { it.id }) { trip ->
+                    AgendaRow(trip = trip, today = today, featured = false, onOpen = { onOpenTrip(trip.id) }, modifier = Modifier.animateItem())
+                }
+            }
+        }
+        ExtendedFloatingActionButton(
+            onClick = onCreate,
+            icon = { Icon(painterResource(R.drawable.ic_viaje_agregar), contentDescription = null) },
+            text = { Text("Nuevo itinerario") },
+            shape = CircleShape,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).testTag("itinerario_nuevo"),
         )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TripFormDialog(
-    title: String,
-    form: TripForm,
-    onNameChange: (String) -> Unit,
-    onDateChange: (LocalDate) -> Unit,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var pickingDate by rememberSaveable { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = { if (!form.isSending) onDismiss() },
-        title = { Text(title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                FormTextField(
-                    value = form.name,
-                    onValueChange = onNameChange,
-                    label = "Nombre",
-                    error = form.nameError,
-                    testTag = "itinerario_nombre",
-                    enabled = !form.isSending,
-                )
-                Text("Fecha de la visita", style = MaterialTheme.typography.labelMedium)
-                OutlinedButton(onClick = { pickingDate = true }, enabled = !form.isSending, modifier = Modifier.testTag("itinerario_fecha")) {
-                    Text(form.date.toSpanishText())
-                }
-                form.dateError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                form.error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
-                }
-            }
-        },
-        confirmButton = {
-            Button(onClick = onConfirm, enabled = !form.isSending, modifier = Modifier.testTag("itinerario_guardar")) {
-                Text(if (form.isSending) "Guardando…" else "Guardar")
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !form.isSending) { Text("Cancelar") } },
+private fun SectionTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.padding(start = 4.dp, top = 12.dp).semantics { heading() },
     )
-    if (pickingDate) {
-        val state = rememberDatePickerState(initialSelectedDateMillis = form.date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-        DatePickerDialog(
-            onDismissRequest = { pickingDate = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { onDateChange(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
-                    pickingDate = false
-                }) { Text("Aceptar") }
-            },
-            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text("Cancelar") } },
-        ) { DatePicker(state = state) }
+}
+
+/** Una fecha de la agenda: el día a la izquierda y el itinerario a la derecha. El próximo lleva su foto en grande. */
+@Composable
+private fun AgendaRow(trip: Trip, today: LocalDate, featured: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val isPast = trip.date.isBefore(today)
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DayColumn(date = trip.date, isPast = isPast)
+        Card(
+            onClick = onOpen,
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            elevation = CardDefaults.cardElevation(defaultElevation = if (featured) 3.dp else 1.dp),
+            modifier = Modifier.weight(1f).testTag("itinerario_${trip.id}"),
+        ) {
+            if (featured) {
+                TripCover(trip, modifier = Modifier.fillMaxWidth().height(148.dp))
+                TextileBand(modifier = Modifier.fillMaxWidth(), height = 8.dp)
+                TripSummary(trip = trip, today = today, modifier = Modifier.fillMaxWidth().padding(16.dp))
+            } else {
+                Row(modifier = Modifier.height(IntrinsicSize.Min).heightIn(min = 92.dp)) {
+                    TripSummary(trip = trip, today = today, modifier = Modifier.weight(1f).padding(14.dp))
+                    TripCover(trip, modifier = Modifier.width(92.dp).fillMaxHeight())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayColumn(date: LocalDate, isPast: Boolean) {
+    val color = if (isPast) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.secondary
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .width(52.dp)
+            .padding(top = 6.dp)
+            // El lector de pantalla dice la fecha completa en lugar de "Sáb", "16".
+            .clearAndSetSemantics { contentDescription = date.toSpanishText() },
+    ) {
+        Text(date.weekdayText(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(date.dayOfMonth.toString(), style = MaterialTheme.typography.headlineMedium, color = color)
+        // Los próximos ya están bajo el título de su mes; los anteriores vienen mezclados.
+        if (isPast) {
+            Text(date.toShortSpanishText().split(" ")[2], style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun TripSummary(trip: Trip, today: LocalDate, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(
+            relativeDay(trip.date, today),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (trip.date.isBefore(today)) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+        )
+        Text(trip.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(stopsSummary(trip), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        trip.notes?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }

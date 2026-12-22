@@ -20,7 +20,11 @@ const nombreItinerario = z
   .min(3, 'El nombre debe tener al menos 3 caracteres')
   .max(100, 'El nombre no puede pasar de 100 caracteres');
 
-const notas = z.string().trim().max(500, 'Las notas no pueden pasar de 500 caracteres').nullable();
+// Un texto vacío borra la nota: así la app puede limpiarla sin enviar null.
+const vacioEsNull = (valor) => valor || null;
+
+const notas = z.string().trim().max(500, 'Las notas no pueden pasar de 500 caracteres').nullable().transform(vacioEsNull);
+const notaParada = z.string().trim().max(300, 'La nota no puede pasar de 300 caracteres').nullable().transform(vacioEsNull);
 
 const esquemaNuevo = z.object({ nombre: nombreItinerario, fecha, notas: notas.optional() });
 
@@ -30,13 +34,13 @@ const esquemaCambio = z
 
 const esquemaParada = z.object({
   lugarId: z.coerce.number({ error: 'lugarId debe ser un número' }).int().positive('lugarId debe ser positivo'),
-  nota: z.string().trim().max(300, 'La nota no puede pasar de 300 caracteres').nullable().optional(),
+  nota: notaParada.optional(),
 });
 
 const esquemaCambioParada = z
   .object({
     visitado: z.boolean({ error: 'visitado debe ser true o false' }).optional(),
-    nota: z.string().trim().max(300, 'La nota no puede pasar de 300 caracteres').nullable().optional(),
+    nota: notaParada.optional(),
   })
   .refine((d) => Object.keys(d).length > 0, { message: 'Envía visitado o nota' });
 
@@ -52,7 +56,10 @@ const paradaParams = z.object({
 });
 
 const COLUMNAS_ITINERARIO = `i.id, i.nombre, to_char(i.fecha, 'YYYY-MM-DD') AS fecha, i.notas, i.creado_en, i.actualizado_en,
-  (SELECT count(*)::int FROM itinerario_paradas p WHERE p.itinerario_id = i.id) AS total_paradas`;
+  (SELECT count(*)::int FROM itinerario_paradas p WHERE p.itinerario_id = i.id) AS total_paradas,
+  (SELECT count(*)::int FROM itinerario_paradas p WHERE p.itinerario_id = i.id AND p.visitado) AS total_visitadas,
+  (SELECT img.url FROM itinerario_paradas p JOIN imagenes_lugar img ON img.lugar_id = p.lugar_id
+    WHERE p.itinerario_id = i.id ORDER BY p.orden, img.orden, img.id LIMIT 1) AS portada`;
 
 function itinerarioResumen(fila) {
   return {
@@ -61,6 +68,9 @@ function itinerarioResumen(fila) {
     fecha: fila.fecha,
     notas: fila.notas,
     totalParadas: fila.total_paradas,
+    totalVisitadas: fila.total_visitadas,
+    // Foto de la primera parada que tenga una: es la portada de la tarjeta en la agenda.
+    portada: fila.portada,
     creadoEn: fila.creado_en,
     actualizadoEn: fila.actualizado_en,
   };

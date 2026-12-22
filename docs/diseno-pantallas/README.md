@@ -21,4 +21,6 @@ El diseño visual (portada del lago, íconos de la barra inferior, ilustraciones
 | 14 | [Sin conexión](14-sin-conexion.png) | Todos | Error recuperable con "Reintentar". |
 | 15 | [Colores del teléfono](15-colores-del-telefono.png) | Usuario (Android 12+) | Opción de color dinámico, apagada por defecto. |
 
+Las capturas 06, 07 y 08 son del diseño anterior del mapa y los itinerarios. El actual está en [`diseno-mapa-e-itinerarios.md`](diseno-mapa-e-itinerarios.md).
+
 Las evidencias de cada criterio de aceptación están en [`../06-pruebas/`](../06-pruebas/).

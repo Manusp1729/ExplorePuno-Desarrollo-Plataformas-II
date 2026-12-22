@@ -91,4 +91,31 @@ class TripRepositoryImplTest {
         server.enqueue(json(200, """{"id":5,"nombre":"Ruta","fecha":"mañana"}"""))
         assertTrue(repository.get(5).exceptionOrNull() is ApiException.InvalidResponse)
     }
+
+    @Test
+    fun `las notas viajan en el cuerpo y una nota vacia la borra`() = runBlocking {
+        val reply = """{"id":5,"nombre":"Ruta","fecha":"2027-01-16","notas":"Salir a las 7","paradas":[]}"""
+        repeat(4) { server.enqueue(json(200, reply)) }
+        val date = LocalDate.of(2027, 1, 16)
+
+        assertEquals("Salir a las 7", repository.update(5, "Ruta", date, " Salir a las 7 ").getOrThrow().notes)
+        assertEquals("""{"nombre":"Ruta","fecha":"2027-01-16","notas":"Salir a las 7"}""", server.takeRequest().body.readUtf8())
+        repository.update(5, "Ruta", date, "").getOrThrow()
+        assertEquals("""{"nombre":"Ruta","fecha":"2027-01-16","notas":""}""", server.takeRequest().body.readUtf8())
+        repository.setNote(5, 7, " ").getOrThrow()
+        assertEquals("""{"nota":""}""", server.takeRequest().body.readUtf8())
+        repository.setVisited(5, 7, true).getOrThrow()
+        assertEquals("""{"visitado":true}""", server.takeRequest().body.readUtf8())
+    }
+
+    @Test
+    fun `la agenda lee la portada y el avance de cada itinerario`() = runBlocking {
+        server.enqueue(json(200, """{"datos":[{"id":5,"nombre":"Ruta","fecha":"2027-01-16","totalParadas":3,"totalVisitadas":1,
+            "portada":"https://example.org/uros.jpg"},{"id":6,"nombre":"Otra","fecha":"2027-01-17","totalParadas":0}]}"""))
+        val (first, second) = repository.list().getOrThrow()
+        assertEquals(1, first.visitedCount)
+        assertEquals("https://example.org/uros.jpg", first.coverUrl)
+        assertEquals(0, second.visitedCount)
+        assertEquals(null, second.coverUrl)
+    }
 }

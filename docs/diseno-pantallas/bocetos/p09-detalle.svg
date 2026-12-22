@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 860" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#444" stroke-linecap="round">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="30" font-size="18" font-weight="bold">P-09 · Detalle del itinerario</text>
+<text x="20" y="58" font-size="14">Recorrido</text>
+<rect x="20" y="70" width="360" height="720" rx="22" fill="none" stroke="#444" stroke-width="2" />
+<text x="64" y="104" font-size="18" font-weight="bold" text-anchor="start" fill="#444">Itinerario</text>
+<text x="40" y="104" font-size="20"  text-anchor="start" fill="#444">‹</text>
+<line x1="20" y1="122" x2="380" y2="122" stroke="#bbb" stroke-width="1"/>
+<rect x="20" y="122" width="360" height="130" rx="0" fill="#eee" stroke="#444" stroke-width="1.4" />
+<line x1="20" y1="252" x2="380" y2="122" stroke="#bbb" stroke-width="1"/>
+<line x1="20" y1="122" x2="380" y2="252" stroke="#bbb" stroke-width="1"/>
+<text x="200.0" y="191.0" font-size="12"  text-anchor="middle" fill="#444">foto</text>
+<text x="200" y="266" font-size="10"  text-anchor="middle" fill="#444">◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆</text>
+<text x="36" y="296" font-size="19" font-weight="bold" text-anchor="start" fill="#444">Fin de semana en Puno</text>
+<text x="360" y="296" font-size="20" font-weight="bold" text-anchor="middle" fill="#444">⋮</text>
+<text x="36" y="318" font-size="12"  text-anchor="start" fill="#444">Sábado 16 de enero · en 25 días</text>
+<rect x="36" y="330" width="328" height="40" rx="10" fill="#eee" stroke="#444" stroke-width="1.4" />
+<text x="48" y="355" font-size="12"  text-anchor="start" fill="#444">Notas: llevar abrigo</text>
+<text x="36" y="398" font-size="16" font-weight="bold" text-anchor="start" fill="#444">Recorrido</text>
+<text x="364" y="398" font-size="11"  text-anchor="end" fill="#444">1 de 3 visitados</text>
+<rect x="36" y="408" width="328" height="6" rx="3" fill="#eee" stroke="#444" stroke-width="0" />
+<rect x="36" y="408" width="110" height="6" rx="3" fill="#777" stroke="#444" stroke-width="0" />
+<line x1="52" y1="444" x2="52" y2="710" stroke="#bbb" stroke-width="3"/>
+<circle cx="52" cy="446" r="15" fill="#999" stroke="#444" stroke-width="1.4"/>
+<text x="52" y="451" font-size="12" font-weight="bold" text-anchor="middle" fill="#444">✓</text>
+<rect x="78" y="426" width="286" height="80" rx="12" fill="#fff" stroke="#444" stroke-width="1.4" />
+<rect x="86" y="434" width="40" height="36" rx="8" fill="#eee" stroke="#444" stroke-width="1.4" />
+<line x1="86" y1="470" x2="126" y2="434" stroke="#bbb" stroke-width="1"/>
+<line x1="86" y1="434" x2="126" y2="470" stroke="#bbb" stroke-width="1"/>
+<text x="106.0" y="456.0" font-size="12"  text-anchor="middle" fill="#444">foto</text>
+<text x="136" y="452" font-size="14" font-weight="bold" text-anchor="start" fill="#444">Isla Taquile</text>
+<text x="90" y="492" font-size="12"  text-anchor="start" fill="#444">◉ Visitado</text>
+<text x="260" y="492" font-size="13"  text-anchor="start" fill="#444">︿    ﹀    ⋮</text>
+<text x="78" y="520" font-size="10"  text-anchor="start" fill="#444">A … km en línea recta</text>
+<circle cx="52" cy="546" r="15" fill="#fff" stroke="#444" stroke-width="1.4"/>
+<text x="52" y="551" font-size="12" font-weight="bold" text-anchor="middle" fill="#444">2</text>
+<rect x="78" y="526" width="286" height="80" rx="12" fill="#fff" stroke="#444" stroke-width="1.4" />
+<rect x="86" y="534" width="40" height="36" rx="8" fill="#eee" stroke="#444" stroke-width="1.4" />
+<line x1="86" y1="570" x2="126" y2="534" stroke="#bbb" stroke-width="1"/>
+<line x1="86" y1="534" x2="126" y2="570" stroke="#bbb" stroke-width="1"/>
+<text x="106.0" y="556.0" font-size="12"  text-anchor="middle" fill="#444">foto</text>
+<text x="136" y="552" font-size="14" font-weight="bold" text-anchor="start" fill="#444">Isla Amantaní</text>
+<text x="90" y="592" font-size="12"  text-anchor="start" fill="#444">○ Visitado</text>
+<text x="260" y="592" font-size="13"  text-anchor="start" fill="#444">︿    ﹀    ⋮</text>
+<text x="78" y="620" font-size="10"  text-anchor="start" fill="#444">A … km en línea recta</text>
+<circle cx="52" cy="646" r="15" fill="#fff" stroke="#444" stroke-width="1.4"/>
+<text x="52" y="651" font-size="12" font-weight="bold" text-anchor="middle" fill="#444">3</text>
+<rect x="78" y="626" width="286" height="80" rx="12" fill="#fff" stroke="#444" stroke-width="1.4" />
+<rect x="86" y="634" width="40" height="36" rx="8" fill="#eee" stroke="#444" stroke-width="1.4" />
+<line x1="86" y1="670" x2="126" y2="634" stroke="#bbb" stroke-width="1"/>
+<line x1="86" y1="634" x2="126" y2="670" stroke="#bbb" stroke-width="1"/>
+<text x="106.0" y="656.0" font-size="12"  text-anchor="middle" fill="#444">foto</text>
+<text x="136" y="652" font-size="14" font-weight="bold" text-anchor="start" fill="#444">Museo Carlos Dreyer</text>
+<text x="90" y="692" font-size="12"  text-anchor="start" fill="#444">○ Visitado</text>
+<text x="260" y="692" font-size="13"  text-anchor="start" fill="#444">︿    ﹀    ⋮</text>
+<line x1="20" y1="732" x2="380" y2="732" stroke="#bbb" stroke-width="1"/>
+<rect x="44" y="742" width="16" height="16" rx="4" fill="none" stroke="#444" stroke-width="1.4" />
+<text x="52" y="776" font-size="10"  text-anchor="middle" fill="#444">Explorar</text>
+<rect x="114" y="742" width="16" height="16" rx="4" fill="none" stroke="#444" stroke-width="1.4" />
+<text x="122" y="776" font-size="10"  text-anchor="middle" fill="#444">Mapa</text>
+<rect x="184" y="742" width="16" height="16" rx="4" fill="#999" stroke="#444" stroke-width="1.4" />
+<text x="192" y="776" font-size="10" font-weight="bold" text-anchor="middle" fill="#444">Itinerarios</text>
+<rect x="254" y="742" width="16" height="16" rx="4" fill="none" stroke="#444" stroke-width="1.4" />
+<text x="262" y="776" font-size="10"  text-anchor="middle" fill="#444">Favoritos</text>
+<rect x="324" y="742" width="16" height="16" rx="4" fill="none" stroke="#444" stroke-width="1.4" />
+<text x="332" y="776" font-size="10"  text-anchor="middle" fill="#444">Perfil</text>
+<text x="20" y="814" font-size="12">Subir y bajar con botones. La última fila es &quot;+ Agregar lugares&quot;.</text>
+<text x="420" y="58" font-size="14">Menú de una parada y Deshacer</text>
+<rect x="420" y="70" width="360" height="720" rx="22" fill="none" stroke="#444" stroke-width="2" />
+<text x="464" y="104" font-size="18" font-weight="bold" text-anchor="start" fill="#444">Itinerario</text>
+<text x="440" y="104" font-size="20"  text-anchor="start" fill="#444">‹</text>
+<line x1="420" y1="122" x2="780" y2="122" stroke="#bbb" stroke-width="1"/>
+<text x="436" y="154" font-size="16" font-weight="bold" text-anchor="start" fill="#444">Recorrido</text>
+<line x1="452" y1="180" x2="452" y2="370" stroke="#bbb" stroke-width="3"/>
+<circle cx="452" cy="200" r="15" fill="#fff" stroke="#444" stroke-width="1.4"/>
+<text x="452" y="205" font-size="12" font-weight="bold" text-anchor="middle" fill="#444">1</text>
+<rect x="478" y="174" width="286" height="90" rx="12" fill="#fff" stroke="#444" stroke-width="1.4" />
+<text x="492" y="204" font-size="14" font-weight="bold" text-anchor="start" fill="#444">Isla Taquile</text>
+<rect x="590" y="260" width="176" height="92" rx="8" fill="#f4f4f4" stroke="#444" stroke-width="1.4" />
+<text x="606" y="290" font-size="13"  text-anchor="start" fill="#444">Editar nota</text>
+<text x="606" y="330" font-size="13"  text-anchor="start" fill="#444">Quitar del itinerario</text>
+<rect x="432" y="670" width="336" height="48" rx="8" fill="#555" stroke="#444" stroke-width="1.4" />
+<text x="448" y="699" font-size="13"  text-anchor="start" fill="#fff">Quitaste Isla Taquile</text>
+<text x="750" y="699" font-size="13" font-weight="bold" text-anchor="end" fill="#fff">Deshacer</text>
+<line x1="420" y1="732" x2="780" y2="732" stroke="#bbb" stroke-width="1"/>
+<rect x="444" y="742" width="16" height="16" rx="4" fill="none" stroke="#444" stroke-width="1.4" />
+<text x="452" y="776" font-size="10"  text-anchor="middle" fill="#444">Explorar</text>
+<rect x="514" y="742" width="16" height="16" rx="4" fill="none" stroke="#444" stroke-width="1.4" />
+<text x="522" y="776" font-size="10"  text-anchor="middle" fill="#444">Mapa</text>
+<rect x="584" y="742" width="16" height="16" rx="4" fill="#999" stroke="#444" stroke-width="1.4" />
+<text x="592" y="776" font-size="10" font-weight="bold" text-anchor="middle" fill="#444">Itinerarios</text>
+<rect x="654" y="742" width="16" height="16" rx="4" fill="none" stroke="#444" stroke-width="1.4" />
+<text x="662" y="776" font-size="10"  text-anchor="middle" fill="#444">Favoritos</text>
+<rect x="724" y="742" width="16" height="16" rx="4" fill="none" stroke="#444" stroke-width="1.4" />
+<text x="732" y="776" font-size="10"  text-anchor="middle" fill="#444">Perfil</text>
+<text x="420" y="814" font-size="12">Deshacer devuelve la parada a su sitio, con su nota.</text>
+<text x="820" y="58" font-size="14">Confirmar la eliminación</text>
+<rect x="820" y="70" width="360" height="720" rx="22" fill="none" stroke="#444" stroke-width="2" />
+<text x="864" y="104" font-size="18" font-weight="bold" text-anchor="start" fill="#444">Itinerario</text>
+<text x="840" y="104" font-size="20"  text-anchor="start" fill="#444">‹</text>
+<line x1="820" y1="122" x2="1180" y2="122" stroke="#bbb" stroke-width="1"/>
+<rect x="820" y="70" width="360" height="720" rx="22" fill="rgba(0,0,0,.18)" stroke="#444" stroke-width="0" />
+<rect x="844" y="320" width="312" height="200" rx="22" fill="#fff" stroke="#444" stroke-width="1.4" />
+<text x="868" y="370" font-size="17" font-weight="bold" text-anchor="start" fill="#444">¿Eliminar «Fin de semana»?</text>
+<text x="868" y="404" font-size="13"  text-anchor="start" fill="#444">Se borrará de tu agenda con sus</text>
+<text x="868" y="424" font-size="13"  text-anchor="start" fill="#444">4 lugares y sus notas.</text>
+<text x="868" y="444" font-size="13"  text-anchor="start" fill="#444">No se puede deshacer.</text>
+<text x="990" y="494" font-size="13"  text-anchor="middle" fill="#444">Conservar</text>
+<rect x="1042" y="470" width="94" height="38" rx="19.0" fill="#bbb" stroke="#444" stroke-width="1.4" />
+<text x="1089.0" y="494.0" font-size="13"  text-anchor="middle" fill="#444">Eliminar</text>
+<text x="820" y="814" font-size="12">Dice el nombre y qué se pierde.</text>
+</svg>

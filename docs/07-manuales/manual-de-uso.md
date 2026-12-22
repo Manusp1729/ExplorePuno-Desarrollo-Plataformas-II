@@ -35,19 +35,21 @@ Todas usan la clave `ExplorePuno2026`. Son datos de prueba marcados como demo en
 
 ## 3. Mapa (pestaña Mapa)
 
-- Los marcadores muestran los lugares publicados. Toca uno para ver su nombre y **Ver ficha**.
+- Los marcadores muestran los lugares publicados, con un ícono por categoría. Toca uno para ver su foto y **Ver ficha**; **+** lo agrega a un itinerario. Un círculo con un número junta varios lugares: tócalo para acercarte.
 - Filtra por **Todos**, **Atractivos** o **Negocios**.
-- **Ver lista** muestra los mismos lugares como lista (más cómoda con lector de pantalla).
-- **Usar mi ubicación** pide el permiso. Si lo concedes, verás tu posición y "A 340 m de ti" en cada lugar. Si lo niegas, la app lo indica y sigue funcionando.
+- **Lista** muestra los mismos lugares como lista (más cómoda con lector de pantalla).
+- **Usar mi ubicación** pide el permiso. Si lo concedes, verás tu posición y "A 340 m en línea recta" en cada lugar. Si lo niegas, la app lo indica y sigue funcionando; si quedó bloqueado, **Abrir Ajustes** lleva al permiso.
 - **Desde una ficha**, **Ver ubicación** abre este mismo mapa centrado en el lugar, con su marcador resaltado y su nombre en la tarjeta. **Volver a la ficha** (o la flecha ‹) regresa a la ficha tal como la dejaste. **Cómo llegar ↗**, junto a ese botón, abre la app de mapas del teléfono con la ruta hasta el lugar.
 
 ## 4. Itinerarios (pestaña Itinerarios, requiere cuenta)
 
-1. **Nuevo itinerario**: nombre y fecha de la visita.
-2. Desde la ficha de un lugar, toca **Agregar a itinerario** y elige uno.
-3. En el itinerario: **↑ Subir** / **↓ Bajar** cambian el orden, **Quitar** retira la parada y la casilla marca la parada como visitada.
-4. **Editar** cambia el nombre o la fecha. **Eliminar** borra el itinerario con sus paradas, después de confirmar.
-5. La **Agenda** lista los itinerarios por fecha.
+1. **Nuevo itinerario**: nombre, fecha de la visita y notas (opcional).
+2. Desde la ficha de un lugar toca **Agregar a itinerario**, o **+** en su tarjeta del mapa, y elige uno o crea uno nuevo.
+3. En el itinerario, las flechas cambian el orden y **Visitado** marca la parada. En los tres puntos de cada parada puedes escribir una nota o quitarla; **Deshacer** la devuelve.
+4. Los tres puntos junto al nombre permiten **Editar** (nombre, fecha y notas) o **Eliminar** el itinerario con sus paradas, después de confirmar.
+5. La agenda ordena los itinerarios por mes; los que ya pasaron quedan en **Anteriores**.
+
+Paso a paso con imágenes: [manual del mapa y los itinerarios](manual-de-usuario-mapa-e-itinerarios.md).
 
 ## 5. Favoritos y recomendaciones (pestaña Favoritos, requiere cuenta)
 
