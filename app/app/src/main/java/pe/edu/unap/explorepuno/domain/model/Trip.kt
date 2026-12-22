@@ -23,4 +23,7 @@ data class Trip(
     val stopCount: Int,
     /** Vacía en la lista de la agenda; completa al abrir un itinerario. */
     val stops: List<TripStop> = emptyList(),
+    val visitedCount: Int = stops.count { it.visited },
+    /** Foto de la primera parada que tenga una; null si ninguna tiene. */
+    val coverUrl: String? = null,
 )

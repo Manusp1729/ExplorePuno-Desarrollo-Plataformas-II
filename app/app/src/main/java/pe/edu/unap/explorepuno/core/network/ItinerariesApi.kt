@@ -50,6 +50,8 @@ data class TripDto(
     @SerializedName("notas") val notes: String?,
     @SerializedName("totalParadas") val stopCount: Int?,
     @SerializedName("paradas") val stops: List<StopDto>?,
+    @SerializedName("totalVisitadas") val visitedCount: Int? = null,
+    @SerializedName("portada") val coverUrl: String? = null,
 )
 
 data class StopDto(
@@ -68,8 +70,15 @@ data class TripBody(
     @SerializedName("notas") val notes: String? = null,
 )
 
-data class StopBody(@SerializedName("lugarId") val placeId: Int)
+data class StopBody(
+    @SerializedName("lugarId") val placeId: Int,
+    @SerializedName("nota") val note: String? = null,
+)
 
 data class OrderBody(@SerializedName("paradas") val stopIds: List<Int>)
 
-data class StopUpdateBody(@SerializedName("visitado") val visited: Boolean)
+data class StopUpdateBody(
+    @SerializedName("visitado") val visited: Boolean? = null,
+    /** Una nota vacía borra la que había. */
+    @SerializedName("nota") val note: String? = null,
+)
