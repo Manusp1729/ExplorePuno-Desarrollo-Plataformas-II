@@ -8,12 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -79,7 +80,7 @@ fun LazyListScope.recommendationsSection(
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(item.recommendation.place.name, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        AssistChip(onClick = {}, label = { Text(item.recommendation.rule.label) })
+                        RuleLabel(item.recommendation.rule.label)
                     }
                     Text(item.recommendation.reason, style = MaterialTheme.typography.bodySmall)
                     item.distanceMeters?.let { Text("A ${Geo.formatDistance(it)} de ti", style = MaterialTheme.typography.labelMedium) }
@@ -87,5 +88,17 @@ fun LazyListScope.recommendationsSection(
             }
         }
         else -> item { UiStateContent(state = recs, onRetry = onRetry, loadingMessage = "Buscando recomendaciones…") {} }
+    }
+}
+
+/** Regla que eligió el lugar. Es solo informativa: no parece un botón ni TalkBack la anuncia como tal (RNF-02). */
+@Composable
+private fun RuleLabel(text: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = MaterialTheme.shapes.small,
+    ) {
+        Text(text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
     }
 }
