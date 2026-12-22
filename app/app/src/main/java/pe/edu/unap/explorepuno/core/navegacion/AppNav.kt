@@ -164,6 +164,15 @@ fun AppNav(
                     onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) },
                     // «Agregar lugares» va a la pestaña Mapa; el itinerario abierto queda guardado en la suya.
                     onExplore = { navController.irAPestana(pestanas.first { it.ruta == Mapa }) },
+                    onShowOnMap = { itinerarioId -> navController.navigate(MapaItinerario(itinerarioId)) },
+                )
+            }
+            // Recorrido del itinerario: el mapa de la pestaña Mapa con solo sus paradas. Su ViewModel lee
+            // `itinerarioId` de la ruta; la flecha atrás vuelve al detalle.
+            composable<MapaItinerario> {
+                MapRoute(
+                    onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) },
+                    onOpenLogin = { navController.navigate(IniciarSesion) },
                 )
             }
 

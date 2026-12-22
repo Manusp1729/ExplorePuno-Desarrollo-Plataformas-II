@@ -97,6 +97,12 @@ Toca un itinerario para abrirlo. En cada parada puedes:
 
 **Agregar lugares**, al final del recorrido, te lleva al mapa.
 
+### Ver el recorrido en el mapa
+
+<img src="../diseno-pantallas/16-recorrido-en-el-mapa.png" width="260" alt="Paradas del itinerario numeradas y unidas en el mapa">
+
+**Ver el recorrido en el mapa**, debajo de la barra de avance, abre el mapa con solo las paradas de ese itinerario. Cada una lleva su número y una línea las une en el orden de visita. La línea es recta: no es el camino por las calles. Toca un número para ver la parada y abrir su ficha; **Lista** muestra las mismas paradas en orden. Una parada sin ubicación publicada no sale en el mapa, y el encabezado lo avisa.
+
 ## 8. Editar o eliminar un itinerario
 
 1. Abre el itinerario y toca los tres puntos junto al nombre.
