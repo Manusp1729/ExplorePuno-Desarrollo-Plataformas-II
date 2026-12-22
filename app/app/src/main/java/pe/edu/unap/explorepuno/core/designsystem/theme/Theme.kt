@@ -27,7 +27,7 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun RoamReadyTheme(
+fun ExplorePunoTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit,
@@ -43,7 +43,7 @@ fun RoamReadyTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = RoamReadyTypography,
+        typography = ExplorePunoTypography,
         content = content,
     )
 }

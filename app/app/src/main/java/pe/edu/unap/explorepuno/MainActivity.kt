@@ -9,10 +9,10 @@ import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import pe.edu.unap.explorepuno.core.designsystem.theme.RoamReadyTheme
+import pe.edu.unap.explorepuno.core.designsystem.theme.ExplorePunoTheme
 import pe.edu.unap.explorepuno.core.navegacion.AppNav
-import pe.edu.unap.explorepuno.feature.auth.AppSessionViewModel
-import pe.edu.unap.explorepuno.feature.profile.AppThemeViewModel
+import pe.edu.unap.explorepuno.feature.autenticacion.AppSessionViewModel
+import pe.edu.unap.explorepuno.feature.perfil.AppThemeViewModel
 
 /** Punto de entrada: aplica el tema y entrega el control a la navegación (AppNav). */
 @AndroidEntryPoint
@@ -34,7 +34,7 @@ private fun ExplorePunoRaiz(
 ) {
     val ajustes by temaViewModel.settings.collectAsStateWithLifecycle()
     val sesion by sesionViewModel.session.collectAsStateWithLifecycle()
-    RoamReadyTheme(darkTheme = ajustes.darkModeEnabled, dynamicColor = ajustes.dynamicColorEnabled) {
+    ExplorePunoTheme(darkTheme = ajustes.darkModeEnabled, dynamicColor = ajustes.dynamicColorEnabled) {
         AppNav(sesion = sesion)
     }
 }

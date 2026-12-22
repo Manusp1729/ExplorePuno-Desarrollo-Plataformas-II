@@ -2,7 +2,7 @@ package pe.edu.unap.explorepuno.di
 
 import android.content.Context
 import androidx.room.Room
-import pe.edu.unap.explorepuno.core.database.RoamReadyDatabase
+import pe.edu.unap.explorepuno.core.database.ExplorePunoDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -15,11 +15,11 @@ import javax.inject.Singleton
 object DatabaseModule {
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): RoamReadyDatabase =
-        Room.databaseBuilder(context, RoamReadyDatabase::class.java, "explorepuno.db")
+    fun provideDatabase(@ApplicationContext context: Context): ExplorePunoDatabase =
+        Room.databaseBuilder(context, ExplorePunoDatabase::class.java, "explorepuno.db")
             // Room es solo caché: si cambia el esquema se borra y se vuelve a llenar desde el servidor.
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 
-    @Provides fun provideCategoryDao(database: RoamReadyDatabase) = database.categoryDao()
+    @Provides fun provideCategoryDao(database: ExplorePunoDatabase) = database.categoryDao()
 }

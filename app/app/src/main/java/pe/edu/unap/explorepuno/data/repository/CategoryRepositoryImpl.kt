@@ -3,7 +3,7 @@ package pe.edu.unap.explorepuno.data.repository
 import androidx.room.withTransaction
 import pe.edu.unap.explorepuno.core.common.dispatcher.IoDispatcher
 import pe.edu.unap.explorepuno.core.common.time.Clock
-import pe.edu.unap.explorepuno.core.database.RoamReadyDatabase
+import pe.edu.unap.explorepuno.core.database.ExplorePunoDatabase
 import pe.edu.unap.explorepuno.core.database.dao.CategoryDao
 import pe.edu.unap.explorepuno.core.network.ExplorePunoApi
 import pe.edu.unap.explorepuno.core.network.apiCall
@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
  */
 class CategoryRepositoryImpl @Inject constructor(
     private val api: ExplorePunoApi,
-    private val database: RoamReadyDatabase,
+    private val database: ExplorePunoDatabase,
     private val categoryDao: CategoryDao,
     private val clock: Clock,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,

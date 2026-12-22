@@ -23,6 +23,6 @@ object DataStoreModule {
         @ApplicationContext context: Context,
         @ApplicationScope scope: CoroutineScope,
     ): DataStore<Preferences> = PreferenceDataStoreFactory.create(scope = scope) {
-        context.preferencesDataStoreFile("roamready_preferences")
+        context.preferencesDataStoreFile("explorepuno_preferencias")
     }
 }

@@ -1,0 +1,310 @@
+package pe.edu.unap.explorepuno.feature.mapa
+
+import android.Manifest
+import android.content.Context
+import android.graphics.Color as AndroidColor
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint as OsmPoint
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
+import pe.edu.unap.explorepuno.BuildConfig
+import pe.edu.unap.explorepuno.core.designsystem.component.UiStateContent
+import pe.edu.unap.explorepuno.domain.model.Geo
+import pe.edu.unap.explorepuno.domain.model.GeoPoint
+import pe.edu.unap.explorepuno.domain.model.PlaceType
+
+private val LOCATION_PERMISSIONS = arrayOf(
+    Manifest.permission.ACCESS_FINE_LOCATION,
+    Manifest.permission.ACCESS_COARSE_LOCATION,
+)
+
+/** Pestaña Mapa (I3, boceto P-07): mapa y lista de lugares, con la ubicación solo si se da permiso. */
+@Composable
+fun MapRoute(
+    onOpenPlace: (Int) -> Unit,
+    viewModel: MapViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // El permiso se pide en contexto: cuando la persona toca "Usar mi ubicación", no al abrir la app.
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        viewModel.onPermissionResult(result.values.any { it })
+    }
+    MapScreen(
+        uiState = uiState,
+        onRequestLocation = {
+            if (uiState.locationStatus == LocationStatus.NOT_REQUESTED || uiState.locationStatus == LocationStatus.PERMISSION_DENIED) {
+                permissionLauncher.launch(LOCATION_PERMISSIONS)
+            } else {
+                viewModel.locate()
+            }
+        },
+        onRetry = viewModel::load,
+        onTypeSelected = viewModel::onTypeSelected,
+        onToggleList = viewModel::toggleList,
+        onSelect = viewModel::select,
+        onOpenPlace = onOpenPlace,
+    )
+}
+
+@Composable
+fun MapScreen(
+    uiState: MapUiState,
+    onRequestLocation: () -> Unit,
+    onRetry: () -> Unit,
+    onTypeSelected: (PlaceType?) -> Unit,
+    onToggleList: () -> Unit,
+    onSelect: (Int?) -> Unit,
+    onOpenPlace: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val options = listOf(null to "Todos", PlaceType.ATRACTIVO to "Atractivos", PlaceType.NEGOCIO to "Negocios")
+            LazyRow(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(options, key = { it.second }) { (type, label) ->
+                    FilterChip(selected = uiState.typeFilter == type, onClick = { onTypeSelected(type) }, label = { Text(label) })
+                }
+            }
+            TextButton(onClick = onToggleList, modifier = Modifier.testTag("mapa_alternar_lista")) {
+                Text(if (uiState.showList) "Ver mapa" else "Ver lista")
+            }
+        }
+        LocationBanner(status = uiState.locationStatus, onRequestLocation = onRequestLocation)
+
+        UiStateContent(state = uiState.places, onRetry = onRetry, loadingMessage = "Cargando el mapa…") {
+            if (uiState.showList) {
+                PlaceList(places = uiState.visiblePlaces, onOpenPlace = onOpenPlace)
+            } else {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    OsmMap(
+                        places = uiState.visiblePlaces,
+                        userLocation = uiState.userLocation,
+                        selectedId = uiState.selectedId,
+                        onSelect = onSelect,
+                        modifier = Modifier.fillMaxSize().testTag("mapa_osm"),
+                    )
+                    uiState.selected?.let { selected ->
+                        SelectedPlaceCard(
+                            place = selected,
+                            onOpen = { onOpenPlace(selected.place.id) },
+                            onClose = { onSelect(null) },
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Explica cada estado de la ubicación (CA-03: permiso concedido o denegado; sin señal). */
+@Composable
+private fun LocationBanner(status: LocationStatus, onRequestLocation: () -> Unit) {
+    val (message, action) = when (status) {
+        LocationStatus.NOT_REQUESTED ->
+            "Puedes ver qué tan lejos está cada lugar. Tu ubicación no sale del teléfono." to "Usar mi ubicación"
+        LocationStatus.LOCATING -> "Buscando tu ubicación…" to null
+        LocationStatus.FOUND -> "Distancias desde tu ubicación actual." to "Actualizar"
+        LocationStatus.PERMISSION_DENIED ->
+            "Sin permiso de ubicación. El mapa funciona igual, pero sin distancias." to "Dar permiso"
+        LocationStatus.DISABLED -> "La ubicación del teléfono está apagada. Actívala en Ajustes." to "Reintentar"
+        LocationStatus.NO_SIGNAL -> "No llegó señal de ubicación. Prueba al aire libre." to "Reintentar"
+    }
+    Surface(
+        color = if (status == LocationStatus.FOUND) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .testTag("mapa_estado_ubicacion"),
+        shape = MaterialTheme.shapes.small,
+    ) {
+        Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (status == LocationStatus.LOCATING) {
+                CircularProgressIndicator(modifier = Modifier.padding(end = 8.dp).size(20.dp), strokeWidth = 2.dp)
+            }
+            Text(message, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+            if (action != null) {
+                TextButton(onClick = onRequestLocation, modifier = Modifier.testTag("mapa_usar_ubicacion")) { Text(action) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaceList(places: List<MapPlace>, onOpenPlace: (Int) -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("mapa_lista"),
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(places, key = { it.place.id }) { item ->
+            Card(modifier = Modifier.fillMaxWidth().clickable(onClickLabel = "Abrir ficha") { onOpenPlace(item.place.id) }) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(item.place.name, fontWeight = FontWeight.Bold)
+                    Text(
+                        listOfNotNull(item.place.type.label, item.place.category?.name, item.place.district).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    item.distanceMeters?.let { Text("A ${Geo.formatDistance(it)} de ti", style = MaterialTheme.typography.labelLarge) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SelectedPlaceCard(place: MapPlace, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    Card(modifier = modifier.fillMaxWidth().testTag("mapa_seleccion")) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(place.place.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                listOfNotNull(place.place.type.label, place.place.category?.name, place.place.district).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                place.distanceMeters?.let { "A ${Geo.formatDistance(it)} de tu ubicación (en línea recta)" }
+                    ?: "Activa tu ubicación para ver la distancia.",
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onOpen) { Text("Ver ficha") }
+                OutlinedButton(onClick = onClose) { Text("Cerrar") }
+            }
+        }
+    }
+}
+
+/** MapView de osmdroid dentro de Compose. Los marcadores se rehacen cuando cambian los lugares o la selección. */
+@Composable
+private fun OsmMap(
+    places: List<MapPlace>,
+    userLocation: GeoPoint?,
+    selectedId: Int?,
+    onSelect: (Int?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val userColor = MaterialTheme.colorScheme.primary.toArgb()
+    val selectedColor = MaterialTheme.colorScheme.tertiary.toArgb()
+    val mapView = remember { createMapView(context) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> mapView.onResume()
+                Lifecycle.Event.ON_PAUSE -> mapView.onPause()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            mapView.onDetach()
+        }
+    }
+    val centeredOnUser = remember { booleanArrayOf(false) }
+
+    AndroidView(factory = { mapView }, modifier = modifier) { map ->
+        map.overlays.clear()
+        places.forEach { item ->
+            val marker = Marker(map).apply {
+                position = OsmPoint(item.point.latitude, item.point.longitude)
+                title = item.place.name
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                if (item.place.id == selectedId) icon = tinted(icon, selectedColor)
+                setOnMarkerClickListener { _, _ ->
+                    onSelect(item.place.id)
+                    true
+                }
+            }
+            map.overlays.add(marker)
+        }
+        userLocation?.let { point ->
+            map.overlays.add(
+                Marker(map).apply {
+                    position = OsmPoint(point.latitude, point.longitude)
+                    title = "Tu ubicación"
+                    icon = tinted(icon, userColor)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    setOnMarkerClickListener { _, _ -> true }
+                },
+            )
+            if (!centeredOnUser[0]) {
+                map.controller.animateTo(OsmPoint(point.latitude, point.longitude))
+                centeredOnUser[0] = true
+            }
+        }
+        map.invalidate()
+    }
+}
+
+private fun tinted(icon: android.graphics.drawable.Drawable?, color: Int): android.graphics.drawable.Drawable? =
+    icon?.constantState?.newDrawable()?.mutate()?.apply { setTint(color) } ?: icon
+
+private fun createMapView(context: Context): MapView {
+    // La política de OpenStreetMap pide identificar la app; las teselas se guardan en la caché de la app.
+    Configuration.getInstance().apply {
+        userAgentValue = "ExplorePuno/${BuildConfig.VERSION_NAME} (${context.packageName})"
+        osmdroidBasePath = context.cacheDir
+        osmdroidTileCache = java.io.File(context.cacheDir, "osm-tiles")
+    }
+    return MapView(context).apply {
+        setTileSource(TileSourceFactory.MAPNIK)
+        setMultiTouchControls(true)
+        isTilesScaledToDpi = true
+        controller.setZoom(13.0)
+        controller.setCenter(OsmPoint(Geo.PUNO_CENTER.latitude, Geo.PUNO_CENTER.longitude))
+        minZoomLevel = 5.0
+        setBackgroundColor(AndroidColor.LTGRAY)
+        contentDescription = "Mapa de Puno con los atractivos y negocios. Usa Ver lista para una lista accesible."
+    }
+}

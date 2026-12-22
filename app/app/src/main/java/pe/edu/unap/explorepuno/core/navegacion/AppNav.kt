@@ -19,17 +19,17 @@ import androidx.navigation.compose.rememberNavController
 import pe.edu.unap.explorepuno.core.designsystem.component.LoadingState
 import pe.edu.unap.explorepuno.domain.model.SessionState
 import pe.edu.unap.explorepuno.domain.model.User
-import pe.edu.unap.explorepuno.feature.admin.AdminRoute
-import pe.edu.unap.explorepuno.feature.auth.LoginRoute
-import pe.edu.unap.explorepuno.feature.auth.RegisterRoute
-import pe.edu.unap.explorepuno.feature.business.MyBusinessesRoute
-import pe.edu.unap.explorepuno.feature.catalog.CatalogRoute
-import pe.edu.unap.explorepuno.feature.favorites.FavoritesRoute
-import pe.edu.unap.explorepuno.feature.map.MapRoute
-import pe.edu.unap.explorepuno.feature.placedetail.PlaceDetailRoute
-import pe.edu.unap.explorepuno.feature.profile.ProfileRoute
-import pe.edu.unap.explorepuno.feature.trips.TripDetailRoute
-import pe.edu.unap.explorepuno.feature.trips.TripsRoute
+import pe.edu.unap.explorepuno.feature.administracion.AdminRoute
+import pe.edu.unap.explorepuno.feature.autenticacion.LoginRoute
+import pe.edu.unap.explorepuno.feature.autenticacion.RegisterRoute
+import pe.edu.unap.explorepuno.feature.negocios.MyBusinessesRoute
+import pe.edu.unap.explorepuno.feature.catalogo.CatalogRoute
+import pe.edu.unap.explorepuno.feature.favoritos.FavoritesRoute
+import pe.edu.unap.explorepuno.feature.mapa.MapRoute
+import pe.edu.unap.explorepuno.feature.detalle.PlaceDetailRoute
+import pe.edu.unap.explorepuno.feature.perfil.ProfileRoute
+import pe.edu.unap.explorepuno.feature.itinerarios.TripDetailRoute
+import pe.edu.unap.explorepuno.feature.itinerarios.TripsRoute
 
 /**
  * Navegación de toda la app (patrón del curso: MainActivity → AppNav → NavHost → pantallas).
