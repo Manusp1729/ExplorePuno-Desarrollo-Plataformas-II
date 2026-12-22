@@ -71,7 +71,12 @@ fun PlaceDetailRoute(
     val tripState by addToTrip.uiState.collectAsStateWithLifecycle()
     val reviewState by reviews.uiState.collectAsStateWithLifecycle()
     val favoriteState by favorites.uiState.collectAsStateWithLifecycle()
-    UiStateContent(state = uiState, onRetry = viewModel::load, loadingMessage = "Abriendo la ficha…") { place ->
+    // Las reseñas se piden aparte: al reintentar se recargan junto con la ficha.
+    val retry = {
+        viewModel.load()
+        reviews.load()
+    }
+    UiStateContent(state = uiState, onRetry = retry, loadingMessage = "Abriendo la ficha…") { place ->
         PlaceDetailContent(
             place = place,
             onShowOnMap = { onShowOnMap(place.summary.id) },
