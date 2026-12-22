@@ -57,6 +57,7 @@ data class ReviewPageDto(
     @SerializedName("total") val total: Int?,
     @SerializedName("promedio") val average: Double?,
     @SerializedName("totalResenas") val count: Int?,
+    @SerializedName("distribucion") val distribution: Map<String, Int>?,
     @SerializedName("miResena") val mine: ReviewDto?,
 )
 
