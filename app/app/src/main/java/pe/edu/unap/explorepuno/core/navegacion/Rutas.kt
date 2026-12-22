@@ -1,9 +1,11 @@
 package pe.edu.unap.explorepuno.core.navegacion
 
+import androidx.annotation.DrawableRes
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import kotlin.reflect.KClass
 import kotlinx.serialization.Serializable
+import pe.edu.unap.explorepuno.R
 
 /*
  * Todos los destinos de la app en un solo lugar (patrón del curso: rutas tipadas con @Serializable).
@@ -32,15 +34,15 @@ import kotlinx.serialization.Serializable
 // Administración (módulo 8).
 @Serializable data object Administracion
 
-/** Una pestaña de la barra inferior: su destino, el texto y un ícono sencillo. */
-data class Pestana(val ruta: Any, val titulo: String, val icono: String)
+/** Una pestaña de la barra inferior: su destino, el texto y su ícono (res/drawable/ic_nav_*). */
+data class Pestana(val ruta: Any, val titulo: String, @param:DrawableRes val icono: Int)
 
 val pestanas = listOf(
-    Pestana(Explorar, "Explorar", "⌂"),
-    Pestana(Mapa, "Mapa", "◎"),
-    Pestana(Itinerarios, "Itinerarios", "▤"),
-    Pestana(Favoritos, "Favoritos", "★"),
-    Pestana(Perfil, "Perfil", "☺"),
+    Pestana(Explorar, "Explorar", R.drawable.ic_nav_explorar),
+    Pestana(Mapa, "Mapa", R.drawable.ic_nav_mapa),
+    Pestana(Itinerarios, "Itinerarios", R.drawable.ic_nav_itinerarios),
+    Pestana(Favoritos, "Favoritos", R.drawable.ic_nav_favoritos),
+    Pestana(Perfil, "Perfil", R.drawable.ic_nav_perfil),
 )
 
 /** Título de la barra superior según la pantalla actual. */

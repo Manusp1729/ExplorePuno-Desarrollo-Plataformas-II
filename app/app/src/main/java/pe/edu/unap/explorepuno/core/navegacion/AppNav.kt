@@ -1,8 +1,12 @@
 package pe.edu.unap.explorepuno.core.navegacion
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -62,15 +67,24 @@ fun AppNav(
     val entradaActual by navController.currentBackStackEntryAsState()
     val destino = entradaActual?.destination
     val pestanaActual = pestanaDe(destino)
+    val puedeVolver = pestanaActual == null && navController.previousBackStackEntry != null
+    // Iniciar sesión como portada (al abrir sin sesión o tras cerrarla: debajo solo está Explorar) llega hasta
+    // arriba, sin barra. Si se abrió desde una acción que pide cuenta (guardar, reseñar…), conserva «volver».
+    val anterior = navController.previousBackStackEntry?.destination
+    val esPortada = destino?.hasRoute(IniciarSesion::class) == true && (anterior == null || anterior.hasRoute(Explorar::class))
+    val mostrarBarraSuperior = !esPortada
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = if (mostrarBarraSuperior) ScaffoldDefaults.contentWindowInsets else WindowInsets.navigationBars,
         topBar = {
-            BarraSuperior(
-                titulo = tituloDe(destino),
-                puedeVolver = pestanaActual == null && navController.previousBackStackEntry != null,
-                alVolver = navController::navigateUp,
-            )
+            if (mostrarBarraSuperior) {
+                BarraSuperior(
+                    titulo = tituloDe(destino),
+                    puedeVolver = puedeVolver,
+                    alVolver = navController::navigateUp,
+                )
+            }
         },
         bottomBar = {
             if (!esPantallaDeSesion(destino)) {
@@ -81,7 +95,7 @@ fun AppNav(
         NavHost(
             navController = navController,
             startDestination = Explorar,
-            modifier = Modifier.padding(margenes),
+            modifier = Modifier.padding(margenes).consumeWindowInsets(margenes),
         ) {
             // ---------- Sesión (I1)
             composable<IniciarSesion> {

@@ -28,7 +28,7 @@ class PreferencesDataSourceTest {
         val source = PreferencesDataSource(InMemoryDataStore())
 
         assertFalse(source.settings.first().darkModeEnabled)
-        assertTrue("color dinámico activo por defecto", source.settings.first().dynamicColorEnabled)
+        assertFalse("color dinámico apagado por defecto: se ven los colores de Puno", source.settings.first().dynamicColorEnabled)
 
         source.setDarkMode(true)
         assertTrue(source.settings.first().darkModeEnabled)

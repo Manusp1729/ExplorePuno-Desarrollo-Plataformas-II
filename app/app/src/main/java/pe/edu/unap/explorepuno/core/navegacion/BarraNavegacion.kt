@@ -1,6 +1,8 @@
 package pe.edu.unap.explorepuno.core.navegacion
 
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -29,13 +31,7 @@ fun BarraNavegacion(
                 selected = pestana == pestanaActual,
                 onClick = { alElegir(pestana) },
                 // El ícono es decorativo: el lector de pantalla lee solo la etiqueta.
-                icon = {
-                    Text(
-                        text = pestana.icono,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.clearAndSetSemantics { },
-                    )
-                },
+                icon = { Icon(painter = painterResource(pestana.icono), contentDescription = null) },
                 label = { Text(pestana.titulo) },
             )
         }

@@ -23,7 +23,7 @@ class PreferencesDataSource @Inject constructor(
         .map { preferences ->
             AppSettings(
                 darkModeEnabled = preferences[Keys.DARK_MODE] ?: false,
-                dynamicColorEnabled = preferences[Keys.DYNAMIC_COLOR] ?: true,
+                dynamicColorEnabled = preferences[Keys.DYNAMIC_COLOR] ?: false,
             )
         }
 
