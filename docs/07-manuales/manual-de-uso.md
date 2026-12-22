@@ -39,6 +39,7 @@ Todas usan la clave `ExplorePuno2026`. Son datos de prueba marcados como demo en
 - Filtra por **Todos**, **Atractivos** o **Negocios**.
 - **Ver lista** muestra los mismos lugares como lista (más cómoda con lector de pantalla).
 - **Usar mi ubicación** pide el permiso. Si lo concedes, verás tu posición y "A 340 m de ti" en cada lugar. Si lo niegas, la app lo indica y sigue funcionando.
+- **Desde una ficha**, **Ver ubicación** abre este mismo mapa centrado en el lugar, con su marcador resaltado y su nombre en la tarjeta. **Volver a la ficha** (o la flecha ‹) regresa a la ficha tal como la dejaste. **Cómo llegar ↗**, junto a ese botón, abre la app de mapas del teléfono con la ruta hasta el lugar.
 
 ## 4. Itinerarios (pestaña Itinerarios, requiere cuenta)
 

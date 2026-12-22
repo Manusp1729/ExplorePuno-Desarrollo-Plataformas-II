@@ -1,9 +1,11 @@
 package pe.edu.unap.explorepuno.feature.mapa
 
+import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,7 +36,7 @@ class MapViewModelTest {
     @Test
     fun `sin permiso el mapa carga igual y no pide la ubicacion`() = runTest(mainDispatcherRule.dispatcher) {
         val location = FakeLocationProvider(permission = false)
-        val vm = MapViewModel(catalog, location)
+        val vm = MapViewModel(catalog, location, SavedStateHandle())
         advanceUntilIdle()
         val state = vm.uiState.value
         assertEquals(LocationStatus.NOT_REQUESTED, state.locationStatus)
@@ -45,7 +47,7 @@ class MapViewModelTest {
 
     @Test
     fun `CA-03 permiso denegado se explica y el mapa sigue funcionando`() = runTest(mainDispatcherRule.dispatcher) {
-        val vm = MapViewModel(catalog, FakeLocationProvider())
+        val vm = MapViewModel(catalog, FakeLocationProvider(), SavedStateHandle())
         advanceUntilIdle()
         vm.onPermissionResult(granted = false)
         assertEquals(LocationStatus.PERMISSION_DENIED, vm.uiState.value.locationStatus)
@@ -56,7 +58,7 @@ class MapViewModelTest {
     fun `CA-03 permiso concedido ordena por distancia desde la posicion`() = runTest(mainDispatcherRule.dispatcher) {
         val plaza = GeoPoint(-15.8402, -70.0219)
         val location = FakeLocationProvider(permission = true, result = LocationResult.Found(plaza))
-        val vm = MapViewModel(catalog, location)
+        val vm = MapViewModel(catalog, location, SavedStateHandle())
         advanceUntilIdle()
         val state = vm.uiState.value
         assertEquals(LocationStatus.FOUND, state.locationStatus)
@@ -69,7 +71,7 @@ class MapViewModelTest {
     @Test
     fun `sin senal o con la ubicacion apagada se avisa con un estado propio`() = runTest(mainDispatcherRule.dispatcher) {
         val location = FakeLocationProvider(permission = true, result = LocationResult.NoSignal)
-        val vm = MapViewModel(catalog, location)
+        val vm = MapViewModel(catalog, location, SavedStateHandle())
         advanceUntilIdle()
         assertEquals(LocationStatus.NO_SIGNAL, vm.uiState.value.locationStatus)
         location.result = LocationResult.Disabled
@@ -80,7 +82,7 @@ class MapViewModelTest {
 
     @Test
     fun `filtrar y seleccionar un punto, y error de red recuperable`() = runTest(mainDispatcherRule.dispatcher) {
-        val vm = MapViewModel(catalog, FakeLocationProvider())
+        val vm = MapViewModel(catalog, FakeLocationProvider(), SavedStateHandle())
         advanceUntilIdle()
         vm.select(1)
         assertEquals("Uros", vm.uiState.value.selected?.place?.name)
@@ -95,6 +97,34 @@ class MapViewModelTest {
         vm.load()
         advanceUntilIdle()
         assertTrue(vm.uiState.value.places is UiState.Success)
+    }
+
+    @Test
+    fun `desde la ficha el mapa abre con ese lugar seleccionado, aunque haya ubicacion`() = runTest(mainDispatcherRule.dispatcher) {
+        val location = FakeLocationProvider(permission = true, result = LocationResult.Found(GeoPoint(-15.84, -70.02)))
+        val vm = MapViewModel(catalog, location, SavedStateHandle(mapOf(MapViewModel.FOCUS_ARG to 2)))
+        advanceUntilIdle()
+        val state = vm.uiState.value
+        assertEquals(2, state.focusId)
+        assertEquals("Sillustani", state.focused?.place?.name)
+        assertEquals("Sillustani", state.selected?.place?.name)
+        assertEquals(-15.7208, state.focused!!.point.latitude, 0.0001)
+        assertEquals(LocationStatus.FOUND, state.locationStatus)
+        assertFalse(state.focusNotFound)
+    }
+
+    @Test
+    fun `la pestana Mapa no trae lugar y un lugar sin coordenadas se avisa`() = runTest(mainDispatcherRule.dispatcher) {
+        val tab = MapViewModel(catalog, FakeLocationProvider(), SavedStateHandle())
+        advanceUntilIdle()
+        assertNull(tab.uiState.value.focusId)
+        assertNull(tab.uiState.value.selectedId)
+        assertFalse(tab.uiState.value.focusNotFound)
+
+        val sinPunto = MapViewModel(catalog, FakeLocationProvider(), SavedStateHandle(mapOf(MapViewModel.FOCUS_ARG to 4)))
+        advanceUntilIdle()
+        assertNull(sinPunto.uiState.value.focused)
+        assertTrue(sinPunto.uiState.value.focusNotFound)
     }
 
     @Test

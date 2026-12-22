@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -59,6 +60,7 @@ import pe.edu.unap.explorepuno.feature.itinerarios.AddToTripViewModel
 @Composable
 fun PlaceDetailRoute(
     onOpenLogin: () -> Unit,
+    onShowOnMap: (Int) -> Unit,
     viewModel: PlaceDetailViewModel = hiltViewModel(),
     addToTrip: AddToTripViewModel = hiltViewModel(),
     reviews: PlaceReviewsViewModel = hiltViewModel(),
@@ -72,6 +74,7 @@ fun PlaceDetailRoute(
     UiStateContent(state = uiState, onRetry = viewModel::load, loadingMessage = "Abriendo la ficha…") { place ->
         PlaceDetailContent(
             place = place,
+            onShowOnMap = { onShowOnMap(place.summary.id) },
             actions = {
                 // I3: agregar a un itinerario. I4: favorito. Sin sesión se invita a entrar.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -143,6 +146,7 @@ fun PlaceDetailRoute(
 fun PlaceDetailContent(
     place: CatalogPlaceDetail,
     modifier: Modifier = Modifier,
+    onShowOnMap: () -> Unit = {},
     actions: @Composable () -> Unit = {},
     extra: @Composable () -> Unit = {},
 ) {
@@ -190,7 +194,7 @@ fun PlaceDetailContent(
                 phone = place.phone,
                 website = place.website,
                 location = summary.latitude?.let { lat -> summary.longitude?.let { lon -> lat to lon } },
-                placeName = summary.name,
+                onShowOnMap = onShowOnMap,
             )
 
             place.source?.let {
@@ -251,12 +255,13 @@ private fun InfoRow(label: String, value: String?) {
 }
 
 /**
- * Llamar, abrir la web o ver la ubicación con las apps del teléfono. Si no hay app para eso, no pasa
- * nada. La ubicación del lugar es pública; la del usuario no se usa aquí (el mapa con GPS es de I3).
+ * Llamar y abrir la web con las apps del teléfono (si no hay app para eso, no pasa nada).
+ * «Ver ubicación» abre el mapa de ExplorePuno centrado en el lugar ([onShowOnMap]); «Cómo llegar» es
+ * la opción secundaria que pide la ruta a la app de mapas del teléfono. La ubicación del usuario no se usa aquí.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ContactButtons(phone: String?, website: String?, location: Pair<Double, Double>?, placeName: String) {
+private fun ContactButtons(phone: String?, website: String?, location: Pair<Double, Double>?, onShowOnMap: () -> Unit) {
     if (phone == null && website == null && location == null) return
     val context = LocalContext.current
     fun open(uri: String) {
@@ -275,7 +280,13 @@ private fun ContactButtons(phone: String?, website: String?, location: Pair<Doub
         }
         if (location != null) {
             val (lat, lon) = location
-            OutlinedButton(onClick = { open("geo:$lat,$lon?q=$lat,$lon(${Uri.encode(placeName)})") }) { Text("Ver ubicación") }
+            OutlinedButton(onClick = onShowOnMap, modifier = Modifier.testTag("ficha_ver_ubicacion")) { Text("Ver ubicación") }
+            TextButton(
+                onClick = { open("https://www.google.com/maps/dir/?api=1&destination=$lat,$lon") },
+                modifier = Modifier
+                    .testTag("ficha_como_llegar")
+                    .semantics { contentDescription = "Cómo llegar, abre la app de mapas del teléfono" },
+            ) { Text("Cómo llegar ↗") }
         }
     }
 }
