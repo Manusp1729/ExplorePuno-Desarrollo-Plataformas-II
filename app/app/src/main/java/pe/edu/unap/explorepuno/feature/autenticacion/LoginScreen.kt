@@ -1,6 +1,7 @@
 package pe.edu.unap.explorepuno.feature.autenticacion
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -45,7 +51,6 @@ import pe.edu.unap.explorepuno.core.designsystem.component.AndeanBand
 import pe.edu.unap.explorepuno.core.designsystem.component.FormErrorBanner
 import pe.edu.unap.explorepuno.core.designsystem.component.FormTextField
 import pe.edu.unap.explorepuno.core.designsystem.component.PasswordField
-import pe.edu.unap.explorepuno.core.designsystem.theme.Ink
 import pe.edu.unap.explorepuno.domain.model.User
 
 /** P-01 Login: correo, contraseña, ingresar, seguir como visitante e ir a registro. */
@@ -141,7 +146,12 @@ fun LoginScreen(
     }
 }
 
-/** Portada: el lago Titicaca al amanecer. El cielo es claro en los dos temas, por eso el texto va en Ink. */
+private val TitleShadow = Shadow(color = Color.Black.copy(alpha = 0.8f), offset = Offset(0f, 2f), blurRadius = 8f)
+
+/**
+ * Portada: foto de la Catedral de Puno (Omar Vega Ramos, CC BY-SA 4.0, Wikimedia Commons). La licencia
+ * pide mostrar el crédito. Un velo oscuro arriba deja leer el título en blanco sobre el cielo.
+ */
 @Composable
 private fun LoginHero() {
     Box(modifier = Modifier.fillMaxWidth().height(340.dp)) {
@@ -150,7 +160,13 @@ private fun LoginHero() {
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
-            alignment = Alignment.BottomCenter,
+            // Un poco más de cielo arriba para el título; la puerta de la Catedral sigue a la vista.
+            alignment = BiasAlignment(0f, -0.4f),
+        )
+        Box(
+            modifier = Modifier.fillMaxSize().background(
+                Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.6f), 0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.25f)),
+            ),
         )
         Column(
             modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
@@ -158,17 +174,24 @@ private fun LoginHero() {
         ) {
             Text(
                 text = "ExplorePuno",
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.displaySmall.copy(shadow = TitleShadow),
                 fontWeight = FontWeight.Bold,
-                color = Ink,
+                color = Color.White,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = "Descubre el lago, sus islas y su gente",
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.copy(shadow = TitleShadow),
+                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
-                color = Ink,
+                color = Color.White,
             )
         }
+        Text(
+            text = "Foto: Omar Vega Ramos, CC BY-SA 4.0, vía Wikimedia Commons",
+            style = MaterialTheme.typography.labelSmall.copy(shadow = TitleShadow),
+            color = Color.White.copy(alpha = 0.9f),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(horizontal = 8.dp, vertical = 4.dp),
+        )
     }
 }
