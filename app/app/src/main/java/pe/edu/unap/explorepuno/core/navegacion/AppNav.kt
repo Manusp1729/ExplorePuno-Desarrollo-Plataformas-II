@@ -21,6 +21,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import pe.edu.unap.explorepuno.core.designsystem.component.LoadingState
 import pe.edu.unap.explorepuno.domain.model.SessionState
 import pe.edu.unap.explorepuno.domain.model.User
@@ -121,13 +122,31 @@ fun AppNav(
                 CatalogRoute(onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) })
             }
             composable<DetalleLugar> {
-                PlaceDetailRoute(onOpenLogin = { navController.navigate(IniciarSesion) })
+                PlaceDetailRoute(
+                    onOpenLogin = { navController.navigate(IniciarSesion) },
+                    onShowOnMap = { lugarId -> navController.navigate(UbicacionLugar(lugarId)) },
+                )
             }
             composable<MisNegocios> { MyBusinessesRoute() }
 
             // ---------- Mapa e itinerarios (I3)
             composable<Mapa> {
                 MapRoute(onOpenPlace = { lugarId -> navController.navigate(DetalleLugar(lugarId)) })
+            }
+            // «Ver ubicación» de la ficha: la misma pantalla de Mapa, centrada en el lugar. Su ViewModel lee
+            // `lugarId` de la ruta. Desde la tarjeta del lugar se vuelve a la ficha que sigue debajo en la pila,
+            // con su estado intacto; otro lugar del mapa abre su propia ficha.
+            composable<UbicacionLugar> { entrada ->
+                val lugarId = entrada.toRoute<UbicacionLugar>().lugarId
+                MapRoute(
+                    onOpenPlace = { id ->
+                        if (id == lugarId && navController.previousBackStackEntry?.destination?.hasRoute(DetalleLugar::class) == true) {
+                            navController.popBackStack()
+                        } else {
+                            navController.navigate(DetalleLugar(id))
+                        }
+                    },
+                )
             }
             composable<Itinerarios> {
                 TripsRoute(

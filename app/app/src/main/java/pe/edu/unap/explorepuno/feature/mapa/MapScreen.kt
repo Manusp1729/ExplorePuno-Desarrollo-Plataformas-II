@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -128,12 +129,27 @@ fun MapScreen(
                         places = uiState.visiblePlaces,
                         userLocation = uiState.userLocation,
                         selectedId = uiState.selectedId,
+                        focus = uiState.focused,
                         onSelect = onSelect,
                         modifier = Modifier.fillMaxSize().testTag("mapa_osm"),
                     )
+                    if (uiState.focusNotFound) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier.align(Alignment.TopCenter).padding(12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                        ) {
+                            Text(
+                                "Este lugar todavía no tiene una ubicación publicada en el mapa.",
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
                     uiState.selected?.let { selected ->
                         SelectedPlaceCard(
                             place = selected,
+                            openLabel = if (selected.place.id == uiState.focusId) "Volver a la ficha" else "Ver ficha",
                             onOpen = { onOpenPlace(selected.place.id) },
                             onClose = { onSelect(null) },
                             modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
@@ -202,7 +218,13 @@ private fun PlaceList(places: List<MapPlace>, onOpenPlace: (Int) -> Unit) {
 }
 
 @Composable
-private fun SelectedPlaceCard(place: MapPlace, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
+private fun SelectedPlaceCard(
+    place: MapPlace,
+    openLabel: String,
+    onOpen: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Card(modifier = modifier.fillMaxWidth().testTag("mapa_seleccion")) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(place.place.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -216,19 +238,24 @@ private fun SelectedPlaceCard(place: MapPlace, onOpen: () -> Unit, onClose: () -
                 style = MaterialTheme.typography.labelLarge,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onOpen) { Text("Ver ficha") }
+                Button(onClick = onOpen) { Text(openLabel) }
                 OutlinedButton(onClick = onClose) { Text("Cerrar") }
             }
         }
     }
 }
 
-/** MapView de osmdroid dentro de Compose. Los marcadores se rehacen cuando cambian los lugares o la selección. */
+/**
+ * MapView de osmdroid dentro de Compose. Los marcadores se rehacen cuando cambian los lugares o la selección;
+ * el seleccionado se dibuja al final para quedar encima. Con [focus] (desde la ficha) se centra una vez en
+ * ese lugar con más acercamiento y no salta luego a la posición del usuario.
+ */
 @Composable
 private fun OsmMap(
     places: List<MapPlace>,
     userLocation: GeoPoint?,
     selectedId: Int?,
+    focus: MapPlace?,
     onSelect: (Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -252,10 +279,13 @@ private fun OsmMap(
         }
     }
     val centeredOnUser = remember { booleanArrayOf(false) }
+    val centeredOnFocus = remember { booleanArrayOf(false) }
 
-    AndroidView(factory = { mapView }, modifier = modifier) { map ->
+    // clipToBounds: osmdroid dibuja teselas fuera de su vista si se acerca antes del primer layout
+    // (pasa al abrir centrado desde la ficha) y taparía los filtros y el aviso de ubicación.
+    AndroidView(factory = { mapView }, modifier = modifier.clipToBounds()) { map ->
         map.overlays.clear()
-        places.forEach { item ->
+        places.sortedBy { it.place.id == selectedId }.forEach { item ->
             val marker = Marker(map).apply {
                 position = OsmPoint(item.point.latitude, item.point.longitude)
                 title = item.place.name
@@ -278,14 +308,23 @@ private fun OsmMap(
                     setOnMarkerClickListener { _, _ -> true }
                 },
             )
-            if (!centeredOnUser[0]) {
+            if (!centeredOnUser[0] && focus == null) {
                 map.controller.animateTo(OsmPoint(point.latitude, point.longitude))
                 centeredOnUser[0] = true
             }
         }
+        if (focus != null && !centeredOnFocus[0]) {
+            map.controller.setZoom(FOCUS_ZOOM)
+            map.controller.setCenter(OsmPoint(focus.point.latitude, focus.point.longitude))
+            map.contentDescription = "Mapa centrado en ${focus.place.name}. Usa Ver lista para una lista accesible."
+            centeredOnFocus[0] = true
+        }
         map.invalidate()
     }
 }
+
+/** Acercamiento al abrir un lugar desde su ficha: se ven las calles alrededor (la pestaña abre en 13). */
+private const val FOCUS_ZOOM = 16.0
 
 private fun tinted(icon: android.graphics.drawable.Drawable?, color: Int): android.graphics.drawable.Drawable? =
     icon?.constantState?.newDrawable()?.mutate()?.apply { setTint(color) } ?: icon

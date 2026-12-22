@@ -1,5 +1,6 @@
 package pe.edu.unap.explorepuno.feature.mapa
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -39,20 +40,35 @@ data class MapUiState(
     val selectedId: Int? = null,
     val userLocation: GeoPoint? = null,
     val locationStatus: LocationStatus = LocationStatus.NOT_REQUESTED,
+    /** Lugar que pidió la ficha con «Ver ubicación»; null en la pestaña Mapa. */
+    val focusId: Int? = null,
 ) {
     val visiblePlaces: List<MapPlace>
         get() = (places as? UiState.Success)?.data.orEmpty().filter { typeFilter == null || it.place.type == typeFilter }
 
     val selected: MapPlace? get() = visiblePlaces.firstOrNull { it.place.id == selectedId }
+
+    /** El lugar pedido, si está publicado y tiene coordenadas: el mapa se centra en él. */
+    val focused: MapPlace? get() = (places as? UiState.Success)?.data?.firstOrNull { it.place.id == focusId }
+
+    /** Se pidió un lugar pero no está en el mapa (sin publicar o sin coordenadas): se avisa en vez de fallar. */
+    val focusNotFound: Boolean get() = focusId != null && places is UiState.Success && focused == null
 }
 
-/** Mapa y lista de lugares (I3, módulo 4, RF-05, RF-06). La ubicación se queda en el dispositivo. */
+/**
+ * Mapa y lista de lugares (I3, módulo 4, RF-05, RF-06). La ubicación se queda en el dispositivo.
+ *
+ * Sirve a dos rutas: la pestaña `Mapa` y `UbicacionLugar(lugarId)` (desde la ficha). En la segunda,
+ * `lugarId` llega por [SavedStateHandle] y ese lugar empieza seleccionado; la pestaña no lo trae.
+ */
 @HiltViewModel
 class MapViewModel @Inject constructor(
     private val catalog: CatalogRepository,
     private val locationProvider: LocationProvider,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(MapUiState())
+    private val focusId: Int? = savedStateHandle.get<Int>(FOCUS_ARG)
+    private val _uiState = MutableStateFlow(MapUiState(selectedId = focusId, focusId = focusId))
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
 
     private var loadedPlaces: List<CatalogPlace> = emptyList()
@@ -115,6 +131,11 @@ class MapViewModel @Inject constructor(
     fun toggleList() = _uiState.update { it.copy(showList = !it.showList) }
 
     fun select(placeId: Int?) = _uiState.update { it.copy(selectedId = placeId) }
+
+    companion object {
+        /** Igual que la propiedad de la ruta `UbicacionLugar(lugarId)` en Rutas.kt. */
+        const val FOCUS_ARG = "lugarId"
+    }
 
     /** Calcula las distancias con la posición actual y ordena la lista por cercanía. */
     private fun publish() {
