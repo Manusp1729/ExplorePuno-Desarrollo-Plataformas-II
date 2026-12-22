@@ -157,6 +157,8 @@ fun MapRoute(
                 onCameraChanged = viewModel::onCameraChanged,
                 onSelect = viewModel::select,
                 modifier = mapModifier,
+                route = uiState.isTripRoute,
+                fitToPlaces = viewModel.shouldFitRoute,
             )
         }
     }
@@ -200,7 +202,8 @@ fun MapScreen(
         }
         val ready = uiState.places is pe.edu.unap.explorepuno.core.ui.UiState.Success
         Column(modifier = Modifier.fillMaxSize()) {
-            TypeFilters(selected = uiState.typeFilter, onSelected = onTypeSelected)
+            // En el recorrido de un itinerario se muestran solo sus paradas: los filtros no tienen sentido.
+            if (uiState.isTripRoute) RouteHeader(uiState) else TypeFilters(selected = uiState.typeFilter, onSelected = onTypeSelected)
             if (uiState.focusNotFound) FocusNotFoundNotice()
             LocationNotice(uiState = uiState, onAction = onLocationAction, onDismiss = onDismissNotice)
             if (ready && uiState.showList) PlaceList(places = uiState.visiblePlaces, onOpenPlace = onOpenPlace)
@@ -221,6 +224,42 @@ fun MapScreen(
                     onOpenPlace = onOpenPlace,
                     onAddToTrip = onAddToTrip,
                     onClose = { onSelect(null) },
+                )
+            }
+        }
+    }
+}
+
+/** Nombre del itinerario y cuántas paradas se ven, en lugar de los filtros. */
+@Composable
+private fun RouteHeader(uiState: MapUiState) {
+    val shown = (uiState.places as? pe.edu.unap.explorepuno.core.ui.UiState.Success)?.data?.size ?: 0
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).testTag("mapa_recorrido"),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_viaje_ruta), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            Column(modifier = Modifier.padding(start = 12.dp).weight(1f)) {
+                Text(
+                    uiState.tripName ?: "Itinerario",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { heading() },
+                )
+                val stops = if (shown == 1) "1 parada" else "$shown paradas"
+                val offMap = when (uiState.stopsOffMap) {
+                    0 -> ""
+                    1 -> " · 1 sin ubicación"
+                    else -> " · ${uiState.stopsOffMap} sin ubicación"
+                }
+                Text(
+                    "$stops en orden de visita$offMap",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -480,7 +519,7 @@ private fun SelectedPlaceCard(item: MapPlace, openLabel: String, onOpen: () -> U
                     Column(modifier = Modifier.weight(1f).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         CategoryLabel(item.place)
                         Text(
-                            item.place.name,
+                            item.stopTitle,
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -527,6 +566,9 @@ private fun Rating(place: CatalogPlace) {
     )
 }
 
+/** En un recorrido el nombre lleva su número de parada, el mismo que el marcador. */
+private val MapPlace.stopTitle: String get() = order?.let { "Parada $it · ${place.name}" } ?: place.name
+
 @Composable
 private fun PlaceList(places: List<MapPlace>, onOpenPlace: (Int) -> Unit) {
     LazyColumn(
@@ -552,7 +594,7 @@ private fun PlaceList(places: List<MapPlace>, onOpenPlace: (Int) -> Unit) {
                     PlacePhoto(item.place, modifier = Modifier.size(88.dp).clip(MaterialTheme.shapes.small))
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.weight(1f)) {
                         CategoryLabel(item.place)
-                        Text(item.place.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(item.stopTitle, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         PlaceFacts(item)
                     }
                 }

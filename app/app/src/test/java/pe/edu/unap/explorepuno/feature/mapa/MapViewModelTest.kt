@@ -13,6 +13,8 @@ import org.junit.Test
 import pe.edu.unap.explorepuno.core.network.ApiException
 import pe.edu.unap.explorepuno.core.testing.FakeCatalogRepository
 import pe.edu.unap.explorepuno.core.testing.FakeLocationProvider
+import pe.edu.unap.explorepuno.core.testing.FakeTripRepository
+import pe.edu.unap.explorepuno.core.testing.tripStop
 import pe.edu.unap.explorepuno.core.testing.MainDispatcherRule
 import pe.edu.unap.explorepuno.core.testing.catalogPlace
 import pe.edu.unap.explorepuno.core.ui.UiState
@@ -20,6 +22,8 @@ import pe.edu.unap.explorepuno.domain.model.Geo
 import pe.edu.unap.explorepuno.domain.model.GeoPoint
 import pe.edu.unap.explorepuno.domain.model.LocationResult
 import pe.edu.unap.explorepuno.domain.model.PlaceType
+import pe.edu.unap.explorepuno.domain.model.Trip
+import java.time.LocalDate
 
 /** Mapa (I3, CA-03, RF-05, RF-06): permiso concedido, denegado, sin señal y distancias. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -34,7 +38,7 @@ class MapViewModelTest {
     private val catalog = FakeCatalogRepository(listOf(uros, sillustani, hostal, sinCoordenadas))
 
     private fun mapViewModel(location: FakeLocationProvider, savedState: SavedStateHandle = SavedStateHandle()) =
-        MapViewModel(catalog, location, savedState)
+        MapViewModel(catalog, location, FakeTripRepository(), savedState)
 
     @Test
     fun `sin permiso el mapa carga igual y no pide la ubicacion`() = runTest(mainDispatcherRule.dispatcher) {
@@ -105,7 +109,7 @@ class MapViewModelTest {
     @Test
     fun `desde la ficha el mapa abre con ese lugar seleccionado, aunque haya ubicacion`() = runTest(mainDispatcherRule.dispatcher) {
         val location = FakeLocationProvider(permission = true, result = LocationResult.Found(GeoPoint(-15.84, -70.02)))
-        val vm = MapViewModel(catalog, location, SavedStateHandle(mapOf(MapViewModel.FOCUS_ARG to 2)))
+        val vm = MapViewModel(catalog, location, FakeTripRepository(), SavedStateHandle(mapOf(MapViewModel.FOCUS_ARG to 2)))
         advanceUntilIdle()
         val state = vm.uiState.value
         assertEquals(2, state.focusId)
@@ -121,13 +125,13 @@ class MapViewModelTest {
 
     @Test
     fun `la pestana Mapa no trae lugar y un lugar sin coordenadas se avisa`() = runTest(mainDispatcherRule.dispatcher) {
-        val tab = MapViewModel(catalog, FakeLocationProvider(), SavedStateHandle())
+        val tab = MapViewModel(catalog, FakeLocationProvider(), FakeTripRepository(), SavedStateHandle())
         advanceUntilIdle()
         assertNull(tab.uiState.value.focusId)
         assertNull(tab.uiState.value.selectedId)
         assertFalse(tab.uiState.value.focusNotFound)
 
-        val sinPunto = MapViewModel(catalog, FakeLocationProvider(), SavedStateHandle(mapOf(MapViewModel.FOCUS_ARG to 4)))
+        val sinPunto = MapViewModel(catalog, FakeLocationProvider(), FakeTripRepository(), SavedStateHandle(mapOf(MapViewModel.FOCUS_ARG to 4)))
         advanceUntilIdle()
         assertNull(sinPunto.uiState.value.focused)
         assertTrue(sinPunto.uiState.value.focusNotFound)
@@ -179,6 +183,39 @@ class MapViewModelTest {
         assertEquals(LocationStatus.FOUND, state.locationStatus)
         assertTrue(state.farFromPunoMeters!! > 800_000)
         assertNull(state.moveTo)
+    }
+
+    @Test
+    fun `el recorrido de un itinerario muestra solo sus paradas numeradas y en orden`() = runTest(mainDispatcherRule.dispatcher) {
+        val paradas = listOf(
+            tripStop(1, 1).copy(place = sillustani),
+            tripStop(2, 2).copy(place = sinCoordenadas),
+            tripStop(3, 3).copy(place = uros),
+            tripStop(4, 4).copy(place = hostal, published = false),
+        )
+        val trips = FakeTripRepository().apply { this.trips[7] = Trip(7, "Lago y chullpas", LocalDate.of(2027, 1, 16), null, 4, paradas) }
+        val vm = MapViewModel(catalog, FakeLocationProvider(), trips, SavedStateHandle(mapOf(MapViewModel.TRIP_ARG to 7)))
+        advanceUntilIdle()
+
+        val state = vm.uiState.value
+        assertTrue(state.isTripRoute)
+        assertEquals("Lago y chullpas", state.tripName)
+        // Sin coordenadas y sin publicar no salen; el número es el del itinerario, no el de la lista.
+        assertEquals(listOf(2 to 1, 1 to 3), state.visiblePlaces.map { it.place.id to it.order })
+        assertEquals(2, state.stopsOffMap)
+        assertTrue(vm.shouldFitRoute)
+
+        val inexistente = MapViewModel(catalog, FakeLocationProvider(), trips, SavedStateHandle(mapOf(MapViewModel.TRIP_ARG to 99)))
+        advanceUntilIdle()
+        assertTrue(inexistente.uiState.value.places is UiState.Error)
+
+        // La pestaña Mapa no cambia: todos los lugares con coordenadas, sin números.
+        val tab = mapViewModel(FakeLocationProvider())
+        advanceUntilIdle()
+        assertFalse(tab.uiState.value.isTripRoute)
+        assertEquals(3, tab.uiState.value.visiblePlaces.size)
+        assertTrue(tab.uiState.value.visiblePlaces.all { it.order == null })
+        assertFalse(tab.shouldFitRoute)
     }
 
     @Test

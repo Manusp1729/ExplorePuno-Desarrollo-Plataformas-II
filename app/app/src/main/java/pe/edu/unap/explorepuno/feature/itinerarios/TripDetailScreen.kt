@@ -71,6 +71,7 @@ import pe.edu.unap.explorepuno.core.designsystem.travel.TravelMessage
 import pe.edu.unap.explorepuno.core.designsystem.travel.TravelTheme
 import pe.edu.unap.explorepuno.domain.model.Geo
 import pe.edu.unap.explorepuno.domain.model.Trip
+import pe.edu.unap.explorepuno.domain.model.geoPointOrNull
 import pe.edu.unap.explorepuno.domain.model.TripStop
 
 /** Lo que se puede hacer con las paradas del recorrido. */
@@ -88,6 +89,7 @@ fun TripDetailRoute(
     onDeleted: () -> Unit,
     onOpenPlace: (Int) -> Unit,
     onExplore: () -> Unit,
+    onShowOnMap: (Int) -> Unit = {},
     viewModel: TripDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -122,6 +124,7 @@ fun TripDetailRoute(
                         onEdit = viewModel::openEdit,
                         onDelete = viewModel::askDelete,
                         onExplore = onExplore,
+                        onShowOnMap = { onShowOnMap(trip.id) },
                     )
                 }
                 SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
@@ -187,6 +190,7 @@ fun TripDetailContent(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onExplore: () -> Unit,
+    onShowOnMap: (() -> Unit)? = null,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("itinerario_detalle"),
@@ -213,7 +217,7 @@ fun TripDetailContent(
                 )
             }
         } else {
-            item(key = "recorrido") { RouteTitle(trip) }
+            item(key = "recorrido") { RouteTitle(trip, onShowOnMap) }
             itemsIndexed(trip.stops, key = { _, stop -> stop.id }) { index, stop ->
                 TimelineStop(
                     stop = stop,
@@ -280,7 +284,7 @@ private fun TripHeader(trip: Trip, today: LocalDate, isBusy: Boolean, onEdit: ()
 }
 
 @Composable
-private fun RouteTitle(trip: Trip) {
+private fun RouteTitle(trip: Trip, onShowOnMap: (() -> Unit)?) {
     val visited = trip.stops.count { it.visited }
     val total = trip.stops.size
     Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -298,6 +302,21 @@ private fun RouteTitle(trip: Trip) {
             drawStopIndicator = {},
             modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
         )
+        if (onShowOnMap != null) {
+            // Solo las paradas publicadas y con coordenadas salen en el mapa.
+            val onMap = trip.stops.count { it.published && it.place.geoPointOrNull() != null }
+            OutlinedButton(
+                onClick = onShowOnMap,
+                enabled = onMap > 0,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("itinerario_ver_mapa"),
+            ) {
+                Icon(painterResource(R.drawable.ic_viaje_ruta), contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(
+                    if (onMap > 0) "Ver el recorrido en el mapa" else "Las paradas no tienen ubicación publicada",
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        }
     }
 }
 

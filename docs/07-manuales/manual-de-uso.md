@@ -45,7 +45,7 @@ Todas usan la clave `ExplorePuno2026`. Son datos de prueba marcados como demo en
 
 1. **Nuevo itinerario**: nombre, fecha de la visita y notas (opcional).
 2. Desde la ficha de un lugar toca **Agregar a itinerario**, o **+** en su tarjeta del mapa, y elige uno o crea uno nuevo.
-3. En el itinerario, las flechas cambian el orden y **Visitado** marca la parada. En los tres puntos de cada parada puedes escribir una nota o quitarla; **Deshacer** la devuelve.
+3. En el itinerario, las flechas cambian el orden y **Visitado** marca la parada. **Ver el recorrido en el mapa** muestra las paradas numeradas y unidas en orden (en línea recta, no por calles). En los tres puntos de cada parada puedes escribir una nota o quitarla; **Deshacer** la devuelve.
 4. Los tres puntos junto al nombre permiten **Editar** (nombre, fecha y notas) o **Eliminar** el itinerario con sus paradas, después de confirmar.
 5. La agenda ordena los itinerarios por mes; los que ya pasaron quedan en **Anteriores**.
 

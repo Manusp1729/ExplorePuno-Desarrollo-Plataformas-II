@@ -8,6 +8,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -29,17 +30,23 @@ import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
 import org.osmdroid.events.ZoomEvent
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint as OsmPoint
 import org.osmdroid.util.TileSystem
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polyline
 import pe.edu.unap.explorepuno.BuildConfig
 import pe.edu.unap.explorepuno.core.designsystem.travel.categoryStyle
 import pe.edu.unap.explorepuno.domain.model.GeoPoint
 
-/** MapView de osmdroid dentro de Compose, con marcadores por categoría y grupos cuando se enciman. */
+/**
+ * MapView de osmdroid dentro de Compose, con marcadores por categoría y grupos cuando se enciman.
+ * Con [route], los lugares son las paradas de un itinerario: van numerados, unidos por una línea en su
+ * orden y sin agrupar. Con [fitToPlaces], el mapa se encuadra una vez para que se vean todos.
+ */
 @Composable
 fun OsmMap(
     places: List<MapPlace>,
@@ -51,16 +58,21 @@ fun OsmMap(
     onCameraChanged: (MapCamera) -> Unit,
     onSelect: (Int?) -> Unit,
     modifier: Modifier = Modifier,
+    route: Boolean = false,
+    fitToPlaces: Boolean = false,
 ) {
     val context = LocalContext.current
     val mapView = remember { createMapView(context, initialCamera) }
     val markers = remember { MarkerFactory(context) }
     val groupColor = MaterialTheme.colorScheme.primary.toArgb()
     val groupRadius = with(LocalDensity.current) { 44.dp.toPx() }.toDouble()
+    val routeWidth = with(LocalDensity.current) { 4.dp.toPx() }
     val saveCamera by rememberUpdatedState { onCameraChanged(mapView.camera()) }
     val select by rememberUpdatedState(onSelect)
     // Los grupos solo se recalculan cada medio nivel de zoom, no en cada cuadro del gesto.
     var zoomStep by remember { mutableIntStateOf(zoomStepOf(initialCamera.zoom)) }
+    var fitted by remember { mutableStateOf(!fitToPlaces) }
+    val fitPadding = with(LocalDensity.current) { 56.dp.roundToPx() }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, mapView) {
@@ -98,7 +110,26 @@ fun OsmMap(
         }
     }
 
-    LaunchedEffect(places, userLocation, selectedId, zoomStep, groupColor) {
+    LaunchedEffect(places) {
+        if (fitted || places.isEmpty()) return@LaunchedEffect
+        fitted = true
+        val fit = {
+            if (places.size == 1) {
+                mapView.controller.setZoom(SINGLE_STOP_ZOOM)
+                mapView.controller.setCenter(places.single().point.toOsm())
+            } else {
+                // Arriba se deja más margen: ahí flotan el nombre del itinerario y el aviso de ubicación.
+                val box = BoundingBox.fromGeoPoints(places.map { it.point.toOsm() })
+                val span = box.latitudeSpan
+                val roomy = BoundingBox(box.latNorth + span * 0.45, box.lonEast, box.latSouth - span * 0.15, box.lonWest)
+                mapView.zoomToBoundingBox(roomy, false, fitPadding)
+            }
+        }
+        // Encuadrar necesita el tamaño de la vista: si todavía no se midió, se espera al primer layout.
+        if (mapView.width > 0 && mapView.height > 0) fit() else mapView.addOnFirstLayoutListener { _, _, _, _, _ -> fit() }
+    }
+
+    LaunchedEffect(places, userLocation, selectedId, zoomStep, groupColor, route) {
         mapView.overlays.clear()
         mapView.overlays += MapEventsOverlay(object : MapEventsReceiver {
             // Tocar el mapa vacío cierra la tarjeta del lugar.
@@ -119,18 +150,35 @@ fun OsmMap(
                 setOnMarkerClickListener { _, _ -> true }
             }
         }
+        if (route && places.size > 1) {
+            mapView.overlays += Polyline(mapView).apply {
+                setPoints(places.sortedBy { it.order }.map { it.point.toOsm() })
+                outlinePaint.color = groupColor
+                outlinePaint.strokeWidth = routeWidth
+                outlinePaint.strokeCap = android.graphics.Paint.Cap.ROUND
+                outlinePaint.strokeJoin = android.graphics.Paint.Join.ROUND
+                setOnClickListener { _, _, _ -> false }
+            }
+        }
         val (selected, others) = places.partition { it.place.id == selectedId }
         val worldSize = TileSystem.MapSize(zoomStep / 2.0)
         val tiles = MapView.getTileSystem()
-        val groups = groupNearby(others, groupRadius) { item ->
+        // Las paradas no se agrupan: cada número tiene que verse.
+        val groups = if (route) others.map { listOf(it) } else groupNearby(others, groupRadius) { item ->
             tiles.getX01FromLongitude(item.point.longitude) * worldSize to tiles.getY01FromLatitude(item.point.latitude) * worldSize
         }
         groups.forEach { group ->
             val single = group.singleOrNull()
-            mapView.overlays += if (single != null) placeMarker(mapView, markers, single, selected = false) { select(it) } else groupMarker(mapView, markers, group, groupColor)
+            mapView.overlays += when {
+                single == null -> groupMarker(mapView, markers, group, groupColor)
+                route -> stopMarker(mapView, markers, single, selected = false) { select(it) }
+                else -> placeMarker(mapView, markers, single, selected = false) { select(it) }
+            }
         }
         // El elegido va al final para que quede encima de los demás.
-        selected.forEach { mapView.overlays += placeMarker(mapView, markers, it, selected = true) { id -> select(id) } }
+        selected.forEach {
+            mapView.overlays += if (route) stopMarker(mapView, markers, it, selected = true) { id -> select(id) } else placeMarker(mapView, markers, it, selected = true) { id -> select(id) }
+        }
         mapView.invalidate()
     }
 
@@ -153,6 +201,20 @@ private fun placeMarker(map: MapView, markers: MarkerFactory, item: MapPlace, se
     }
 }
 
+/** Parada numerada de un recorrido, del color de su categoría. */
+private fun stopMarker(map: MapView, markers: MarkerFactory, item: MapPlace, selected: Boolean, onSelect: (Int) -> Unit) = Marker(map).apply {
+    position = item.point.toOsm()
+    title = "Parada ${item.order} · ${item.place.name}"
+    icon = markers.stop(item.order ?: 0, item.place.categoryStyle.color.toArgb(), selected)
+    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+    setInfoWindow(null)
+    setOnMarkerClickListener { _, view ->
+        onSelect(item.place.id)
+        view.controller.animateTo(position)
+        true
+    }
+}
+
 /** Al tocar un grupo el mapa se acerca hasta que sus lugares se separen. */
 private fun groupMarker(map: MapView, markers: MarkerFactory, group: List<MapPlace>, color: Int) = Marker(map).apply {
     position = OsmPoint(group.map { it.point.latitude }.average(), group.map { it.point.longitude }.average())
@@ -167,6 +229,7 @@ private fun groupMarker(map: MapView, markers: MarkerFactory, group: List<MapPla
 }
 
 private const val ANIMATION_MILLIS = 500L
+private const val SINGLE_STOP_ZOOM = 16.0
 
 private fun zoomStepOf(zoom: Double) = floor(zoom * 2).toInt()
 

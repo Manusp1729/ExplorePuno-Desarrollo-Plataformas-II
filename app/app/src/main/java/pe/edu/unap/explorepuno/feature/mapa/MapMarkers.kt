@@ -77,6 +77,23 @@ class MarkerFactory(private val context: Context) {
         }
     }
 
+    /** Parada de un recorrido: círculo del color de su categoría con el número en blanco. */
+    fun stop(number: Int, color: Int, selected: Boolean): Drawable = cached("s$number-$color-$selected") {
+        val radius = dp(if (selected) 21f else 16f)
+        val side = (radius + dp(3f)) * 2
+        draw(side, side) { canvas ->
+            val center = side / 2
+            canvas.drawCircle(center, center, radius, paint(android.graphics.Color.WHITE).apply { setShadowLayer(dp(2f), 0f, dp(1f), SHADOW) })
+            canvas.drawCircle(center, center, radius - dp(2.5f), paint(color))
+            val text = paint(android.graphics.Color.WHITE).apply {
+                textSize = dp(if (selected) 18f else 15f)
+                textAlign = Paint.Align.CENTER
+                typeface = Typeface.DEFAULT_BOLD
+            }
+            canvas.drawText(number.toString(), center, center - (text.ascent() + text.descent()) / 2, text)
+        }
+    }
+
     /** Posición de la persona: un punto azul con halo, que no se confunde con un lugar. */
     fun user(): Drawable = cached("u") {
         val side = dp(56f)

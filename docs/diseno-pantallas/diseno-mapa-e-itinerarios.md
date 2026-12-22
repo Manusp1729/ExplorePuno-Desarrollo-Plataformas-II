@@ -94,6 +94,7 @@ Son bocetos digitales de baja fidelidad. Si el docente pide bocetos a mano, sirv
 
 - Los números sobre la línea son el orden del recorrido; un lugar visitado cambia el número por un visto.
 - Entre dos paradas se muestra la distancia **en línea recta**. La app no calcula rutas por carretera.
+- **Ver el recorrido en el mapa** abre el mismo mapa con solo las paradas, numeradas como en el detalle y unidas por una línea recta en orden. Los filtros se cambian por el nombre del itinerario. Ver [16-recorrido-en-el-mapa.png](16-recorrido-en-el-mapa.png).
 - Quitar una parada se puede deshacer; eliminar el itinerario pide confirmación porque no se puede deshacer.
 
 ### P-10 · Agregar a un itinerario
