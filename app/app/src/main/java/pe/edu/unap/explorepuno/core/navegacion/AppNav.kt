@@ -22,6 +22,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import kotlinx.coroutines.flow.first
 import pe.edu.unap.explorepuno.core.designsystem.component.LoadingState
 import pe.edu.unap.explorepuno.domain.model.SessionState
 import pe.edu.unap.explorepuno.domain.model.User
@@ -61,7 +62,10 @@ fun AppNav(
     // Solo al abrir la app: sin sesión guardada se ofrece entrar (una sola vez, no al girar la pantalla).
     var loginOfrecido by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        if (!loginOfrecido && sesion is SessionState.Guest) navController.navigate(IniciarSesion)
+        if (!loginOfrecido && sesion is SessionState.Guest) {
+            navController.currentBackStackEntryFlow.first() // espera a que el NavHost esté listo
+            navController.navigate(IniciarSesion)
+        }
         loginOfrecido = true
     }
 
