@@ -117,7 +117,7 @@ class PlaceReviewsViewModel @Inject constructor(
     fun loadMore() {
         val id = placeId ?: return
         val loaded = current ?: return
-        if (!loaded.hasMore || _uiState.value.isLoadingMore) return
+        if (loadJob?.isActive == true || !loaded.hasMore || _uiState.value.isLoadingMore) return
         _uiState.update { it.copy(isLoadingMore = true, actionError = null) }
         loadMoreJob = viewModelScope.launch {
             community.reviews(id, loaded.page + 1, _uiState.value.filter).fold(

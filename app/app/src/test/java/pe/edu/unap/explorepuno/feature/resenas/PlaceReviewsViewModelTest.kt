@@ -138,6 +138,21 @@ class PlaceReviewsViewModelTest {
     }
 
     @Test
+    fun `ver mas durante el cambio de estrellas no mezcla la pagina anterior`() = runTest(mainDispatcherRule.dispatcher) {
+        for (id in 3..11) repo.placeReviews.add(pe.edu.unap.explorepuno.core.testing.review(id, 4))
+        val vm = viewModel(SessionState.Guest)
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.data.hasMore)
+
+        vm.onStars(5)
+        vm.loadMore()
+        advanceUntilIdle()
+
+        assertEquals(1, vm.uiState.value.data.page)
+        assertEquals(listOf(5), vm.uiState.value.data.reviews.map { it.rating })
+    }
+
+    @Test
     fun `sin red las resenas muestran un error recuperable`() = runTest(mainDispatcherRule.dispatcher) {
         repo.failNext = ApiException.Network()
         val vm = viewModel()
