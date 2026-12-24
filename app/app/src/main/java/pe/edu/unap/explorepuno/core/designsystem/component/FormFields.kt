@@ -50,7 +50,7 @@ fun FormTextField(
         singleLine = true,
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        keyboardActions = KeyboardActions(onAny = { onImeAction() }),
+        keyboardActions = if (imeAction == ImeAction.Next) KeyboardActions.Default else KeyboardActions(onAny = { onImeAction() }),
         modifier = modifier.fillMaxWidth().testTag(testTag),
     )
 }
@@ -83,7 +83,7 @@ fun PasswordField(
         enabled = enabled,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
-        keyboardActions = KeyboardActions(onAny = { onImeAction() }),
+        keyboardActions = if (imeAction == ImeAction.Next) KeyboardActions.Default else KeyboardActions(onAny = { onImeAction() }),
         trailingIcon = {
             TextButton(onClick = { visible = !visible }) { Text(if (visible) "Ocultar" else "Mostrar") }
         },
