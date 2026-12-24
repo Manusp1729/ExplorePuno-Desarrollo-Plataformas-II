@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,9 +25,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import pe.edu.unap.explorepuno.domain.model.CatalogPlace
+
 @Composable
 fun CatalogPlaceCard(place: CatalogPlace, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier
             .fillMaxWidth()
             .testTag("lugar_${place.id}")
@@ -49,27 +54,41 @@ fun CatalogPlaceCard(place: CatalogPlace, onClick: () -> Unit, modifier: Modifie
                 )
             }
         }
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                place.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    place.name,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (place.rating != null && place.reviewCount > 0) {
+                    Text(
+                        ratingText(place.rating, place.reviewCount),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.shapes.medium)
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
+                            .semantics { contentDescription = ratingDescription(place.rating, place.reviewCount) },
+                    )
+                }
+            }
             Text(
                 listOfNotNull(place.type.label, place.category?.name, place.district).joinToString(" · "),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    ratingText(place.rating, place.reviewCount),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.semantics { contentDescription = ratingDescription(place.rating, place.reviewCount) },
-                )
-                if (place.isDemo) DemoLabel()
+            if (place.rating == null || place.reviewCount == 0) {
+                Text(ratingText(place.rating, place.reviewCount), style = MaterialTheme.typography.labelMedium)
             }
+            if (place.isDemo) DemoLabel()
         }
     }
 }

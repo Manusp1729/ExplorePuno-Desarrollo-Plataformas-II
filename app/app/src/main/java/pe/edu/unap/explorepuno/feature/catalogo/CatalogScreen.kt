@@ -67,7 +67,7 @@ fun CatalogScreen(
             SearchTextField(
                 value = uiState.filter.query,
                 onValueChange = onQueryChange,
-                label = "Busca atractivos, negocios o distritos",
+                label = "Buscar lugar o distrito",
                 testTag = "explorar_buscar",
             )
         }
