@@ -3,7 +3,10 @@ package pe.edu.unap.explorepuno.core.designsystem.component
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -13,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -31,17 +35,22 @@ fun FormTextField(
     imeAction: ImeAction = ImeAction.Next,
     onImeAction: () -> Unit = {},
     enabled: Boolean = true,
+    iconRes: Int? = null,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
+        leadingIcon = iconRes?.let { id ->
+            { Icon(painterResource(id), contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+        },
+        shape = if (iconRes != null) MaterialTheme.shapes.large else OutlinedTextFieldDefaults.shape,
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         singleLine = true,
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        keyboardActions = KeyboardActions(onAny = { onImeAction() }),
+        keyboardActions = if (imeAction == ImeAction.Next) KeyboardActions.Default else KeyboardActions(onAny = { onImeAction() }),
         modifier = modifier.fillMaxWidth().testTag(testTag),
     )
 }
@@ -57,19 +66,24 @@ fun PasswordField(
     imeAction: ImeAction = ImeAction.Done,
     onImeAction: () -> Unit = {},
     enabled: Boolean = true,
+    iconRes: Int? = null,
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
+        leadingIcon = iconRes?.let { id ->
+            { Icon(painterResource(id), contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+        },
+        shape = if (iconRes != null) MaterialTheme.shapes.large else OutlinedTextFieldDefaults.shape,
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         singleLine = true,
         enabled = enabled,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
-        keyboardActions = KeyboardActions(onAny = { onImeAction() }),
+        keyboardActions = if (imeAction == ImeAction.Next) KeyboardActions.Default else KeyboardActions(onAny = { onImeAction() }),
         trailingIcon = {
             TextButton(onClick = { visible = !visible }) { Text(if (visible) "Ocultar" else "Mostrar") }
         },

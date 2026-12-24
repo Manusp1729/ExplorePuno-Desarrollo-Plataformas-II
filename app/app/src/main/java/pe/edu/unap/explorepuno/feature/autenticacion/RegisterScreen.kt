@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import pe.edu.unap.explorepuno.R
 import pe.edu.unap.explorepuno.core.designsystem.component.AndeanBand
 import pe.edu.unap.explorepuno.core.designsystem.component.PlaceArtwork
 import pe.edu.unap.explorepuno.domain.model.User
@@ -73,8 +74,8 @@ fun RegisterScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .imePadding(),
+            .imePadding()
+            .verticalScroll(rememberScrollState()),
     ) {
         PlaceArtwork(categorySlug = "naturaleza-y-lago", modifier = Modifier.fillMaxWidth().height(130.dp))
         AndeanBand()
@@ -84,7 +85,7 @@ fun RegisterScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "Crea tu cuenta para guardar favoritos, armar itinerarios y publicar reseñas.",
+                text = "Guarda tus lugares favoritos, organiza tu viaje y comparte reseñas.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -92,6 +93,7 @@ fun RegisterScreen(
                 value = uiState.name,
                 onValueChange = onNameChange,
                 label = "Nombre",
+                iconRes = R.drawable.ic_nav_perfil,
                 error = uiState.nameError,
                 testTag = "registro_nombre",
                 enabled = !uiState.isLoading,
@@ -100,6 +102,7 @@ fun RegisterScreen(
                 value = uiState.email,
                 onValueChange = onEmailChange,
                 label = "Correo",
+                iconRes = R.drawable.ic_correo,
                 error = uiState.emailError,
                 testTag = "registro_correo",
                 keyboardType = KeyboardType.Email,
@@ -109,6 +112,7 @@ fun RegisterScreen(
                 value = uiState.password,
                 onValueChange = onPasswordChange,
                 label = "Contraseña",
+                iconRes = R.drawable.ic_clave,
                 error = uiState.passwordError,
                 testTag = "registro_clave",
                 imeAction = ImeAction.Next,
@@ -116,7 +120,7 @@ fun RegisterScreen(
             )
             if (uiState.passwordError == null) {
                 Text(
-                    "Mínimo 8 caracteres, con al menos una letra y un número.",
+                    "De 8 a 72 caracteres, con una letra y un número como mínimo.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth(),
@@ -126,6 +130,7 @@ fun RegisterScreen(
                 value = uiState.confirmation,
                 onValueChange = onConfirmationChange,
                 label = "Repite la contraseña",
+                iconRes = R.drawable.ic_clave,
                 error = uiState.confirmationError,
                 testTag = "registro_confirmacion",
                 onImeAction = onSubmit,
@@ -147,7 +152,7 @@ fun RegisterScreen(
                 onClick = onOpenLogin,
                 enabled = !uiState.isLoading,
                 modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text("Ya tengo cuenta: iniciar sesión") }
+            ) { Text("¿Ya tienes cuenta? Inicia sesión") }
         }
     }
 }

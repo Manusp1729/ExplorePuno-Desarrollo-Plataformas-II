@@ -19,7 +19,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -91,8 +90,8 @@ fun LoginScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .imePadding(),
+            .imePadding()
+            .verticalScroll(rememberScrollState()),
     ) {
         LoginHero()
         AndeanBand()
@@ -101,10 +100,17 @@ fun LoginScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Text(
+                text = "Inicia sesión",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth().semantics { heading() },
+            )
             FormTextField(
                 value = uiState.email,
                 onValueChange = onEmailChange,
                 label = "Correo",
+                iconRes = R.drawable.ic_correo,
                 error = uiState.emailError,
                 testTag = "login_correo",
                 keyboardType = KeyboardType.Email,
@@ -114,6 +120,7 @@ fun LoginScreen(
                 value = uiState.password,
                 onValueChange = onPasswordChange,
                 label = "Contraseña",
+                iconRes = R.drawable.ic_clave,
                 error = uiState.passwordError,
                 testTag = "login_clave",
                 imeAction = ImeAction.Done,
@@ -141,7 +148,7 @@ fun LoginScreen(
                 onClick = onOpenRegister,
                 enabled = !uiState.isLoading,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("login_ir_registro"),
-            ) { Text("¿No tienes cuenta? Crear una cuenta") }
+            ) { Text("¿Sin cuenta? Regístrate") }
         }
     }
 }
@@ -154,7 +161,7 @@ private val TitleShadow = Shadow(color = Color.Black.copy(alpha = 0.8f), offset 
  */
 @Composable
 private fun LoginHero() {
-    Box(modifier = Modifier.fillMaxWidth().height(340.dp)) {
+    Box(modifier = Modifier.fillMaxWidth().height(304.dp)) {
         Image(
             painter = painterResource(R.drawable.img_puno_portada),
             contentDescription = null,
@@ -165,7 +172,7 @@ private fun LoginHero() {
         )
         Box(
             modifier = Modifier.fillMaxSize().background(
-                Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.6f), 0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.25f)),
+                Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.6f), 0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.65f)),
             ),
         )
         Column(
@@ -180,7 +187,7 @@ private fun LoginHero() {
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = "Descubre el lago, sus islas y su gente",
+                text = "Descubre el lago, las islas y su gente",
                 style = MaterialTheme.typography.bodyLarge.copy(shadow = TitleShadow),
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
