@@ -28,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -223,9 +224,9 @@ private fun ImageGallery(images: List<PlaceImage>, placeName: String, categorySl
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(images, key = { it.url }) { image ->
-            Column(modifier = Modifier.width(if (images.size == 1) 340.dp else 280.dp)) {
+            Column(modifier = if (images.size == 1) Modifier.fillParentMaxWidth() else Modifier.width(280.dp)) {
                 // La ilustración queda debajo por si la foto no carga (sin red).
-                Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
+                Box(modifier = Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.large)) {
                     PlaceArtwork(categorySlug = categorySlug, modifier = Modifier.fillMaxSize())
                     AsyncImage(
                         model = image.url,
